@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: online-sungdang
+    runtime: node
+    plan: free
+    buildCommand: echo "설치할 것 없음"
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"

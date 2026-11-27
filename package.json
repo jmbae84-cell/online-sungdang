@@ -1,0 +1,8 @@
+{
+  "name": "online-sungdang",
+  "version": "6.0.0",
+  "private": true,
+  "description": "온라인 성당 실시간 서버 (Node 내장 모듈만 사용)",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
