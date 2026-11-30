@@ -768,8 +768,15 @@ function stepFx(dt) {
 /* ============ 3. 소리 (전체/환경음/성가/효과음) ============ */
 const SND = (() => {
   let ctx = null; const bus = {}; const vol = Object.assign({ master: 70, amb: 60, chant: 55, sfx: 80, mus: 65 }, store.get('vol', {})); let on = store.get('soundOn', true), out = 1;
-  function init() { try {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  // 아이폰 무음 스위치가 켜져 있어도 소리가 나도록: 오디오 세션을 '재생'으로 두고, 아주 짧은 무음 오디오를 함께 틀어 둠
+  let unlocked = false;
+  function iosUnlock() { if (unlocked) return; unlocked = true;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { const sr = 8000, n = sr / 2, buf = new ArrayBuffer(44 + n), v = new DataView(buf), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+      const el = document.createElement('audio'); el.src = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })); el.loop = true; el.setAttribute('playsinline', ''); el.volume = .01; const pr = el.play(); if (pr && pr.catch) pr.catch(() => { unlocked = false; }); } catch (e) {} }
+  function init() { try { iosUnlock();
+    if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC();
     const comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination); bus.master = ctx.createGain(); bus.master.connect(comp);
     const rv = ctx.createConvolver(), len = ctx.sampleRate * 3, b = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -829,7 +836,7 @@ const SND = (() => {
     garden: { name: '정원 · 플루트와 하프', piece: '「어메이징 그레이스」 전통 선율', bpm: 76, parts: [{ ins: 'flute', n: AG_M, v: .32 }, { ins: 'harp', n: AG_H, v: .2 }] },
     plaza: { name: '광장 · 성당 종소리', piece: '전통 타종 「라운즈」', bpm: 120, parts: [{ ins: 'bell', n: PEAL, v: .22 }] },
   };
-  const M = { on: store.get('musicOn', false), pick: store.get('musicPick', 'auto'), cur: null, gain: null, tm: null, area: 'plaza' };
+  const M = { on: store.get('musicOn', true), pick: store.get('musicPick', 'auto'), cur: null, gain: null, tm: null, area: 'plaza' };
   function voice(ins, t, f, dur, v, dest) {
     const g = ctx.createGain(); g.connect(dest); const o = [];
     const osc = (type, fr, gv, det = 0) => { const x = ctx.createOscillator(); x.type = type; x.frequency.value = fr; x.detune.value = det; const gg = ctx.createGain(); gg.gain.value = gv; x.connect(gg); gg.connect(g); o.push(x); return x; };
@@ -1183,6 +1190,8 @@ function closeSheets() { ['restSheet', 'giveSheet', 'plantSheet', 'settings', 'm
 function openSheet(id) { const open = $(id).classList.contains('hide'); closeSheets(); if (!open) return; const s = $(id); s.classList.remove('hide'); s.dataset.base = innerWidth >= 760 ? 'translateX(-50%)' : ''; animIn(s, { o: 0, y: 16 }, { o: 1, y: 0 }, .35, 'back'); }
 $('restBtn').onclick = () => openSheet('restSheet'); $('restClose').onclick = closeSheets; $('giveClose').onclick = closeSheets; $('plantClose').onclick = closeSheets;
 $('setBtn').onclick = () => openSheet('settings');
+['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (SND.on) SND.init(); }, { passive: true, capture: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && SND.on) SND.init(); });
 /* ---------- 음악 패널: 내가 직접 켜고, 곡을 고르거나 장소에 맞게 자동 ---------- */
 const MUS_ITEMS = [['auto', '🧭 장소에 맞게 자동', '성당 안·광장·카페·정원·기도 화면마다 바뀌어요'], ...Object.entries(SND.music.tracks).map(([k, t]) => [k, { church: '⛪', pray: '🕯️', cafe: '☕', garden: '🌷', plaza: '🔔' }[k] + ' ' + t.name, t.piece])];
 function musicUI() { const m = SND.music; $('musToggle').textContent = m.on ? '끄기' : '켜기'; $('musToggle').classList.toggle('on', m.on); $('musBtn').classList.toggle('playing', m.on);
@@ -1587,7 +1596,7 @@ async function boot() {
   const best = [...list].filter(r => r.count < r.cap).sort((a, b) => a.count / a.cap - b.count / b.cap)[0] || list[0];
   $('pick').classList.add('hide'); const gate = $('nameGate'); gate.classList.remove('hide'); $('nameIn').value = store.get('name', '');
   animIn(gate.firstElementChild, { o: 0, y: 40 }, { o: 1, y: 0 }, .8, 'back', .2);
-  const go = name => { S.name = cleanName(name); store.set('name', S.name); gate.classList.add('hide'); enter('auto'); };
+  const go = name => { S.name = cleanName(name); store.set('name', S.name); gate.classList.add('hide'); SND.init(); enter('auto'); setTimeout(() => toast('🔊 소리가 안 나면 아이폰 무음 스위치를 풀고 🎵 버튼을 눌러 보세요'), 3500); };
   $('nameGo').onclick = () => { const v = $('nameIn').value; if (v.trim() && !cleanName(v)) return toast('한글·영문·숫자 12자까지 쓸 수 있어요'); go(v); };
   $('nameIn').onkeydown = e => { if (e.key === 'Enter') $('nameGo').click(); }; $('nameSkip').onclick = () => go('');
   setInterval(() => { if (!S.room && !$('pick').classList.contains('hide') && !S.offline) loadRooms(); }, 6000);
