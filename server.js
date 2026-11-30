@@ -26,6 +26,7 @@ const CONFIG = {
   candleLifeMs: 10 * 60 * 1000,
   actCooldownMs: 700,
   giftCooldownMs: 3000,
+  greetCooldownMs: 1500,
   plantCooldownMs: 4000,
   maxFlowers: 600,                    // 성당(방)마다 꽃밭에 남는 꽃 수 (오래된 것부터 사라짐)
   flowerFile: env.FLOWER_FILE || path.join(__dirname, 'data', 'flowers.json'),   // 심은 꽃은 서버를 껐다 켜도 남음
@@ -65,12 +66,14 @@ function dropIfEmpty(r) { if (!r.dynamic) return; setTimeout(() => { if (r.membe
 const NICK_A = ['작은', '고요한', '따스한', '맑은', '포근한', '느린', '반짝이는', '조용한'];
 const NICK_B = ['올리브잎', '종소리', '촛불', '비둘기', '들꽃', '별빛', '아침빛', '순례자'];
 const pick = a => a[crypto.randomInt(a.length)];
-const ACTS = new Set(['pray', 'kneel', 'stand', 'bell', 'sit', 'bench', 'cup', 'nocup', 'booth', 'toss']);
+const ACTS = new Set(['pray', 'kneel', 'stand', 'bell', 'sit', 'bench', 'cup', 'nocup', 'booth', 'toss', 'cross']);   // cross: 성수 찍고 성호 긋기
 const SEATS = new Set(['kneel', 'sit', 'booth', 'bench']);   // 한 자리에 한 사람 (산사: 남의 방석에 겹쳐 앉기 금지)
 const POSES = new Set(['pray', 'kneel', 'stand', 'sit', 'booth', 'bench']);
 // 이용자가 적은 세례명·이름: 12자 이내, 한글·영문·숫자·공백·가운뎃점만. 그 밖이면 자동 닉네임
 function cleanName(v) { if (typeof v !== 'string') return ''; const s = v.normalize('NFC').replace(/\s+/g, ' ').trim(); return s.length >= 1 && s.length <= 12 && /^[가-힣ㄱ-ㅎA-Za-z0-9 ·.\-]+$/.test(s) ? s : ''; }
 const GIFTS = new Set(['coffee', 'bread', 'flower']);
+// 신자끼리 나누는 인사: 정해진 문구만 (자유 채팅 없음)
+const GREETS = new Set(['chanmi', 'peace', 'bless', 'pray']);
 
 let joinedTotal = 0;
 const sockets = new Set();
@@ -221,6 +224,7 @@ function onMessage(c, text) {
     case 'candle': return doCandle(c);
     case 'act': return doAct(c, m);
     case 'gift': return doGift(c, m);
+    case 'greet': return doGreet(c, m);
     case 'plant': return doPlant(c, m);
     case 'leave': return leaveRoom(c), send(c, { t: 'left', rooms: roomsSnapshot() });
     default: c.violations++; if (c.violations >= CONFIG.maxViolations) closeWs(c, 1008, 'bad messages');
@@ -290,6 +294,18 @@ function doGift(c, m) {
   if (now - c.lastGift < CONFIG.giftCooldownMs) return send(c, { t: 'gift_wait' });
   c.lastGift = now;
   broadcast(c.room, { t: 'gift', from: c.id, to: to.id, k: m.k });
+}
+
+// 인사 나누기: '찬미 예수님' · '평화를 빕니다' 등. 받은 사람은 같은 인사로 답례(r=1)
+function doGreet(c, m) {
+  if (!c.room) return;
+  if (!GREETS.has(m.k) || typeof m.to !== 'string') { c.violations++; return; }
+  const to = c.room.members.get(m.to);
+  if (!to || to === c) return send(c, { t: 'gift_fail' });
+  const now = Date.now();
+  if (now - (c.lastGreet || 0) < CONFIG.greetCooldownMs) return send(c, { t: 'greet_wait' });
+  c.lastGreet = now;
+  broadcast(c.room, { t: 'greet', from: c.id, to: to.id, k: m.k, r: m.r ? 1 : 0 });
 }
 
 // 꽃 심기 (산사의 연등·기와처럼 마당에 남는다. 글은 받지 않음)
