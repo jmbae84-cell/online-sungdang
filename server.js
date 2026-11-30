@@ -88,7 +88,7 @@ const server = http.createServer((req, res) => {
       if (err) { res.writeHead(500, headers); return res.end('index.html not found'); }
       res.writeHead(200, { ...headers, 'Content-Type': 'text/html; charset=utf-8',
         // 바깥 주소를 하나도 쓰지 않는다 (파일 하나로 동작)
-        'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' ws: wss:; img-src 'self' data: blob:; media-src 'self'" });
+        'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' ws: wss:; img-src 'self' data: blob:; media-src 'self' blob:" });
       res.end(buf);
     });
   } else if (url === '/api/rooms') {
