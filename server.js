@@ -28,6 +28,10 @@ const CONFIG = {
   giftCooldownMs: 3000,
   greetCooldownMs: 1500,
   plantCooldownMs: 4000,
+  sayGapMs: 1500, sayPerMin: 12, sayMax: 60,   // 말풍선: 1.5초에 한 번, 1분에 12번, 60자까지
+  sayR: 28, whisperR: 4,                       // 들리는 거리(m): 바깥 28m · 성당 안은 속삭임 4m
+  reportsToMute: 3, muteMs: 10 * 60 * 1000,    // 서로 다른 세 사람이 신고하면 10분 동안 말하기 멈춤
+  reportDistinct: env.REPORT_DISTINCT === 'id' ? 'id' : 'ip',   // 시험용으로만 'id'
   maxFlowers: 600,                    // 성당(방)마다 꽃밭에 남는 꽃 수 (오래된 것부터 사라짐)
   flowerFile: env.FLOWER_FILE || path.join(__dirname, 'data', 'flowers.json'),   // 심은 꽃은 서버를 껐다 켜도 남음
   maxRooms: num(env.MAX_ROOMS, 20),   // 꽉 차면 자동으로 늘어나는 성당 수 상한 (산사의 '청연당 여러 서버'처럼)
@@ -39,10 +43,17 @@ const CONFIG = {
 // 심은 꽃 저장: data/flowers.json (성당별). 서버를 다시 켜도 그 자리에 남는다
 let FLOWER_DB = {};
 try { FLOWER_DB = JSON.parse(fs.readFileSync(CONFIG.flowerFile, 'utf8')) || {}; } catch (e) { FLOWER_DB = {}; }
+// v8: 부지가 10배로 넓어져 좌표 체계가 바뀜 → 예전 꽃 자리를 새 좌표로 한 번만 옮김
+const OLD_MAP = { x0: -32, x1: 32, z0: -21, z1: 40 }, MAP = { x0: -110, x1: 110, z0: -75, z1: 135 };
+if (FLOWER_DB._v !== 8) { for (const k of Object.keys(FLOWER_DB)) { const L = FLOWER_DB[k]; if (!Array.isArray(L)) continue;
+    for (let i = 0; i < L.length; i++) { const f = L[i]; if (!Array.isArray(f)) continue; const wx = OLD_MAP.x0 + f[0] * (OLD_MAP.x1 - OLD_MAP.x0), wz = OLD_MAP.z0 + f[1] * (OLD_MAP.z1 - OLD_MAP.z0);
+      L[i] = [Math.round((wx - MAP.x0) / (MAP.x1 - MAP.x0) * 1e4) / 1e4, Math.round((wz - MAP.z0) / (MAP.z1 - MAP.z0) * 1e4) / 1e4, f[2]]; } }
+  FLOWER_DB._v = 8; var FLOWERS_MIGRATED = true; }
 function flowersOf(id) { if (!Array.isArray(FLOWER_DB[id])) FLOWER_DB[id] = []; return FLOWER_DB[id]; }
 let flowerTimer = null;
 function saveFlowersSoon() { if (flowerTimer) return; flowerTimer = setTimeout(() => { flowerTimer = null;
   try { fs.mkdirSync(path.dirname(CONFIG.flowerFile), { recursive: true }); const tmp = CONFIG.flowerFile + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(FLOWER_DB)); fs.renameSync(tmp, CONFIG.flowerFile); } catch (e) { console.error('꽃 저장 실패', e.message); } }, 2000); flowerTimer.unref && flowerTimer.unref(); }
+if (typeof FLOWERS_MIGRATED !== 'undefined') saveFlowersSoon();   // 옮긴 자리를 바로 저장 (두 번 옮기지 않게)
 
 const ROOMS = [
   { id: 'peter',  name: '빛의 성당',   cap: 300 },   // 네 성당 합쳐 1,000명 (차면 같은 성당이 더 열림)
@@ -62,7 +73,7 @@ function autoRoom() {
 }
 function dropIfEmpty(r) { if (!r.dynamic) return; setTimeout(() => { if (r.members.size === 0 && ROOM_BY_ID.get(r.id) === r) { ROOM_BY_ID.delete(r.id); ROOMS.splice(ROOMS.indexOf(r), 1); } }, 60000).unref(); }
 
-// 닉네임은 서버가 정해 준다 (자유 입력 없음 = 개인정보·욕설 걱정 없음)
+// 이름은 직접 넣거나(12자, 한글·영문·숫자만) 비워 두면 서버가 지어 준다
 const NICK_A = ['작은', '고요한', '따스한', '맑은', '포근한', '느린', '반짝이는', '조용한'];
 const NICK_B = ['올리브잎', '종소리', '촛불', '비둘기', '들꽃', '별빛', '아침빛', '순례자'];
 const pick = a => a[crypto.randomInt(a.length)];
@@ -207,7 +218,7 @@ function broadcast(room, obj, except) {
 }
 
 const clamp01 = v => Math.min(1, Math.max(0, v));
-const q = v => Math.round(v * 1000) / 1000;   // 소수 셋째 자리 (넓어진 지도에서도 자리 정확히)
+const q = v => Math.round(v * 1e4) / 1e4;   // 소수 넷째 자리 (220m 부지에서 약 2cm)
 
 function onMessage(c, text) {
   if (!takeToken(c)) {
@@ -226,6 +237,8 @@ function onMessage(c, text) {
     case 'gift': return doGift(c, m);
     case 'greet': return doGreet(c, m);
     case 'plant': return doPlant(c, m);
+    case 'say': return doSay(c, m);
+    case 'report': return doReport(c, m);
     case 'leave': return leaveRoom(c), send(c, { t: 'left', rooms: roomsSnapshot() });
     default: c.violations++; if (c.violations >= CONFIG.maxViolations) closeWs(c, 1008, 'bad messages');
   }
@@ -243,7 +256,7 @@ function doJoin(c, m) {
   if (room.members.size >= room.cap) return wait(c, 'room_full');
   c.id = crypto.randomBytes(3).toString('hex');
   c.nick = cleanName(m.name) || pick(NICK_A) + ' ' + pick(NICK_B); c.pose = 'stand';
-  c.room = room; c.x = q(0.455 + Math.random() * 0.09); c.y = q(0.56 + Math.random() * 0.06);   // 성당 앞 광장에서 시작
+  c.room = room; c.x = q(0.473 + Math.random() * 0.054); c.y = q(0.514 + Math.random() * 0.028);   // 성당 앞 광장(오벨리스크 앞)에서 시작
   room.members.set(c.id, c); joinedTotal++;
   clearTimeout(c.joinTimer);
   send(c, { t: 'welcome', id: c.id, room: { id: room.id, name: room.name, cap: room.cap },
@@ -259,7 +272,7 @@ function doMove(c, m) {
   if (typeof m.x !== 'number' || typeof m.y !== 'number' || !Number.isFinite(m.x) || !Number.isFinite(m.y)) { c.violations++; return; }
   c.lastMove = now;
   const x = q(clamp01(m.x)), y = q(clamp01(m.y));
-  if (Math.abs(x - c.x) + Math.abs(y - c.y) < 0.01) return;   // 변화량이 작으면 전송 안 함
+  if (Math.abs(x - c.x) + Math.abs(y - c.y) < 0.002) return;   // 변화량이 작으면(약 40cm 미만) 전송 안 함
   c.x = x; c.y = y; c.room.dirty.add(c.id);
 }
 
@@ -278,7 +291,7 @@ function doAct(c, m) {
   const now = Date.now();
   if (now - c.lastAct < CONFIG.actCooldownMs) return;   // 너무 잦으면 조용히 버림
   c.lastAct = now;
-  if (SEATS.has(m.k)) for (const o of c.room.members.values()) if (o !== c && o.pose === m.k && Math.abs(o.x - c.x) < .006 && Math.abs(o.y - c.y) < .006) return send(c, { t: 'seat_taken', k: m.k });
+  if (SEATS.has(m.k)) for (const o of c.room.members.values()) if (o !== c && o.pose === m.k && Math.abs(o.x - c.x) < .0015 && Math.abs(o.y - c.y) < .0015) return send(c, { t: 'seat_taken', k: m.k });
   if (POSES.has(m.k)) c.pose = m.k;
   if (m.k === 'cup' || m.k === 'nocup') c.cup = m.k === 'cup';
   broadcast(c.room, { t: 'act', id: c.id, k: m.k });
@@ -320,6 +333,57 @@ function doPlant(c, m) {
   broadcast(c.room, { t: 'plant', f });
 }
 
+// ---- 가까운 사람과 말풍선 ----
+// 글은 저장하지도, 기록(로그)하지도 않는다. 가까이 있는 사람에게만 바로 전하고 잊는다.
+const CHURCH = { x0: -9.6, x1: 9.6, z0: -15.6, z1: 10.25 };
+const wpos = c => [MAP.x0 + c.x * (MAP.x1 - MAP.x0), MAP.z0 + c.y * (MAP.z1 - MAP.z0)];
+const inChurch = p => p[0] > CHURCH.x0 && p[0] < CHURCH.x1 && p[1] > CHURCH.z0 && p[1] < CHURCH.z1;
+const BAD_WORDS = ['씨발', '시발', '씨빨', '시빨', '씨바', '씨팔', '시팔', 'ㅅㅂ', 'ㅆㅂ', 'ㅅㅃ', '병신', '븅신', '빙신', 'ㅂㅅ', '좆', '존나', '졸라', 'ㅈㄴ', '개새끼', '개새기', '개색', '개쉐', '새끼야', '쌔끼', 'ㅅㄲ', '미친놈', '미친년', '미친새', 'ㅁㅊ', '닥쳐', '꺼져', '지랄', 'ㅈㄹ', '염병', '엠창', '니애미', '느금', '니미', '썅', '쌍놈', '창녀', '걸레', '보지', '자지', '섹스', '야동', '성매매', '조건만남', 'fuck', 'shit', 'bitch', 'asshole', 'pussy', 'porn', 'sex'];
+const SEP = '[\\s.,_\\-*~!@#$%^&()+=|/\\\\0-9]{0,2}';
+const BAD_RE = new RegExp(BAD_WORDS.map(w => [...w].join(SEP)).join('|'), 'gi');
+function cleanSay(v) {
+  if (typeof v !== 'string') return '';
+  let s = v.normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+  s = Array.from(s).slice(0, 80).join('');
+  s = s.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '(주소 가림)')
+       .replace(/https?:\/\/\S+|www\.\S+|\b[\w-]+(\.[\w-]+)*\.(com|net|org|kr|co|io|me|ly|gg|xyz|site|shop|app|link|to|tv|us|info|biz)\b\S*/gi, '(링크 가림)')
+       .replace(/@[A-Za-z0-9_.]{3,}/g, '(아이디 가림)')
+       .replace(/\d(?:[\s\-.]?\d){6,}/g, '(번호 가림)')
+       .replace(BAD_RE, '♡♡');
+  return Array.from(s).slice(0, CONFIG.sayMax).join('').trim();
+}
+const MUTED = new Map();   // 주소 → 말하기 멈춤이 끝나는 시각 (글 내용은 남기지 않음)
+function doSay(c, m) {
+  if (!c.room) return;
+  if (typeof m.s !== 'string') { c.violations++; return; }
+  const now = Date.now(), mu = Math.max(c.mutedUntil || 0, MUTED.get(c.ip) || 0);
+  if (mu > now) return send(c, { t: 'say_muted', sec: Math.ceil((mu - now) / 1000) });
+  if (c.pose === 'booth') return send(c, { t: 'say_booth' });   // 고백소 안에서는 말풍선을 쓰지 않음
+  c.sayTimes = (c.sayTimes || []).filter(t => now - t < 60000);
+  if (now - (c.lastSay || 0) < CONFIG.sayGapMs || c.sayTimes.length >= CONFIG.sayPerMin) return send(c, { t: 'say_wait' });
+  const s = cleanSay(m.s); if (!s) return;
+  c.lastSay = now; c.sayTimes.push(now);
+  const p = wpos(c), w = inChurch(p), R = w ? CONFIG.whisperR : CONFIG.sayR;
+  const buf = frame(1, Buffer.from(JSON.stringify({ t: 'say', id: c.id, s, w: w ? 1 : 0 })));
+  for (const o of c.room.members.values()) { if (o === c) { rawSend(o, buf); continue; }
+    const p2 = wpos(o); if (inChurch(p2) !== w || o.pose === 'booth') continue;   // 성당 안과 밖은 서로 들리지 않음
+    if ((p2[0] - p[0]) ** 2 + (p2[1] - p[1]) ** 2 <= R * R) rawSend(o, buf); }
+}
+// 신고: 최근 5분 안에 말한 사람만. 서로 다른 세 사람이 신고하면 10분 동안 말하기 멈춤
+function doReport(c, m) {
+  if (!c.room) return;
+  if (typeof m.id !== 'string') { c.violations++; return; }
+  const o = c.room.members.get(m.id), now = Date.now();
+  if (!o || o === c) return send(c, { t: 'reported' });
+  if (now - (c.lastReport || 0) < 3000) return send(c, { t: 'reported' });
+  c.lastReport = now;
+  if (!o.lastSay || now - o.lastSay > 5 * 60000) return send(c, { t: 'reported' });
+  if (!o.reports) o.reports = new Set();
+  o.reports.add(CONFIG.reportDistinct === 'id' ? c.id : c.ip);
+  if (o.reports.size >= CONFIG.reportsToMute) { o.mutedUntil = now + CONFIG.muteMs; MUTED.set(o.ip, o.mutedUntil); o.reports.clear(); send(o, { t: 'say_muted', sec: CONFIG.muteMs / 1000 }); }
+  send(c, { t: 'reported' });
+}
+
 function leaveRoom(c) {
   const room = c.room;
   if (!room) return;
@@ -356,6 +420,7 @@ setInterval(() => {
 }, CONFIG.tickMs).unref();
 
 setInterval(() => {
+  const now = Date.now(); for (const [ip, t] of MUTED) if (t < now) MUTED.delete(ip);
   for (const c of sockets) {
     if (!c.alive) { kill(c); continue; }
     c.alive = false; rawSend(c, frame(9, Buffer.alloc(0)));
