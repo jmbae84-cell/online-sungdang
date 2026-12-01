@@ -260,7 +260,7 @@ function doJoin(c, m) {
   if (room.members.size >= room.cap) return wait(c, 'room_full');
   c.id = crypto.randomBytes(3).toString('hex');
   c.nick = cleanName(m.name) || pick(NICK_A) + ' ' + pick(NICK_B); c.pose = 'stand';
-  c.room = room; c.x = q(((Math.random() < .5 ? -1 : 1) * (2 + Math.random() * 3) + 110) / 220); c.y = q((17 + Math.random() * 4 + 75) / 210);   // 오벨리스크와 성당 정문 사이, 정문이 보이는 자리에서 시작
+  c.room = room; c.x = q(((Math.random() < .5 ? -1 : 1) * (4.5 + Math.random() * 1.5) + 110) / 220); c.y = q((32 + Math.random() * 3 + 75) / 210);   // 광장 뒤쪽에서 시작: 성당 전체와 하늘·종탑이 한 화면에 들어오는 자리
   room.members.set(c.id, c); joinedTotal++;
   clearTimeout(c.joinTimer);
   send(c, { t: 'welcome', id: c.id, room: { id: room.id, name: room.name, cap: room.cap },
