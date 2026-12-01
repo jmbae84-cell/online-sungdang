@@ -174,7 +174,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 @media (pointer:coarse){#actAlt{left:calc(50% + 70px)}}
 #joy{opacity:.5;transition:opacity .2s}#joy.on{opacity:1}
 #fade{position:fixed;inset:0;background:#0d0a14;z-index:60;pointer-events:none}
-#restSheet{max-height:72vh;overflow:auto}
+#restSheet{max-height:calc(100% - 206px - var(--sb) - var(--st));overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .greets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .greets button{text-align:left;padding:11px 12px;border-radius:16px;background:rgba(255,255,255,.9);color:#3a2456;font-weight:800;font-size:14px;line-height:1.25;box-shadow:0 4px 12px rgba(60,30,90,.12)}
 .greets button i{font-style:normal;margin-right:4px}.greets button small{display:block;font-weight:600;font-size:11px;color:#7a6890;margin-top:3px}
@@ -761,8 +761,8 @@ const PLACES = [{ n: '⛪ 성당 정문', p: [0, 13.5, 10.6] }, { n: '☕ 카페
   { n: '🔔 종탑', p: [TOWER.x, 38, TOWER.z] }, { n: '🌿 회랑 정원', p: [0, 6, -42] }, { n: '🌹 성모 동굴', p: [-74, 12, 4] }, { n: '✝️ 십자가의 길', p: [26, 4, 2] }, { n: '⛰️ 갈바리아 언덕', p: [CALVARY.x, 21, CALVARY.z] },
   { n: '🦢 연못', p: [-48, 4, 58] }, { n: '🌲 사이프러스 길', p: [0, 5, 96] }];
 // 빨리 가기 (길 안내 → 장소로 가기)
-const TRAVEL = [{ i: '⛪', n: '성당 정문', x: 0, z: 13.2 }, { i: '⛲', n: '광장', x: 0, z: 22 }, { i: '☕', n: '카페', x: 17, z: 16.6 }, { i: '🌷', n: '꽃밭', x: -14, z: 7.6 }, { i: '🌿', n: '회랑 정원', x: 0, z: -27 },
-  { i: '🔔', n: '종탑', x: TOWER.x, z: TOWER.z + 5.5 }, { i: '🌹', n: '성모 동굴', x: -64, z: 4 }, { i: '✝️', n: '십자가의 길', x: 25, z: 4 }, { i: '⛰️', n: '갈바리아 언덕', x: 68, z: -33 }, { i: '🦢', n: '연못', x: -30, z: 56 }, { i: '🌲', n: '사이프러스 길', x: 0, z: 100 }];
+const TRAVEL = [{ i: '⛪', n: '성당 정문', x: 0, z: 13.2, f: Math.PI }, { i: '⛲', n: '광장', x: 0, z: 22 }, { i: '☕', n: '카페', x: 17, z: 16.6 }, { i: '🌷', n: '꽃밭', x: -14, z: 7.6 }, { i: '🌿', n: '회랑 정원', x: 0, z: -27 },
+  { i: '🔔', n: '종탑', x: TOWER.x, z: TOWER.z + 5.5 }, { i: '🌹', n: '성모 동굴', x: -64, z: 4 }, { i: '✝️', n: '십자가의 길', x: 25, z: 4, st: 1 }, { i: '⛰️', n: '갈바리아 언덕', x: 68, z: -33 }, { i: '🦢', n: '연못', x: -30, z: 56 }, { i: '🌲', n: '사이프러스 길', x: 0, z: 100 }];
 // 땅 높이: 언덕 몇 개 (성당·광장 쪽은 평지)
 const HILLS = [[CALVARY.x, CALVARY.z, 30, 7.5], [-86, -52, 32, 5.5], [90, 82, 36, 6.5], [-96, 104, 34, 5], [96, 20, 22, 3.5], [-100, 40, 22, 3]];
 function ground(x, z) { let h = 0; for (const [cx, cz, r, hh] of HILLS) { const d = Math.hypot(x - cx, z - cz) / r; if (d < 1) h += hh * (Math.cos(d * Math.PI) * .5 + .5); } return h; }
@@ -958,7 +958,7 @@ function buildScene() {
     for (const [dx, dz] of [[-19, -5], [19, 6], [-10, 12], [8, -12], [21, -6]]) tree(px + dx, pz + dz, 1, 'willow'); }
   // ---- 십자가의 길 14처 · 갈바리아 ----
   { const pts = STATION_PATH; let total = 0; const seg = []; for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); seg.push(l); total += l; }
-    for (let n = 0; n < 14; n++) { let d = total * (n + .5) / 14, i = 0; while (d > seg[i] && i < seg.length - 1) { d -= seg[i]; i++; }
+    for (let n = 0; n < 14; n++) { let d = 9 + (total - 14.5) * (n + .5) / 14, i = 0;   // 열주 회랑을 벗어난 뒤부터 갈바리아 언덕 앞까지 고르게 while (d > seg[i] && i < seg.length - 1) { d -= seg[i]; i++; }
       const a = pts[i], b = pts[i + 1], k = d / seg[i], x = a[0] + (b[0] - a[0]) * k, z = a[1] + (b[1] - a[1]) * k, dx = (b[0] - a[0]) / seg[i], dz = (b[1] - a[1]) / seg[i], side = n % 2 ? 1 : -1;
       const sx = x - dz * 2.1 * side, sz = z + dx * 2.1 * side, face = Math.atan2(x - sx, z - sz), y = ground(sx, sz);
       obj(G.box, [sx, y + .95, sz], [.75, 1.9, .45], [1, 1, 1], { tex: T.stone, uvS: [.5, 1], r: [0, face, 0] });
@@ -969,12 +969,13 @@ function buildScene() {
     obj(G.cyl, [cx, y + .3, cz], [3, .6, 3], [1, 1, 1], { tex: T.rock }); for (const a of [0, 1.6, 3.4, 4.6]) obj(G.rock[Math.round(a) % 3], [cx + Math.cos(a) * 2.2, y + .4, cz + Math.sin(a) * 2.2], [1.6, 1.1, 1.4], [1, 1, 1], { tex: T.rock, uvS: [.8, .8], r: [0, a, 0] }); }
   // ---- 나무 · 가로등 ----
   const R = rnd(21); const trees = [[-28, -16], [-30, 0], [-29, 20], [-12, 39], [12, 39], [30, 22], [30, 4], [29, -14], [-14, -20], [14, -21], [-23, 13], [-10, 31], [10, 31], [22, 22], [22, 5], [-24, -3], [24, -3], [20, 30]];
-  trees.forEach(([x, z], i) => tree(x, z, .8 + R() * .4, i % 4 === 0 ? 'blossom' : 'broad'));
+  const nearSt = (x, z, r) => STATION_PATH.some((a, i) => { const b = STATION_PATH[i + 1]; if (!b) return false; const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < r; });   // 14처 길 위에는 나무를 두지 않음
+  trees.forEach(([x, z], i) => { if (!nearSt(x, z, 5)) tree(x, z, .8 + R() * .4, i % 4 === 0 ? 'blossom' : 'broad'); });
   for (let i = 0; i < 70; i++) { const x = WORLD.x0 + 8 + R() * (WORLD.x1 - WORLD.x0 - 16), z = WORLD.z0 + 8 + R() * (WORLD.z1 - WORLD.z0 - 16);
     if (Math.hypot(x, z - 27) < 48 || (Math.abs(x) < 14 && z > 55) || Math.hypot(x - CLOISTER.x, z - CLOISTER.z) < 22 || Math.hypot(x - GROTTO.x, z - GROTTO.z) < 14 || Math.hypot(x - POND.x, z - POND.z) < 22 || Math.hypot(x - TOWER.x, z - TOWER.z) < 8) continue;
-    let near = false; for (const [ax, az] of STATION_PATH) if (Math.hypot(x - ax, z - az) < 6) near = true; if (near) continue;
+    if (nearSt(x, z, 6)) continue;
     tree(x, z, .9 + R() * .6, R() < .45 ? 'pine' : R() < .6 ? 'cypress' : 'broad'); }
-  for (const [x, z] of [[-40, 20], [-50, -20], [-60, 30], [40, 20], [50, 35], [45, -40], [30, -45], [-35, -45], [60, 0], [-30, 90], [30, 90], [-60, 100], [60, 110]]) tree(x, z, 1.2, 'pine');
+  for (const [x, z] of [[-40, 20], [-50, -20], [-60, 30], [40, 20], [50, 35], [45, -40], [30, -45], [-35, -45], [60, 0], [-30, 90], [30, 90], [-60, 100], [60, 110]]) if (!nearSt(x, z, 5)) tree(x, z, 1.2, 'pine');
   for (const [x, z] of S3.lamps) lampAt(x, z);
   for (const [x, z] of [[-56, 6], [-40, 8], [36, -1], [50, -14], [62, -29], [-34, 48], [0, -28], [TOWER.x - 4, TOWER.z + 6]]) lampAt(x, z);
   // 둘레 낮은 돌담
@@ -997,11 +998,13 @@ function makePilgrim(id, nick, isMe) { const c = ROBES[hash(id) % ROBES.length];
   return { id, nick, me: isMe, c, c2: c.map(v => v * .82), skin: [1, .87, .79], x: 0, z: 0, ry: Math.PI, tx: 0, tz: 0, path: [], speed: 0, bob: 0, kneel: 0, sit: 0, bench: 0, bow: 0, pray: 0, appear: 0, lit: false, flame: 0, cup: 0, pose: 'stand', label: null, bows: 0, walkCb: null, slot: 0, _ph: 0 }; }
 const AV = .8;   // 사람 크기 (배경 대비). 천 명이 와도 간격으로 감당하고, 가구는 사람 키에 맞춤
 // 머리 꼭대기 높이: 서 있기 · 무릎 꿇기(바닥으로 내려앉음) · 의자(앉는 면 위)
-const headTop = P => ground(P.x, P.z) + lerp((1.2 - Math.max(P.kneel, P.sit) * .49) * AV, SEAT_Y + .78 * AV, P.bench);
+// 정문 앞 세 단 계단 (윗단 .40 · .28 · .16)
+function stepH(x, z) { if (z < BLD.z1 - .05 || z > 13.6 || Math.abs(x) > 7) return 0; if (z < 11.6 && Math.abs(x) < 5) return .40; if (z < 12.6 && Math.abs(x) < 6) return .28; return .16; }
+const headTop = P => ground(P.x, P.z) + (P.fy || 0) + lerp((1.2 - Math.max(P.kneel, P.sit) * .49) * AV, SEAT_Y + .78 * AV, P.bench);
 function drawPilgrim(P, draw) {
   const kb = P.bench, k2 = Math.max(P.kneel, P.sit), k = Math.max(k2, kb * .55), sc = P.appear * AV; if (sc <= .01) return;
   const camD = P._d != null ? P._d : Math.hypot(P.x - CAM.eye[0], .6 - CAM.eye[1], P.z - CAM.eye[2]); if (P.me && (camD < 1.1 || CAM.fp)) return;
-  const base = ground(P.x, P.z) + kb * SEAT_Y - k2 * .26 * AV;   // 의자에 앉으면 엉덩이가 앉는 면 위에 놓임 (언덕에서는 땅 높이만큼)
+  const base = ground(P.x, P.z) + (P.fy || 0) + kb * SEAT_Y - k2 * .26 * AV;   // 의자에 앉으면 엉덩이가 앉는 면 위에 놓임 (언덕에서는 땅 높이만큼)
   if (P._lod === 2) { draw(G.sph, [P.x, base + (.5 - k * .25) * AV * (1 - kb * .3), P.z], [.5 * sc, .8 * sc * (1 - kb * .3), .5 * sc], P.c); return; }
   if (P._lod === 1 || camD > 18) { const ch = lerp(.66 * (1 - k2 * .3), .3, kb); draw(G.cone, [P.x, base + ch / 2 * AV, P.z], [.62 * sc, ch * sc, .62 * sc], P.c); draw(G.sph, [P.x, base + lerp(.95 - k * .4, .62, kb) * AV, P.z], [.62 * sc, .6 * sc, .6 * sc], P.c); return; }
   const walking = P.speed > .01 && P.pose === 'stand' && !P.slide;
@@ -1028,18 +1031,44 @@ function drawPilgrim(P, draw) {
 const CAM = { yaw: 0, pitch: .32, dist: 7.5, tx: 0, ty: 4, tz: 10, eye: [0, 8, 40], fov: 55 * Math.PI / 180, cine: true };
 let VP = M4.id(), VIEW = M4.id(), ASP = 1;
 const insideB = (x, z, m = 0) => x > BLD.x0 - m && x < BLD.x1 + m && z > BLD.z0 - m && z < BLD.z1 + m;
+// 카메라와 사람 사이 선이 열린 정문(폭 3.4m · 높이 4m)을 지나는지: 문턱에서는 문을 통해 안·밖을 이어서 봄
+function doorView(e, t) { const z1 = BLD.z1; if ((e[2] - z1) * (t[2] - z1) > 0 && (e[2] - (z1 - .5)) * (t[2] - (z1 - .5)) > 0) return false;
+  if (e[2] > z1 - .65 && e[2] < z1 + .15 && Math.abs(e[0]) > 1.58) return false;   // 벽 두께 속
+  for (const zw of [z1 - .5, z1]) { const s = (zw - t[2]) / ((e[2] - t[2]) || 1e-6); if (s < 0 || s > 1) continue; const x = t[0] + (e[0] - t[0]) * s, y = t[1] + (e[1] - t[1]) * s; if (Math.abs(x) > 1.58 || y > 3.85) return false; }
+  return true; }
+const nearDoorView = (e, t) => Math.abs(t[2] - BLD.z1) < 3 && doorView(e, t);
+const PILLARS = [-8.2, -5.6, -3, 3, 5.6, 8.2];   // 정면 기둥 (z 10.75)
+const pillarHit = e => e[1] < 11.2 && Math.abs(e[2] - 10.75) < .8 && PILLARS.some(x => Math.abs(e[0] - x) < .8);
 function updateCam(dt, t) {
   if (CAM.cine) { CAM.yaw += dt * .05; const f = 1 - Math.exp(-dt * 2); CAM.tx = lerp(CAM.tx, 0, f); CAM.tz = lerp(CAM.tz, 6, f); CAM.ty = lerp(CAM.ty, 7, f); }
-  else if (me()) { const m = me(), f = 1 - Math.exp(-dt * 6); CAM.tx = lerp(CAM.tx, m.x, f); CAM.tz = lerp(CAM.tz, m.z, f); CAM.ty = lerp(CAM.ty, .8 + ground(m.x, m.z), 1 - Math.exp(-dt * 3)); }
-  const d = CAM.cine ? 40 : CAM.dist, p = CAM.cine ? .2 + Math.sin(t * .1) * .05 : CAM.pitch;
-  const ex = k => CAM.tx + Math.sin(CAM.yaw) * Math.cos(p) * k, ez = k => CAM.tz + Math.cos(CAM.yaw) * Math.cos(p) * k, ey = k => CAM.ty + Math.sin(p) * k;
-  let dd = d;
+  else if (me()) { const m = me(), f = 1 - Math.exp(-dt * 6); CAM.tx = lerp(CAM.tx, m.x, f); CAM.tz = lerp(CAM.tz, m.z, f); CAM.ty = lerp(CAM.ty, .8 + ground(m.x, m.z) + (m.fy || 0), 1 - Math.exp(-dt * 3)); }
+  { const m = me(); if (m && !CAM.cine && !CAM.fp && m.speed > .3 && !JOY.x && !JOY.y && !KEYS.held && performance.now() - (CAM.dragT || 0) > 1200 && Math.abs(m.x) < 5 && m.z > BLD.z1 - 6 && m.z < BLD.z1 + 5 && Math.abs(Math.cos(m.ry)) > .45) {
+      let dr = m.ry + Math.PI - CAM.yaw; while (dr > Math.PI) dr -= 6.283; while (dr < -Math.PI) dr += 6.283; CAM.yaw += dr * (1 - Math.exp(-dt * 2.4)); } }   // 눌러서 문을 지나갈 때는 카메라가 등 뒤로 따라 돌아 문 너머가 계속 보이게
+  // 문을 드나들 때는 카메라를 사람 바로 뒤로 붙여 문을 같이 지나가게 (밖에서 멀리 있던 카메라가 벽에 가려 안으로 '툭' 튀지 않게)
+  { const m = me(); let w = 0, dD = 99; if (m && !CAM.cine) { const dz = m.z - BLD.z1, a = Math.abs(dz);
+      w = clamp((3.8 - Math.abs(m.x)) / 1.6, 0, 1) * clamp((6 - a) / 2.4, 0, 1) * (dz < 1.3 || Math.abs(Math.cos(m.ry)) > .5 ? 1 : 0);   // 바깥에서 정면을 따라 옆으로 걸을 땐 그대로
+      dD = dz > 0 ? 3 + Math.max(0, dz - 2.2) * 1.4 : 3 + Math.max(0, -dz - 2.8); }
+    CAM.dw = CAM.cine ? 0 : lerp(CAM.dw || 0, w, 1 - Math.exp(-dt * 3.5)); CAM.dD = dD; }
+  const d = CAM.cine ? 40 : lerp(CAM.dist, Math.min(CAM.dist, CAM.dD), CAM.dw), p = CAM.cine ? .2 + Math.sin(t * .1) * .05 : CAM.pitch;
+  const dwv = CAM.cine ? 0 : CAM.dw || 0, ex = k => CAM.tx + Math.sin(CAM.yaw) * Math.cos(p) * k, ez = k => CAM.tz + Math.cos(CAM.yaw) * Math.cos(p) * k, ey = k => CAM.ty + Math.sin(p) * k + dwv * .5;
+  let dd = d; const tgt = [CAM.tx, CAM.ty, CAM.tz];
   if (!CAM.cine) { const inn = insideB(CAM.tx, CAM.tz);
-    const bad = k => inn ? (Math.abs(ex(k)) > 9.1 || ez(k) > 9.7 || ez(k) < -15.2 || ey(k) > 19) : ((insideB(ex(k), ez(k), .4) && ey(k) < 13) || (Math.hypot(ex(k), ez(k) - 27) < 1.6 && ey(k) < 11.5) || (Math.abs(ex(k) - TOWER.x) < 4 && Math.abs(ez(k) - TOWER.z) < 4 && ey(k) < 45) || ey(k) < ground(ex(k), ez(k)) + .5);
+    const bad = k => { const e = [ex(k), ey(k), ez(k)];
+      if (inn) return e[2] > 9.7 ? (!nearDoorView(e, tgt) || pillarHit(e) || e[1] < ground(e[0], e[2]) + .5) : (Math.abs(e[0]) > 9.1 || e[2] < -15.2 || e[1] > 19);
+      return (insideB(e[0], e[2], .4) && e[1] < 13 && !nearDoorView(e, tgt)) || pillarHit(e) || (Math.hypot(e[0], e[2] - 27) < 1.6 && e[1] < 11.5) || (Math.abs(e[0] - TOWER.x) < 4 && Math.abs(e[2] - TOWER.z) < 4 && e[1] < 45) || e[1] < ground(e[0], e[2]) + .5; };
     while (dd > 1.8 && bad(dd)) dd -= .15; }
-  const lift = CAM.cine ? 0 : (d - dd) * .55;   // 벽에 막혀 가까워지면 머리 위로 비켜서 내려다봄
-  CAM.eye = [ex(dd), Math.max(.6 + ground(ex(dd), ez(dd)), ey(dd) + lift), ez(dd)]; CAM.tgt = [CAM.tx, CAM.ty, CAM.tz];
-  if (!CAM.cine && insideB(CAM.tx, CAM.tz)) { CAM.eye[0] = clamp(CAM.eye[0], -9, 9); CAM.eye[2] = clamp(CAM.eye[2], -15.1, 9.55); }   // 성당 안에서는 카메라가 벽 밖으로 나가지 않게
+  // 벽 때문에 가까워질 땐 빠르게, 다시 멀어질 땐 천천히 (문턱을 지날 때 화면이 튀지 않게). 손가락으로 당기고 밀 땐 바로
+  if (CAM.cine || CAM.ds == null) CAM.ds = dd;
+  else if (dd < CAM.ds) CAM.ds = dd === d ? dd : lerp(CAM.ds, dd, 1 - Math.exp(-dt * 14));
+  else CAM.ds = CAM.ds >= (CAM.lastD || d) - .01 ? dd : lerp(CAM.ds, dd, 1 - Math.exp(-dt * 3));
+  CAM.lastD = d; if (CAM.cine) CAM.ds = null; const ds = CAM.cine ? dd : CAM.ds;
+  const lift = CAM.cine ? 0 : (d - ds) * .55;   // 벽에 막혀 가까워지면 머리 위로 비켜서 내려다봄
+  CAM.eye = [ex(ds), Math.max(.6 + ground(ex(ds), ez(ds)), ey(ds) + lift), ez(ds)];
+  CAM.tgt = dwv > .01 ? [CAM.tx - Math.sin(CAM.yaw) * 2 * dwv, CAM.ty + .2 * dwv, CAM.tz - Math.cos(CAM.yaw) * 2 * dwv] : tgt;   // 문을 지날 땐 사람 어깨 너머로 앞을 봄
+  if (!CAM.cine && insideB(CAM.tx, CAM.tz) && !(CAM.eye[2] > 9.55 && nearDoorView(CAM.eye, tgt))) { CAM.eye[0] = clamp(CAM.eye[0], -9, 9); CAM.eye[2] = clamp(CAM.eye[2], -15.1, 9.55); }   // 성당 안에서는 카메라가 벽 밖으로 나가지 않게 (열린 문으로 들여다볼 때만 예외)
+  if (!CAM.cine && !CAM.fp && !CAM.snap && CAM.pe && performance.now() - (CAM.dragT || 0) > 250) { const pe = CAM.pe, j = Math.hypot(CAM.eye[0] - pe[0], CAM.eye[1] - pe[1], CAM.eye[2] - pe[2]);
+    if (j > .35) { const k = 1 - Math.exp(-dt * 16); CAM.eye = pe.map((v, i) => v + (CAM.eye[i] - v) * k); } }
+  CAM.pe = CAM.eye.slice(); CAM.snap = false;
   if (CAM.fp && !CAM.cine && me()) { const m = me(), lp = CAM.look || 0, k = Math.max(m.kneel, m.sit, m.bench * .55);
     const f = [-Math.sin(CAM.yaw) * Math.cos(lp), Math.sin(lp), -Math.cos(CAM.yaw) * Math.cos(lp)];
     CAM.eye = [m.x + f[0] * .15, headTop(m) - .22 * AV, m.z + f[2] * .15]; CAM.tgt = [CAM.eye[0] + f[0], CAM.eye[1] + f[1], CAM.eye[2] + f[2]];
@@ -1048,6 +1077,13 @@ function updateCam(dt, t) {
 }
 function project(p) { const x = VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12], y = VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13], w = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15];
   if (w <= .05) return null; return [(x / w * .5 + .5) * innerWidth, (1 - (y / w * .5 + .5)) * innerHeight, w]; }
+// 누른 곳이 성당 건물(정면·벽·지붕·돔)인지: 화면에서 쏜 선이 바닥보다 먼저 건물 상자에 닿으면
+function churchHit(sx, sy, floor) { const nx = sx / innerWidth * 2 - 1, ny = 1 - sy / innerHeight * 2;
+  const f = norm(sub(CAM.tgt || [CAM.tx, CAM.ty, CAM.tz], CAM.eye)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f), th = Math.tan(CAM.fov / 2);
+  const d = norm([0, 1, 2].map(i => f[i] + r[i] * nx * th * ASP + u[i] * ny * th)), o = CAM.eye, lo = [BLD.x0 - .3, .5, BLD.z0 - .3], hi = [BLD.x1 + .3, 34, BLD.z1 + 1];
+  let t0 = 0, t1 = 1e9; for (let i = 0; i < 3; i++) { if (Math.abs(d[i]) < 1e-9) { if (o[i] < lo[i] || o[i] > hi[i]) return false; continue; } let a = (lo[i] - o[i]) / d[i], b = (hi[i] - o[i]) / d[i]; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return false; }
+  if (floor && d[2] < 0 && o[2] > BLD.z1) { const k = (BLD.z1 - o[2]) / d[2], px = o[0] + d[0] * k, py = o[1] + d[1] * k; if (Math.abs(px) < 1.6 && py > 0 && py < 4) return false; }   // 열린 문 너머 바닥을 누르면 그 자리로
+  if (!floor) return true; return t0 < Math.hypot(floor[0] - o[0], floor[1] - o[2]) / Math.hypot(d[0], d[2]); }   // 바닥보다 건물에 먼저 닿음
 function floorHit(sx, sy) { const nx = sx / innerWidth * 2 - 1, ny = 1 - sy / innerHeight * 2;
   const f = norm(sub(CAM.tgt || [CAM.tx, CAM.ty, CAM.tz], CAM.eye)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f), th = Math.tan(CAM.fov / 2);
   const d = norm([0, 1, 2].map(i => f[i] + r[i] * nx * th * ASP + u[i] * ny * th)); if (d[1] > -.01) return null; let h = 0, hit = null; for (let k = 0; k < 4; k++) { const t = (h - CAM.eye[1]) / d[1]; hit = [CAM.eye[0] + d[0] * t, CAM.eye[2] + d[2] * t]; h = ground(hit[0], hit[1]); } return hit; }   // 언덕 위도 정확히
@@ -1387,17 +1423,50 @@ function outRoute(sx, sz, tx, tz) {
     for (let v = 0; v < n; v++) { if (done[v]) continue; const w = Math.hypot(N[v][0] - N[u][0], N[v][1] - N[u][1]); if (dist[u] + w >= dist[v] || blockedSeg(N[u], N[v])) continue; dist[v] = dist[u] + w; prev[v] = u; } }
   if (prev[n - 1] < 0) return [T0]; const out = []; for (let v = n - 1; v > 0; v = prev[v]) out.unshift(N[v]); return out;
 }
+/* ---------- 성당 문 드나들기 ----------
+   문(안쪽 폭 3.4m)을 곧장 지나가는 길이면 그대로 걷고, 아니면 문 앞·안 한 점씩만 거친다.
+   예전에는 늘 문 한가운데 바깥 점(0, 11.2)으로 되돌아갔다가 들어가서, 조이스틱으로는 문턱에서 앞뒤로 떨며 못 들어갔다. */
+const DOOR_HW = 1.3;   // 몸 너비를 뺀 문 반폭
+const pewsOn = (a, b) => [0, .25, .5, .75, 1].some(k => inPews(lerp(a[0], b[0], k), lerp(a[1], b[1], k)));
+function outClear(c, o) {   // 문턱(c)에서 바깥 점(o)까지: 벽·장애물에 막히지 않는지 (문 앞 통로는 괜찮음)
+  const n = Math.max(4, Math.ceil(Math.hypot(o[0] - c[0], o[1] - c[1]) / .5));
+  for (let k = 1; k <= n; k++) { const x = lerp(c[0], o[0], k / n), z = lerp(c[1], o[1], k / n); if (insideB(x, z, .45) && !(Math.abs(x) < DOOR_HW + .25 && z > BLD.z1 - .3 && z < BLD.z1 + 1.4)) return false; }
+  return !segHitsO(c, o); }
 function route(sx, sz, tx, tz) {
   const sIn = insideB(sx, sz), tIn = insideB(tx, tz);
   if (sIn && tIn) return pewRoute(sx, sz, tx, tz);
-  if (sIn) return [...pewRoute(sx, sz, 0, 9.2), [0, 11.2], ...outRoute(0, 11.2, tx, tz)];
-  if (tIn) return [...outRoute(sx, sz, 0, 11.2), [0, 9.2], ...pewRoute(0, 9.2, tx, tz)];
-  return outRoute(sx, sz, tx, tz);
+  if (!sIn && !tIn) return outRoute(sx, sz, tx, tz);
+  const z1 = BLD.z1, I = sIn ? [sx, sz] : [tx, tz], O = sIn ? [tx, tz] : [sx, sz];
+  const xc = O[1] > z1 && I[1] < z1 ? I[0] + (O[0] - I[0]) * (z1 - I[1]) / (O[1] - I[1]) : null;   // 곧장 가면 앞벽을 지나는 곳
+  if (xc != null && Math.abs(xc) <= DOOR_HW && !pewsOn(I, [xc, z1]) && outClear([xc, z1], O)) return [[tx, tz]];
+  const dx = clamp(xc == null ? 0 : xc, -DOOR_HW * .75, DOOR_HW * .75), inP = [dx, z1 - 1.05], outP = [dx, z1 + 1.15];
+  const nearIn = Math.abs(I[0] - dx) < .7 && I[1] > inP[1] - .1, nearOut = Math.abs(O[0] - dx) < .7 && O[1] < outP[1] + .1;   // 이미 문 가까이면 그 점은 건너뜀
+  if (sIn) return [...(nearIn ? [] : pewRoute(sx, sz, inP[0], inP[1])), ...(nearOut ? [] : [outP]), ...outRoute(nearOut ? dx : outP[0], nearOut ? z1 + .3 : outP[1], tx, tz)];
+  return [...(nearOut ? [] : outRoute(sx, sz, outP[0], outP[1])), ...(nearIn ? [] : [inP]), ...pewRoute(nearIn ? dx : inP[0], nearIn ? z1 - .3 : inP[1], tx, tz)];
 }
+// 조이스틱: 성당 정면(안·밖)에서 벽 쪽으로 밀면 문 쪽으로 부드럽게 이끌어 줌
+function doorAssist(P, mx, mz) {
+  const z1 = BLD.z1, inn = insideB(P.x, P.z), dist = inn ? z1 - P.z : P.z - z1, c = inn ? mz : -mz;
+  const zx = inn ? 2.6 : 7.2, zd = inn ? 4 : 5;   // 안에서는 가운데 통로에서만 (양옆 고해 대기석·고백소로 가는 길은 그대로)
+  if (Math.abs(P.x) > zx || dist < -.2 || dist > zd || c < .3) return [mx, mz];
+  const gx = clamp(P.x, -DOOR_HW * .5, DOOR_HW * .5), gz = inn ? z1 + 1 : z1 - 1;   // 문 너머 한 걸음
+  let dx = gx - P.x, dz = gz - P.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+  const w = clamp((zd - dist) / (zd - 1.2), 0, 1) * clamp((c - .3) / .4, 0, 1);
+  const ox = mx * (1 - w) + dx * w, oz = mz * (1 - w) + dz * w, ol = Math.hypot(ox, oz) || 1; return [ox / ol, oz / ol]; }
+// 조이스틱 한 걸음: 벽을 뚫거나 벽 앞에서 멈추지 않고 벽을 따라 미끄러지며, 드나들기는 문으로만
+function joyStep(P, x, z) {
+  const z1 = BLD.z1, pin = insideB(P.x, P.z), tin = insideB(x, z);
+  const viaDoor = (P.z - z1) * (z - z1) <= 0 && Math.abs(lerp(P.x, x, (z1 - P.z) / ((z - P.z) || 1e-6))) <= DOOR_HW;
+  if (pin) { if ((viaDoor && Math.abs(x) <= DOOR_HW + .2) || (Math.abs(x) <= DOOR_HW && Math.abs(P.x) <= DOOR_HW + .2)) return [x, z];   // 문 통로 안에서는 살짝만 밀어도 나감
+    return [clamp(x, BLD.x0 + .55, BLD.x1 - .55), clamp(z, BLD.z0 + .55, z1 - .55)]; }
+  if (tin || insideB(x, z, .45)) { if (viaDoor || (Math.abs(x) <= DOOR_HW && Math.abs(P.x) <= DOOR_HW + .1)) return [x, z];
+    const dx = Math.min(x - BLD.x0, BLD.x1 - x), dz = Math.min(z - BLD.z0, z1 - z);   // 가장 가까운 벽 바깥으로
+    if (dz < dx) z = z > 0 ? z1 + .6 : BLD.z0 - .6; else x = x > 0 ? BLD.x1 + .6 : BLD.x0 - .6; }
+  return [x, z]; }
 function fixTarget(x, z) {
   x = clamp(x, WORLD.x0, WORLD.x1); z = clamp(z, WORLD.z0, WORLD.z1);
   for (let row = 0; row < 6; row++) { const rz = -5 + row * 2.3; for (const cx of [-3.9, 3.9]) if (Math.abs(x - cx) < 2.35 && z > rz - .8 && z < rz + .42) z = z - rz < -.2 ? rz - 1.05 : rz + .66; }
-  if (insideB(x, z, .45) && !insideB(x, z, -.4)) { if (z > 9.4 && Math.abs(x) < 1.4) return [x, z]; // 문 근처
+  if (insideB(x, z, .45) && !insideB(x, z, -.4)) { if (z > BLD.z1 - .85 && Math.abs(x) <= DOOR_HW) return [x, z]; // 문 근처
     const dx = Math.min(x - BLD.x0, BLD.x1 - x), dz = Math.min(z - BLD.z0, BLD.z1 - z); if (dz < dx) z = z > 0 ? BLD.z1 + .6 : BLD.z0 - .6; else x = x > 0 ? BLD.x1 + .6 : BLD.x0 - .6; }
   const o = inObst(x, z, .4); if (o) { if (o.r) { const d = [x - o.r[0], o.r[2] - x, z - o.r[1], o.r[3] - z], k = d.indexOf(Math.min(...d)); if (k === 0) x = o.r[0] - 1; else if (k === 1) x = o.r[2] + 1; else if (k === 2) z = o.r[1] - 1; else z = o.r[3] + 1; }
     else { const a = Math.atan2(z - o.c[1], x - o.c[0]); x = o.c[0] + Math.cos(a) * (o.c[2] + 1); z = o.c[1] + Math.sin(a) * (o.c[2] + 1); } }   // 종탑·동굴 바위·연못 안을 누르면 가장자리로
@@ -1426,6 +1495,7 @@ function crowdLod() { // 0.25초마다: 가까운 순으로 정밀/단순/점, �
 function updatePeople(dt, t) {
   CROWD.t -= dt; if (CROWD.t <= 0) { CROWD.t = .25; crowdLod(); }
   for (const P of people.values()) {
+    P.fy = lerp(P.fy || 0, stepH(P.x, P.z), 1 - Math.exp(-dt * 14));   // 계단을 한 단씩 밟고 오르내림
     const dx = P.tx - P.x, dz = P.tz - P.z, d = Math.hypot(dx, dz);
     if (d > .04) { let rem = d; if (P.path) { let px = P.tx, pz = P.tz; for (const q of P.path) { rem += Math.hypot(q[0] - px, q[1] - pz); px = q[0]; pz = q[1]; } }
       const sp = Math.min(S.activity === 'stroll' && P.me ? 1.5 : rem > 22 ? 5.2 : 2.5, d * 3 + .6); P.x += dx / d * Math.min(d, sp * dt); P.z += dz / d * Math.min(d, sp * dt); P.speed = sp;   // 먼 길은 가볍게 뛰어감
@@ -1529,7 +1599,7 @@ function welcome(m) {
   if (!SND.music.on && !S.musHint) { S.musHint = 1; setTimeout(() => toast('🎵 위 음표를 누르면 장소마다 다른 성가가 흘러요', 3800), 5000); }
   for (const u of m.users) addPerson(u.id === m.id ? { ...u, nick: m.nick } : u);
   count(); const P = me(); P.ry = Math.PI;
-  CAM.cine = false; CAM.yaw = .7; CAM.pitch = .75; CAM.dist = 22; tween(CAM, { yaw: 0, pitch: .28, dist: 8 }, 2.6, 'inOut');
+  CAM.cine = false; CAM.snap = true; CAM.ds = null; CAM.dw = 0; CAM.yaw = .7; CAM.pitch = .75; CAM.dist = 22; tween(CAM, { yaw: 0, pitch: .28, dist: 8 }, 2.6, 'inOut');
   animIn($('flash'), { o: 1 }, { o: 0 }, 1.4, 'out'); SND.bell(392, .2, .3); SND.bell(587, .14, .9);
   $('hud').classList.remove('hide');
   const top = document.querySelector('.top'), dock = document.querySelector('.dock'); dock.dataset.base = innerWidth >= 760 ? 'translateX(-50%)' : '';
@@ -1641,9 +1711,11 @@ const JOY = { x: 0, y: 0 };
   cv.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p || CAM.cine) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     moved = Math.max(moved, Math.hypot(e.clientX - p.x0, e.clientY - p.y0));
     if (pts.size === 2) { const [a, b] = [...pts.values()]; CAM.dist = clamp(dist0 * pinch0 / Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), 3, 18); return; }
-    CAM.yaw -= dx * .006; if (CAM.fp) CAM.look = clamp((CAM.look || 0) - dy * .004, -.9, .9); else CAM.pitch = clamp(CAM.pitch + dy * .004, -.1, 1.2); });
+    CAM.yaw -= dx * .006; CAM.dragT = performance.now(); if (CAM.fp) CAM.look = clamp((CAM.look || 0) - dy * .004, -.9, .9); else CAM.pitch = clamp(CAM.pitch + dy * .004, -.1, 1.2); });
   const up = e => { const p = pts.get(e.pointerId); pts.delete(e.pointerId); if (!p || CAM.cine || moved > 8 || pts.size) return;
-    const hit = floorHit(e.clientX, e.clientY), P = me(); if (!hit || !P) return; tapMove(P, hit[0], hit[1]); };
+    const hit = floorHit(e.clientX, e.clientY), P = me(); if (!P) return;
+    if (!insideB(P.x, P.z) && churchHit(e.clientX, e.clientY, hit)) return enterChurch();   // 성당 건물을 누르면 정문으로 들어감
+    if (!hit) return; tapMove(P, hit[0], hit[1]); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => pts.delete(e.pointerId));
   cv.addEventListener('wheel', e => { e.preventDefault(); CAM.dist = clamp(CAM.dist + e.deltaY * .01, 3, 18); }, { passive: false });
   const keys = new Set(); let lastSend = 0;
@@ -1653,7 +1725,8 @@ const JOY = { x: 0, y: 0 };
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   KEYS = () => { const P = me(); if (!P || !S.room) return; let f = -JOY.y, r = JOY.x;
     if (keys.has('w') || keys.has('arrowup')) f++; if (keys.has('s') || keys.has('arrowdown')) f--; if (keys.has('d') || keys.has('arrowright')) r++; if (keys.has('a') || keys.has('arrowleft')) r--;
-    if (!f && !r) return; const fx = -Math.sin(CAM.yaw), fz = -Math.cos(CAM.yaw), m = Math.min(1, Math.hypot(f, r)), n = Math.hypot(f, r) || 1; walk(P, P.x + (fx * f - fz * r) / n * .9 * m, P.z + (fz * f + fx * r) / n * .9 * m);
+    KEYS.held = !!(f || r); if (!f && !r) return; const fx = -Math.sin(CAM.yaw), fz = -Math.cos(CAM.yaw), m = Math.min(1, Math.hypot(f, r)), n = Math.hypot(f, r) || 1;
+    const [mx, mz] = doorAssist(P, (fx * f - fz * r) / n, (fz * f + fx * r) / n), [jx, jz] = joyStep(P, P.x + mx * .9 * m, P.z + mz * .9 * m); walk(P, jx, jz);
     if (performance.now() - lastSend > 450) { lastSend = performance.now(); sendPos(P); } };
 })();
 function sendPos(P, x = P.path.length ? P.path[P.path.length - 1][0] : P.tx, z = P.path.length ? P.path[P.path.length - 1][1] : P.tz) { const [nx, ny] = toNet(x, z); send({ t: 'move', x: nx, y: ny }); }
@@ -1769,7 +1842,7 @@ setInterval(() => { if (!$('wait').classList.contains('hide')) musicUI(); }, 150
 function musicArea() { if (!$('wait').classList.contains('hide')) return 'wait'; const P = me(); if (!P) return 'plaza'; if (S.seat && S.seat.q != null && P.pose === 'bench') return 'wait'; if (['confess', 'candleOv', 'rosary', 'trash', 'holyOv'].some(id => !$(id).classList.contains('hide')) || (P.pose === 'kneel')) return 'pray';
   if (!$('brew').classList.contains('hide') || Math.hypot(P.x - CAFE.x, P.z - CAFE.z) < 8) return 'cafe'; if (insideB(P.x, P.z)) return 'church'; if (P.z > 19 && Math.abs(P.x) < 14) return 'plaza'; return 'garden'; }
 setInterval(() => SND.music.area(musicArea()), 700);
-document.querySelectorAll('#settings input, #musicPanel input').forEach(i => { i.value = SND.vol[i.dataset.k]; i.oninput = () => SND.set(i.dataset.k, +i.value); });
+document.querySelectorAll('#settings input[data-k], #musicPanel input[data-k]').forEach(i => { i.value = SND.vol[i.dataset.k]; i.oninput = () => SND.set(i.dataset.k, +i.value); });
 function soundIcon() { const on = SND.on; $('soundBtn').classList.toggle('off', !on);
   $('soundBtn').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/>${on ? '<path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`; }
 $('soundBtn').onclick = () => { SND.toggle(); soundIcon(); toast(SND.on ? '소리를 켰어요' : '소리를 껐어요'); }; soundIcon();
@@ -1777,7 +1850,7 @@ $('retryBtn').onclick = () => enter(S.lastRoom);
 $('backBtn').onclick = () => { clearTimeout(S.waitT); $('wait').classList.add('hide'); leave(); };
 
 /* ---------- 쉼터 활동 ---------- */
-document.querySelectorAll('#restSheet .tile').forEach(b => b.onclick = () => restAct(b.dataset.a));
+document.querySelectorAll('#restSheet .tile[data-a]').forEach(b => b.onclick = () => restAct(b.dataset.a));   // 장소 바로 가기 버튼(data-a 없음)은 건드리지 않음
 function nearestSeat(P, kinds, onlyPew) { let best = null, bd = 1e9; for (const st of SEATS) { if (!kinds.includes(st.kind) || st.q != null || (onlyPew != null && !!st.pew !== onlyPew) || seatBusy(st)) continue; const d = Math.hypot(st.ax - P.x, st.az - P.z); if (d < bd) { bd = d; best = st; } } return best; }
 function turnTo(P, ry, dur = .4) { let dr = ry - P.ry; while (dr > Math.PI) dr -= 6.283; while (dr < -Math.PI) dr += 6.283; return tween(P, { ry: P.ry + dr }, dur, 'inOut'); }
 function guide(P, x, z, msg, face) { toast(msg); walk(P, x, z, () => { if (face != null) turnTo(P, face); ACT.key = ''; setTimeout(() => toast('도착했어요 · 아래 버튼을 직접 눌러요'), 200); }); sendPos(P); }
@@ -1800,7 +1873,7 @@ function restAct(a) { closeSheets(); SND.init(); const P = me(); if (!P) return;
     walk(P, LOOP[i][0], LOOP[i][1], () => { startActivity('stroll', '산책 중 · 0걸음'); next(); }); sendPos(P); },
   plaza() { guide(P, (Math.random() - .5) * 6, 16 + Math.random() * 3, '광장으로 나가요 ⛲'); },
   sky() { tween(CAM, { pitch: -.05, dist: 6 }, 2, 'inOut'); CAM.look = .7; toast('잠깐 하늘을 올려다봐요 ☁️', 3000); setTimeout(() => { tween(CAM, { pitch: .3, dist: 8 }, 2, 'inOut'); CAM.look = 0; }, 6000); },
-})[a](); }
+})[a]?.(); }
 function plantFlower(c) { closeSheets(); const P = me(); if (!P) return;
   const inG = P.x > GARDEN.x0 && P.x < GARDEN.x1 && P.z > GARDEN.z0 && P.z < GARDEN.z1;
   const r = rnd(Date.now()), tx = inG ? P.x : lerp(GARDEN.x0 + 1, GARDEN.x1 - 1, r()), tz = inG ? P.z : lerp(GARDEN.z0 + 1, GARDEN.z1 - 1, r());
@@ -1994,6 +2067,9 @@ function sitAt(st, shift) { const P = me(); if (!P) return; if (seatBusy(st)) re
     tween(CAM, { pitch: st.kind === 'sit' ? .3 : .52 }, 1.6, 'inOut'); });
   sendPos(P, st.x, st.z); }
 const inGarden = (x, z) => x > GARDEN.x0 - .5 && x < GARDEN.x1 + .5 && z > GARDEN.z0 - .5 && z < GARDEN.z1 + .5;
+function enterChurch() { const P = me(); if (!P) return; endActivity(true); toast('⛪ 성당 안으로 들어가요'); S.holyHint = 1;
+  walk(P, .95, BLD.z1 - 1.05, () => { turnTo(P, Math.PI); if (!S.holyDone) setTimeout(() => toast('문 옆 성수대에서 성호를 그어 보세요 💧', 3000), 300); }); sendPos(P); }
+function exitChurch() { const P = me(); if (!P) return; endActivity(true); toast('🚪 밖으로 나가요'); walk(P, 0, BLD.z1 + 3, () => turnTo(P, 0)); sendPos(P); }
 function ctxNow() {
   const P = me(); if (!P || !S.room) return null;
   if (S.activity === 'bench' && S.seat && S.seat.q != null && QU.turn) { const b = freeBooth(P); if (b) return { key: 'turn' + b.x + b.z, i: '🕊️', l: '내 차례 · 고백소 들어가기', s: '비어 있는 고백소로 가요', run: () => enterBooth(b) }; }
@@ -2007,6 +2083,9 @@ function ctxNow() {
   { const d = Math.hypot(P.x - RACK.x, P.z - (RACK.z + 1.1)); if (d < 1.9) cand(d - .3, { key: 'candle' + P.lit, i: '🕯️', l: P.lit ? '촛불이 타고 있어요' : '촛불 켜기', s: P.lit ? '10분 동안 이 성당을 비춰요' : '초를 골라 직접 불을 붙여요', run: () => P.lit ? toast('내 촛불이 이미 타고 있어요 · 잠시 머물러 보세요') : openCandle() }); }
   for (const st of STATIONS) { const d = Math.min(Math.hypot(P.x - st.x, P.z - st.z), Math.hypot(P.x - st.ax, P.z - st.az)); if (d < 2.3) cand(d - .2, { key: 'st' + st.n, i: '✝️', l: `제${st.n}처 · 기도하기`, s: STATION_TITLES[st.n - 1], run: () => stationPray(st) }); }
   { const d = Math.hypot(P.x - TOWER.x, P.z - (TOWER.z + 4.4)); if (d < 2.6) cand(d - .2, { key: 'bell', i: '🔔', l: '종 치기', s: '종소리가 멀리 퍼져요', run: ringBell }); }
+  { const z1 = BLD.z1, inn = insideB(P.x, P.z);   // 정문 앞에 서면 버튼 한 번으로 들어가고, 안쪽 문 가까이에선 나가기
+    if (!inn && Math.abs(P.x) < 8 && P.z > z1 && P.z < z1 + 10 && Math.cos(P.ry) < -.2) cand(1.05, { key: 'enter', i: '⛪', l: '성당 들어가기', s: '문을 지나 안으로 들어가요', run: enterChurch });
+    else if (inn && Math.abs(P.x) < 4 && P.z > z1 - 5 && Math.cos(P.ry) > .3) cand(1.25, { key: 'exit', i: '🚪', l: '밖으로 나가기', s: '정문으로 나가 광장으로', run: exitChurch }); }
   for (const f of HOLY) { const d = Math.hypot(P.x - f.x, P.z - f.z); if (d < 1.5) cand(d - .5, { key: 'holy' + f.x, i: '💧', l: '성수 찍고 성호 긋기', s: S.holyDone ? '나갈 때도 성호를 그어요' : '들어서며 세례를 기억해요', run: () => openHoly(f) }); }
   { const d = Math.hypot(P.x - CAFE.x, P.z - CAFE.z); if (d < 2.5) cand(d - .3, { key: 'coffee', i: '☕', l: '커피 내리기', s: '원두를 갈고 물을 부어요', run: () => { turnTo(P, Math.PI); openBrew(); } }); }
   for (const b of BOOTHS) { const d = Math.hypot(P.x - b.x, P.z - b.z); if (d >= 1.4) continue;
@@ -2086,9 +2165,11 @@ function stationPray(st) { const P = me(); if (!P) return; turnTo(P, Math.atan2(
 let bellT = 0;
 function ringBell() { const now = performance.now(); if (now - bellT < 6000) return toast('종소리가 아직 울리고 있어요'); bellT = now; const P = me(); if (P) { turnTo(P, Math.PI); greetBow(P); }
   [0, .7, 1.4, 2.1, 2.8, 3.5].forEach((w, i) => SND.bell([392, 330, 294, 262, 330, 392][i], .32, w)); send({ t: 'act', k: 'bell' }); burst([TOWER.x, 30, TOWER.z], 40, [1, .9, .6]); toast('🔔 종소리가 성당 마당에 퍼져요'); }
-function travelTo(k) { const P = me(); if (!P) return; const d = TRAVEL[k]; closeSheets(); endActivity(true);
-  if (Math.hypot(P.x - d.x, P.z - d.z) < 30) { toast(`${d.i} ${d.n}(으)로 걸어가요`); walk(P, d.x, d.z); sendPos(P); return; }
-  const f = $('fade'); f.classList.remove('hide'); animIn(f, { o: 0 }, { o: 1 }, .35).then(() => { P.x = P.tx = d.x; P.z = P.tz = d.z; P.path = []; P.slide = null; CAM.tx = d.x; CAM.tz = d.z; CAM.ty = .8 + ground(d.x, d.z); sendPos(P, d.x, d.z);
+function travelTo(k) { const P = me(); if (!P) return; let d = TRAVEL[k]; closeSheets(); endActivity(true);
+  const st = d.st && STATIONS[d.st - 1]; if (st) d = { ...d, x: st.ax, z: st.az };   // 십자가의 길은 제1처 바로 앞으로
+  if (Math.hypot(P.x - d.x, P.z - d.z) < 30) { toast(`${d.i} ${d.n}(으)로 걸어가요`); walk(P, d.x, d.z, st ? () => turnTo(P, Math.atan2(st.x - P.x, st.z - P.z)) : d.f != null ? () => turnTo(P, d.f) : null); sendPos(P); return; }
+  const f = $('fade'); f.classList.remove('hide'); animIn(f, { o: 0 }, { o: 1 }, .35).then(() => { P.x = P.tx = d.x; P.z = P.tz = d.z; P.path = []; P.slide = null; CAM.tx = d.x; CAM.tz = d.z; CAM.snap = true; CAM.ds = null; CAM.ty = .8 + ground(d.x, d.z); sendPos(P, d.x, d.z);
+    if (st) { P.ry = Math.atan2(st.x - P.x, st.z - P.z); CAM.yaw = P.ry + Math.PI; } else if (d.f != null) { P.ry = d.f; CAM.yaw = d.f + Math.PI; }
     toast(`${d.i} ${d.n}에 왔어요`); animIn(f, { o: 1 }, { o: 0 }, .5, 'out', .15).then(() => f.classList.add('hide')); }); }
 /* ============ 성수 찍고 성호 긋기 — 손끝 적시기 · 이마→가슴→왼쪽 어깨→오른쪽 어깨 · 제대 향해 절 ============ */
 const HO = { step: 0, dip: 0, rip: [], pts: 0, hold: 0, down: false, mx: 0, my: 0, word: '', wordA: 0, bow: 0, done: 0 };
