@@ -109,6 +109,10 @@ const server = http.createServer((req, res) => {
     const o = req.headers.origin, cors = o && CONFIG.allowedOrigins.includes(o) ? { 'Access-Control-Allow-Origin': o, Vary: 'Origin' } : {};   // 화면을 Netlify 등 다른 주소에 올렸을 때
     res.writeHead(200, { ...headers, ...cors, 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ total: joinedTotal, maxTotal: CONFIG.maxTotal, rooms: roomsSnapshot() }));
+  } else if (url === '/og.jpg') {   // 카카오톡·스레드 등에 링크를 공유할 때 뜨는 대표 사진
+    fs.readFile(path.join(__dirname, 'og.jpg'), (err, buf) => {
+      if (err) { res.writeHead(404, headers); return res.end('not found'); }
+      res.writeHead(200, { ...headers, 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' }); res.end(buf); });
   } else if (url === '/healthz') {
     res.writeHead(200, headers); res.end('ok');
   } else { res.writeHead(404, headers); res.end('not found'); }
@@ -256,7 +260,7 @@ function doJoin(c, m) {
   if (room.members.size >= room.cap) return wait(c, 'room_full');
   c.id = crypto.randomBytes(3).toString('hex');
   c.nick = cleanName(m.name) || pick(NICK_A) + ' ' + pick(NICK_B); c.pose = 'stand';
-  c.room = room; c.x = q(0.473 + Math.random() * 0.054); c.y = q(0.514 + Math.random() * 0.028);   // 성당 앞 광장(오벨리스크 앞)에서 시작
+  c.room = room; c.x = q(((Math.random() < .5 ? -1 : 1) * (2 + Math.random() * 3) + 110) / 220); c.y = q((17 + Math.random() * 4 + 75) / 210);   // 오벨리스크와 성당 정문 사이, 정문이 보이는 자리에서 시작
   room.members.set(c.id, c); joinedTotal++;
   clearTimeout(c.joinTimer);
   send(c, { t: 'welcome', id: c.id, room: { id: room.id, name: room.name, cap: room.cap },

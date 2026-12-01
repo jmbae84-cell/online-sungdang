@@ -3,8 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>온라인 성당</title>
+<title>온라인 성당 — 링크 하나로 들어가는 3D 기도 쉼터</title>
+<meta name="description" content="가입·설치 없이 세례명이나 익명으로 바로 입장해 봉헌초를 켜고 마음을 쉬어가는 온라인 쉼터">
 <meta name="theme-color" content="#1b1530">
+<link rel="canonical" href="https://online-sungdang.onrender.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="온라인 성당">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://online-sungdang.onrender.com/">
+<meta property="og:title" content="온라인 성당 — 링크 하나로 들어가는 3D 기도 쉼터">
+<meta property="og:description" content="가입·설치 없이 세례명이나 익명으로 바로 입장해 봉헌초를 켜고 마음을 쉬어가는 온라인 쉼터">
+<meta property="og:image" content="https://online-sungdang.onrender.com/og.jpg">
+<meta property="og:image:secure_url" content="https://online-sungdang.onrender.com/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="노을빛 광장 너머 성당과 제단, '온라인 성당' 글씨">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="온라인 성당 — 링크 하나로 들어가는 3D 기도 쉼터">
+<meta name="twitter:description" content="가입·설치 없이 세례명이나 익명으로 바로 입장해 봉헌초를 켜고 마음을 쉬어가는 온라인 쉼터">
+<meta name="twitter:image" content="https://online-sungdang.onrender.com/og.jpg">
 <style>
 :root{
   --ink:#fffaf3; --ink2:rgba(255,250,243,.78); --ink3:rgba(255,250,243,.52);
@@ -56,6 +74,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #hud>*{pointer-events:auto}
 .top{position:absolute;left:12px;right:12px;top:calc(10px + var(--st));display:flex;gap:8px;align-items:flex-start}
 .ttl{flex:1;min-width:0;padding:8px 14px;border-radius:18px;pointer-events:none}
+#hud>.top{pointer-events:none}.top>*,.topR>*{pointer-events:auto}   /* 버튼 사이 빈 곳은 화면 끌기·누르기가 그대로 되게 */.topR{display:contents}
+/* PC 넓은 화면: 왼쪽(성당 이름)·오른쪽(소리·음악·설정·나가기) 두 알약으로 나눠 가운데 하늘을 비움 */
+@media (min-width:760px){.top{left:16px;right:16px;justify-content:space-between;align-items:center}
+  .ttl{flex:0 1 auto;max-width:340px;padding:9px 22px;border-radius:99px}.ttl b{display:inline;margin-right:8px}
+  .topR{display:flex;gap:2px;padding:4px;border-radius:99px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
+  .topR .chip.glass{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}.topR .chip:hover{background:var(--glass2)}}
+#firstTip{position:absolute;left:50%;top:calc(120px + var(--st));transform:translateX(-50%);width:min(340px,calc(100vw - 32px));padding:14px 16px 12px;border-radius:22px;text-align:center;z-index:12;box-shadow:0 18px 40px rgba(20,10,40,.35)}
+#firstTip b{font-size:15px}#firstTip p{margin:6px 0 12px;font-size:13.5px;line-height:1.5;color:var(--ink2);word-break:keep-all}
+#firstTip .ftb{display:flex;gap:8px}#firstTip .ftb button{flex:1;padding:11px 6px;border-radius:99px;font-weight:800;font-size:13.5px;background:rgba(255,255,255,.14);color:inherit;min-height:44px}
+#firstTip #ftGo{flex:1.4;background:var(--grad);color:#2b1844}
 .ttl b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ttl span{font-size:12px;color:var(--ink2)}
 .chip{height:42px;min-width:42px;padding:0 13px;border-radius:99px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none}
@@ -254,11 +282,12 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
 <section id="hud" class="hide">
   <div class="top">
     <button class="ttl glass" id="ttlBtn" style="text-align:left;pointer-events:auto"><b id="roomName">성당</b><span id="roomCount">1명 머무는 중</span><span style="color:var(--butter)"> · 바꾸기</span></button>
-    <button class="chip glass" id="soundBtn" aria-label="소리 켜기"></button>
+    <div class="topR"><button class="chip glass" id="soundBtn" aria-label="소리 켜기"></button>
     <button class="chip glass" id="musBtn" aria-label="음악"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
     <button class="chip glass" id="setBtn" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-    <button class="chip glass" id="leaveBtn">나가기</button>
+    <button class="chip glass" id="leaveBtn">나가기</button></div>
   </div>
+  <div id="firstTip" class="glass hide" role="dialog" aria-label="처음 오셨나요"><b>처음 오셨나요? 🙏</b><p>성당 안으로 들어가 봉헌초를 켜거나, 광장의 걱정 휴지통을 이용해 보세요</p><div class="ftb"><button id="ftGo">⛪ 성당 안으로 이동</button><button id="ftX">둘러볼게요</button></div></div>
   <div class="hint glass" id="hint">화면을 끌어 둘러보고, 바닥을 눌러 걸어요</div>
   <div id="musicPanel" class="glass hide">
     <h3>음악 <button id="musToggle" class="musT">켜기</button></h3>
@@ -1518,7 +1547,7 @@ function updatePeople(dt, t) {
     const h = P._lv ? project([P.x, (headTop(P) + .22 * AV) * P.appear, P.z]) : null;
     if (h && !(P.me && CAM.fp)) { P.label.style.transform = `translate(${h[0]}px,${h[1]}px) translate(-50%,-100%) scale(${clamp(6 / h[2], .65, 1)})`; P.label.style.opacity = clamp(1.4 - h[2] / 18, 0, 1) * P.appear; P._lh = 0; } else if (!P._lh) { P.label.style.opacity = 0; P._lh = 1; }
   }
-  const m = me(); if (m) { const out = insideB(m.x, m.z) ? 0 : 1; if (ENV.outside !== out) { ENV.outside = out; SND.setOutside(out); if (!out && !S.holyHint && !S.holyDone && S.room) { S.holyHint = 1; setTimeout(() => toast('문 옆 성수대에서 성호를 그어 보세요 💧', 3000), 700); } } }
+  const m = me(); if (m) { const out = insideB(m.x, m.z) ? 0 : 1; if (ENV.outside !== out) { ENV.outside = out; SND.setOutside(out); if (!out) hideFirstTip(); if (!out && !S.holyHint && !S.holyDone && S.room) { S.holyHint = 1; setTimeout(() => toast('문 옆 성수대에서 성호를 그어 보세요 💧', 3000), 700); } } }
   for (const pl of PLACES) { const h = project(pl.p); if (!pl.el) { pl.el = document.createElement('div'); pl.el.className = 'lb place'; pl.el.textContent = pl.n; $('labels').appendChild(pl.el); }
     const vis = h && S.room && ['confess', 'trash', 'candleOv', 'plantOv', 'holyOv', 'brew', 'rosary'].every(id => $(id).classList.contains('hide')) && !(insideB(pl.p[0], pl.p[2]) !== insideB(CAM.tx, CAM.tz) && pl.n.indexOf('정문') < 0);
     if (vis) { pl.el.style.transform = `translate(${h[0]}px,${h[1]}px) translate(-50%,-100%) scale(${clamp(14 / h[2], .7, 1)})`; pl.el.style.opacity = clamp(1.6 - h[2] / 40, 0, 1); } else pl.el.style.opacity = 0; }
@@ -1579,7 +1608,7 @@ function onMsg(m) {
   }
 }
 function demoEnter(id) { const r = DEMO_ROOMS.find(x => x.id === id) || DEMO_ROOMS[0], A = ['작은', '고요한', '따스한', '맑은', '포근한', '느린'], B = ['올리브잎', '종소리', '촛불', '비둘기', '들꽃', '별빛'];
-  welcome({ id: 'me', nick: S.name || A[Math.random() * A.length | 0] + ' ' + B[Math.random() * B.length | 0], room: { id: r.id, name: r.name, cap: r.cap }, users: [{ id: 'me', x: .5, y: (24 - WORLD.z0) / (WORLD.z1 - WORLD.z0) }], flowers: demoFlowers() }); }
+  welcome({ id: 'me', nick: S.name || A[Math.random() * A.length | 0] + ' ' + B[Math.random() * B.length | 0], room: { id: r.id, name: r.name, cap: r.cap }, users: [{ id: 'me', x: (2.5 - WORLD.x0) / (WORLD.x1 - WORLD.x0), y: (19 - WORLD.z0) / (WORLD.z1 - WORLD.z0) }], flowers: demoFlowers() }); }
 function demoFlowers() { let fl = store.get('demoFlowers8', null); if (!fl) { fl = store.get('demoFlowers', []).map(f => [...fromV7(f[0], f[1]), f[2]]); store.set('demoFlowers8', fl); } return fl; }
 function demoSend(o) {
   if (o.t === 'say') { const M = me(); if (M) onSay(M.id, cleanSay(o.s), insideB(M.x, M.z) ? 1 : 0); return; }
@@ -1607,11 +1636,19 @@ function welcome(m) {
   const h = $('hint'); h.textContent = matchMedia('(pointer:coarse)').matches ? '걸어가서 가까이 가면 버튼이 떠요 · 직접 눌러 보세요' : 'WASD로 걷고, 가까이 가면 E 키로 눌러요'; h.dataset.base = 'translateX(-50%)'; animIn(h, { o: 0, y: -8 }, { o: 1, y: 0 }, .6, 'out', 2.4); setTimeout(() => animIn(h, { o: 1 }, { o: 0 }, .8), 7500);
   $('kneelToday').textContent = `오늘 ${S.kneelDay.n}번`;
   if (S.offline) setTimeout(() => toast('지금은 혼자 둘러보는 중이에요', 3200), 2800);
+  if (!store.get('firstTipSeen', false)) setTimeout(showFirstTip, 3600);   // 처음 온 사람에게 한 번만
 }
+// 처음 온 사람 안내: 무엇부터 하면 되는지 + [성당 안으로 이동]
+function showFirstTip() { const M = me(); if (!S.room || !M || insideB(M.x, M.z) || store.get('firstTipSeen', false)) return;
+  store.set('firstTipSeen', true); const f = $('firstTip'); f.classList.remove('hide'); f.dataset.base = 'translateX(-50%)'; animIn(f, { o: 0, y: -10 }, { o: 1, y: 0 }, .5, 'back');
+  clearTimeout(S.ftT); S.ftT = setTimeout(hideFirstTip, 18000); }
+function hideFirstTip() { const f = $('firstTip'); clearTimeout(S.ftT); if (!f.classList.contains('hide')) animIn(f, { o: 1, y: 0 }, { o: 0, y: -8 }, .3, 'out').then(() => f.classList.add('hide')); }
+$('ftGo').onclick = () => { SND.click(1200); hideFirstTip(); enterChurch(); };
+$('ftX').onclick = () => { SND.click(900); hideFirstTip(); };
 function leave() {
   const ws = S.ws; S.ws = null; S.room = null; try { ws && ws.close(); } catch (e) {} if (RT.r) { RT.r.leave().catch(() => {}); RT.r = null; }
   endActivity(true); for (const id of [...people.keys()]) removePerson(id); S.meId = null; S.coffeeReady = false; CHAT.log = []; CHAT.block.clear(); CHAT.unread = 0; $('chatDot').classList.add('hide'); chatInfo();
-  ['hud', 'settings', 'rosary', 'brew', 'confess', 'trash', 'candleOv', 'plantOv', 'holyOv', 'restSheet', 'giveSheet', 'plantSheet', 'chatBar'].forEach(id => $(id).classList.add('hide'));
+  ['hud', 'settings', 'rosary', 'brew', 'confess', 'trash', 'candleOv', 'plantOv', 'holyOv', 'restSheet', 'giveSheet', 'plantSheet', 'chatBar', 'firstTip'].forEach(id => $(id).classList.add('hide'));
   CAM.cine = true; ENV.outside = 1; $('pick').classList.remove('hide'); loadRooms();
 }
 
@@ -1636,7 +1673,7 @@ async function rtEnter(id) {
   const meta = DEMO_ROOMS.find(x => x.id === RT.base) || DEMO_ROOMS[0];
   const A = ['작은', '고요한', '따스한', '맑은', '포근한', '느린'], B = ['올리브잎', '종소리', '촛불', '비둘기', '들꽃', '별빛'];
   const nick = S.name || A[Math.random() * A.length | 0] + ' ' + B[Math.random() * B.length | 0];
-  const x = +(0.473 + Math.random() * 0.054).toFixed(4), y = +(0.514 + Math.random() * 0.028).toFixed(4);
+  const x = +(((Math.random() < .5 ? -1 : 1) * (2 + Math.random() * 3) + 110) / 220).toFixed(4), y = +((17 + Math.random() * 4 + 75) / 210).toFixed(4);
   for (;;) {   // 꽉 찬 성당이면 같은 모양의 다음 성당으로 (산사의 여러 법당처럼)
     try { RT.r = await RT.room.join(`c-${RT.base}-${RT.idx}`); } catch (e) { S.rt = null; S.offline = true; return demoEnter(id); }
     await RT.r.presence({ n: nick, x, y, p: 'stand' }).catch(() => {});
