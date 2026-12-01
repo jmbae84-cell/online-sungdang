@@ -180,10 +180,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .bt.need{color:var(--butter)}.bt.need svg{animation:pulse2 1.4s infinite}
 @keyframes pulse2{50%{transform:scale(1.15)}}
 
-#joy{position:absolute;left:20px;bottom:calc(110px + var(--sb));width:116px;height:116px;border-radius:50%;background:rgba(40,28,66,.26);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:none}
-#joy::after{content:"이동";position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-size:10.5px;color:var(--ink3);font-weight:700}
+/* 떠다니는 이동키: 평소엔 숨어 있다가 왼쪽을 끄는 손가락 밑에 나타남 (처음 온 사람에게만 왼쪽 아래 흐린 안내) */
+#joy{position:absolute;left:0;top:0;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;background:radial-gradient(circle,rgba(40,28,66,.08) 30%,rgba(40,28,66,.34));border:1.5px solid rgba(255,255,255,.45);box-shadow:0 4px 18px rgba(20,10,40,.18);pointer-events:none!important;touch-action:none;opacity:0;transition:opacity .18s}
+#joy.on{opacity:1;transition:opacity .06s}
+#joy.ghost{left:20px;top:auto;bottom:calc(110px + var(--sb));margin:0;opacity:1;transform:none!important;background:radial-gradient(circle,rgba(40,28,66,.04) 30%,rgba(40,28,66,.24));border-color:rgba(255,255,255,.38)}
+#joy.ghost::after{content:"끌어서 이동";position:absolute;left:50%;top:-32px;transform:translateX(-50%);padding:4px 11px;border-radius:99px;background:rgba(40,28,66,.62);font-size:12px;color:#fff;font-weight:800;white-space:nowrap}
+#joy.ghost #knob{opacity:.72;animation:joyNudge 2.4s ease-in-out infinite}
+@keyframes joyNudge{0%,18%,100%{transform:translate(0,0)}45%,70%{transform:translate(0,-26px)}}
 #knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:var(--grad);box-shadow:0 6px 16px rgba(0,0,0,.25);pointer-events:none}
-@media (pointer:fine){#joy{display:none}}
 .bub{position:absolute;left:0;top:0;font-size:24px;pointer-events:none;will-change:transform;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
 #trash{background:radial-gradient(90% 70% at 50% 30%,#eafff6,#c9f0e2 55%,#4c8a80 140%);color:#24504a;overflow-y:auto;touch-action:pan-y}
 #trash .back{position:fixed;color:#24504a;background:rgba(255,255,255,.6);border-color:rgba(36,80,74,.15)}
@@ -202,7 +206,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 @media (pointer:coarse){.actBtn{left:calc(50% + 70px);max-width:calc(100vw - 160px);padding-right:16px}.actBtn b{font-size:15.5px}#actAlt{left:calc(50% + 70px)}}
 #actAlt{position:absolute;left:50%;bottom:calc(172px + var(--sb));transform:translateX(-50%);padding:8px 14px;border-radius:99px;font-size:13px;font-weight:800;background:rgba(255,255,255,.88);color:#2b1844;box-shadow:0 6px 18px rgba(40,20,60,.25);white-space:nowrap}
 @media (pointer:coarse){#actAlt{left:calc(50% + 70px)}}
-#joy{opacity:.5;transition:opacity .2s}#joy.on{opacity:1}
 #fade{position:fixed;inset:0;background:#0d0a14;z-index:60;pointer-events:none}
 #restSheet{max-height:calc(100% - 206px - var(--sb) - var(--st));overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .greets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1980,7 +1983,7 @@ function welcome(m) {
   $('hud').classList.remove('hide');
   const top = document.querySelector('.top'), dock = document.querySelector('.dock'); dock.dataset.base = innerWidth >= 760 ? 'translateX(-50%)' : '';
   animIn(top, { o: 0, y: -24 }, { o: 1, y: 0 }, .7, 'out', 1.2); animIn(dock, { o: 0, y: 60 }, { o: 1, y: 0 }, .8, 'back', 1.4);
-  const h = $('hint'); h.textContent = matchMedia('(pointer:coarse)').matches ? '걸어가서 가까이 가면 버튼이 떠요 · 직접 눌러 보세요' : 'WASD로 걷고, 가까이 가면 E 키로 눌러요'; h.dataset.base = 'translateX(-50%)'; animIn(h, { o: 0, y: -8 }, { o: 1, y: 0 }, .6, 'out', 2.4); setTimeout(() => animIn(h, { o: 1 }, { o: 0 }, .8), 7500);
+  const h = $('hint'); h.textContent = matchMedia('(pointer:coarse)').matches ? (store.get('joyKnown', false) ? '걸어가서 가까이 가면 버튼이 떠요 · 직접 눌러 보세요' : '왼쪽을 끌면 걷고 · 오른쪽을 끌면 둘러봐요') : 'WASD로 걷고, 가까이 가면 E 키로 눌러요'; h.dataset.base = 'translateX(-50%)'; animIn(h, { o: 0, y: -8 }, { o: 1, y: 0 }, .6, 'out', 2.4); setTimeout(() => animIn(h, { o: 1 }, { o: 0 }, .8), 7500);
   $('kneelToday').textContent = `오늘 ${S.kneelDay.n}번`;
   if (S.offline) setTimeout(() => toast('지금은 혼자 둘러보는 중이에요', 3200), 2800);
   if (!store.get('firstTipSeen', false)) setTimeout(showFirstTip, 3600);   // 처음 온 사람에게 한 번만
@@ -2084,26 +2087,55 @@ function rtSend(o) {
 /* ============ 5. 조작 ============ */
 let KEYS = () => {};
 const JOY = { x: 0, y: 0 };
-(() => { const j = $('joy'), k = $('knob'); let id = null;
-  const set = e => { const r = j.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2; let dx = (e.clientX - cx) / R, dy = (e.clientY - cy) / R; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
-    JOY.x = Math.abs(dx) < .15 ? 0 : dx; JOY.y = Math.abs(dy) < .15 ? 0 : dy; k.style.transform = `translate(${dx * R * .6}px,${dy * R * .6}px)`; };
-  j.addEventListener('pointerdown', e => { id = e.pointerId; j.classList.add('on'); try { j.setPointerCapture(id); } catch (x) {} closeSheets(); set(e); });
-  j.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); });
-  const end = e => { if (e.pointerId !== id) return; id = null; j.classList.remove('on'); JOY.x = JOY.y = 0; k.style.transform = ''; const P = me(); if (P) { P.tx = P.x; P.tz = P.z; P.path = []; sendPos(P, P.x, P.z); } };
-  j.addEventListener('pointerup', end); j.addEventListener('pointercancel', end); })();
+/* 떠다니는 이동키 (휴대폰·태블릿 손가락 전용)
+   - 화면 왼쪽 절반을 누른 채 8px 넘게 끌면 그 손가락 밑에 이동키가 나타나고, 떼면 사라짐
+   - 끌지 않고 톡 누르면 예전처럼 그곳까지 걸어감 · 오른쪽 절반은 끌어서 둘러보기
+   - 왼손으로 걸으면서 오른손으로 둘러보기 가능 · 두 손가락이 거의 함께 닿으면 확대·축소 */
+const JS = { id: null, on: false, x0: 0, y0: 0, px: 0, py: 0, cx: 0, cy: 0, t0: 0, R: 58 };
+const joyEl = $('joy'), knobEl = $('knob');
+if (matchMedia('(pointer:coarse)').matches && !store.get('joyKnown', false)) joyEl.classList.add('ghost');   // 처음 온 사람에게만 왼쪽 아래 흐린 안내
+function joyShow() { const m = JS.R + 6; JS.cx = clamp(JS.x0, m, innerWidth - m); JS.cy = clamp(JS.y0, m, innerHeight - m);
+  joyEl.classList.remove('ghost'); joyEl.classList.add('on'); joyEl.style.transform = `translate(${JS.cx}px,${JS.cy}px)`;
+  if (!store.get('joyKnown', false)) store.set('joyKnown', true); }
+function joySet(x, y) { const R = JS.R, F = R * 1.35; let dx = x - JS.cx, dy = y - JS.cy, l = Math.hypot(dx, dy);
+  if (l > F) { const k = (l - F) / l; JS.cx += dx * k; JS.cy += dy * k; dx = x - JS.cx; dy = y - JS.cy; l = F; joyEl.style.transform = `translate(${JS.cx}px,${JS.cy}px)`; }   // 손가락이 멀리 가면 받침이 따라와서, 반대로 돌아올 때 바로 방향이 바뀜
+  let nx = dx / R, ny = dy / R; if (l > R) { nx = dx / l; ny = dy / l; }
+  JOY.x = Math.abs(nx) < .15 ? 0 : nx; JOY.y = Math.abs(ny) < .15 ? 0 : ny; knobEl.style.transform = `translate(${nx * R * .6}px,${ny * R * .6}px)`; }
+function joyEnd() { if (JS.id === null) return; const was = JS.on; JS.id = null; JS.on = false; joyEl.classList.remove('on'); knobEl.style.transform = ''; JOY.x = JOY.y = 0;
+  if (was) { const P = me(); if (P) { P.tx = P.x; P.tz = P.z; P.path = []; sendPos(P, P.x, P.z); } } }
+addEventListener('blur', joyEnd); document.addEventListener('visibilitychange', () => { if (document.hidden) joyEnd(); });
 (() => {
-  const pts = new Map(); let moved = 0, pinch0 = 0, dist0 = 0;
-  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); moved = 0; closeSheets();
-    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = CAM.dist; } });
-  cv.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p || CAM.cine) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-    moved = Math.max(moved, Math.hypot(e.clientX - p.x0, e.clientY - p.y0));
+  const pts = new Map(); let pinch0 = 0, dist0 = 0, pinched = false;
+  const touchy = e => e.pointerType === 'touch' || e.pointerType === 'pen';
+  const addPt = (id, x, y, x0 = x, y0 = y, t0 = performance.now()) => { pts.set(id, { x, y, x0, y0, t0, m: Math.hypot(x - x0, y - y0) });
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); dist0 = CAM.dist; pinched = true; } };
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) {} closeSheets(); const now = performance.now();
+    if (!pts.size && JS.id === null) pinched = false;
+    if (touchy(e)) {
+      if (JS.id !== null && !JS.on && now - JS.t0 < 300) {   // 왼쪽 손가락과 거의 함께 닿음 → 두 손가락 확대·축소
+        const id = JS.id; JS.id = null; addPt(id, JS.px, JS.py, JS.x0, JS.y0, JS.t0); return addPt(e.pointerId, e.clientX, e.clientY); }
+      const first = pts.size === 1 && JS.id === null ? [...pts.values()][0] : null, pinchy = first && now - first.t0 < 300 && first.m <= 8;
+      if (JS.id === null && !pinchy && e.clientX < innerWidth * .5) { JS.id = e.pointerId; JS.on = false; JS.x0 = JS.px = e.clientX; JS.y0 = JS.py = e.clientY; JS.t0 = now; return; }
+    }
+    addPt(e.pointerId, e.clientX, e.clientY); });
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerId === JS.id) { JS.px = e.clientX; JS.py = e.clientY;
+      if (!JS.on) { if (CAM.cine || Math.hypot(e.clientX - JS.x0, e.clientY - JS.y0) <= 8) return; JS.on = true; joyShow(); }
+      return joySet(e.clientX, e.clientY); }
+    const p = pts.get(e.pointerId); if (!p || CAM.cine) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    p.m = Math.max(p.m, Math.hypot(e.clientX - p.x0, e.clientY - p.y0));
     if (pts.size === 2) { const [a, b] = [...pts.values()]; CAM.dist = clamp(dist0 * pinch0 / Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), 3, 18); return; }
     CAM.yaw -= dx * .006; CAM.dragT = performance.now(); if (CAM.fp) CAM.look = clamp((CAM.look || 0) - dy * .004, -.9, .9); else CAM.pitch = clamp(CAM.pitch + dy * .004, -.1, 1.2); });
-  const up = e => { const p = pts.get(e.pointerId); pts.delete(e.pointerId); if (!p || CAM.cine || moved > 8 || pts.size) return;
-    const hit = floorHit(e.clientX, e.clientY), P = me(); if (!P) return;
-    if (!insideB(P.x, P.z) && churchHit(e.clientX, e.clientY, hit)) return enterChurch();   // 성당 건물을 누르면 정문으로 들어감
+  const tapAt = (x, y) => { const hit = floorHit(x, y), P = me(); if (!P) return;
+    if (!insideB(P.x, P.z) && churchHit(x, y, hit)) return enterChurch();   // 성당 건물을 누르면 정문으로 들어감
     if (!hit) return; tapMove(P, hit[0], hit[1]); };
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => pts.delete(e.pointerId));
+  const up = e => {
+    if (e.pointerId === JS.id) { const tap = !JS.on && !pinched && !pts.size && !CAM.cine; joyEnd(); if (tap) tapAt(e.clientX, e.clientY); return; }
+    const p = pts.get(e.pointerId); pts.delete(e.pointerId); if (!p || CAM.cine || p.m > 8 || pts.size || pinched || JS.on) return;
+    tapAt(e.clientX, e.clientY); };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', e => { if (e.pointerId === JS.id) joyEnd(); else pts.delete(e.pointerId); });
+  cv.addEventListener('lostpointercapture', e => { if (e.pointerId === JS.id) joyEnd(); });
   cv.addEventListener('wheel', e => { e.preventDefault(); CAM.dist = clamp(CAM.dist + e.deltaY * .01, 3, 18); }, { passive: false });
   const keys = new Set(); let lastSend = 0;
   addEventListener('keydown', e => { if (!S.room) return; if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if (!$('rosary').classList.contains('hide')) return rosaryKey(e);
@@ -2499,7 +2531,7 @@ $('actBtn').onclick = () => { SND.init(); const c = ACT.cur; if (!c) return; SND
 function enterBooth(b) { const P = me(); if (!P) return; walk(P, b.x, b.z, () => { P.ry = b.ry; setPose(P, 'booth'); send({ t: 'act', k: 'booth' }); SND.bell(330, .12); setTimeout(() => openConfess(b), 450); }); sendPos(P, b.x, b.z); }
 
 /* ---------- 시점: 3인칭 ↔ 1인칭 ---------- */
-$('viewBtn').onclick = () => { CAM.fp = !CAM.fp; CAM.look = 0; $('viewSub').textContent = CAM.fp ? '1인칭' : '3인칭'; toast(CAM.fp ? '내 눈으로 보기 · 끌어서 고개를 돌려요' : '뒤에서 보기'); SND.click(800); };
+$('viewBtn').onclick = () => { CAM.fp = !CAM.fp; CAM.look = 0; $('viewSub').textContent = CAM.fp ? '1인칭' : '3인칭'; toast(CAM.fp ? (matchMedia('(pointer:coarse)').matches ? '내 눈으로 보기 · 오른쪽을 끌어 고개를 돌려요' : '내 눈으로 보기 · 끌어서 고개를 돌려요') : '뒤에서 보기'); SND.click(800); };
 
 /* ============ 촛불 켜기 — 초 고르기 · 성냥 긋기 · 심지에 붙이기 · 머무르기 ============ */
 const CA = { step: 0, pick: -1, lit: false, flame: 0, match: false, mx: 0, my: 0, sx: null, st: 0, drag: false, breath: 0, cycles: 0, fade: 1 };
