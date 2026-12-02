@@ -496,7 +496,7 @@ const wait = s => new Promise(r => setTimeout(r, s * 1000));
 function css(el, o) { if (o.o !== undefined) el.style.opacity = o.o; const tf = [];
   if (o.x !== undefined || o.y !== undefined) tf.push(`translate(${o.x || 0}px,${o.y || 0}px)`); if (o.s !== undefined) tf.push(`scale(${o.s})`);
   if (tf.length) el.style.transform = (el.dataset.base || '') + ' ' + tf.join(' '); }
-function animIn(el, from, to, dur, ease, delay) { const o = { ...from }; css(el, o); return tween(o, to, dur, ease, delay, v => css(el, v)); }
+function animIn(el, from, to, dur, ease, delay) { const o = { ...from }; el._tw = o; css(el, o); return tween(o, to, dur, ease, delay, v => css(el, v)); }
 let toastT;
 function toast(msg, ms = 2400) { const t = $('toast'); t.textContent = msg; t.dataset.base = 'translateX(-50%)'; animIn(t, { o: 0, y: 12 }, { o: 1, y: 0 }, .35, 'back');
   clearTimeout(toastT); toastT = setTimeout(() => animIn(t, { o: 1, y: 0 }, { o: 0, y: -6 }, .4), ms); }
@@ -526,7 +526,7 @@ function prog(vs, fs) {
   const at = {}, na = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); for (let i = 0; i < na; i++) { const a = gl.getActiveAttrib(p, i); at[a.name] = gl.getAttribLocation(p, a.name); }
   return { p, u, a: at };
 }
-let LIT, GLOW, DUST, SHD;
+let LIT, GLOW, DUST, SHD, AOP;
 function makePrograms() {
   LIT = prog(`
 attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec3 col; attribute vec3 em;
@@ -549,7 +549,7 @@ uniform vec3 sunC; uniform vec3 ambS; uniform vec3 ambG; uniform vec3 skyH; unif
 varying vec3 vN; varying vec3 vW; varying vec2 vUv; varying vec3 vC; varying vec3 vE;
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
 vec3 skyCol(vec3 d){ vec3 Ld=normalize(L); float h=clamp(d.y,0.,1.);
-  vec3 c=mix(skyH,skyZ,pow(h,.55));   // 지평선 → 꼭대기 (시간대마다 색이 바뀜)
+  vec3 c=mix(skyH,skyZ,pow(clamp(h*1.6,0.,1.),.5));   // 지평선 따뜻한 미색 → 꼭대기 짙은 하늘색   // 지평선 → 꼭대기 (시간대마다 색이 바뀜)
   c=mix(c,vec3(.8,.42,.52),dk*smoothstep(.02,.22,h)*(1.-smoothstep(.22,.6,h))*.45);   // 노을: 가운데 분홍 띠
   float s=max(dot(d,Ld),0.); c+=(1.-nk)*(vec3(1.,.62,.34)*pow(s,6.)*(.45+dk*.9)+vec3(1.,.9,.7)*pow(s,900.)*9.);
   c+=nk*(vec3(.85,.9,1.)*smoothstep(.99955,.9997,s)*5.+vec3(.28,.34,.6)*pow(s,60.)*.35);   // 달과 달무리
@@ -586,10 +586,17 @@ void main(){
   if(vW.y<clipY) discard;
   vec3 V=normalize(cam-vW);
   if(sky>.5){ vec3 d=-V; vec3 c=skyCol(d);
-    vec2 cu=d.xz/(d.y+.18)*.22+vec2(t*.0025,t*.001); float cl=texture2D(CL,cu).r; cl=smoothstep(.42,.85,cl)*smoothstep(0.,.22,d.y);
-    float sl=max(dot(d,normalize(L)),0.); vec3 cc=mix(vec3(.98,.86,.78),vec3(1.05,.92,.78),sl); cc=mix(cc,mix(vec3(.95,.55,.45),vec3(1.1,.7,.42),sl),dk); cc=mix(cc,vec3(.1,.11,.2),nk); c=mix(c,cc,cl*mix(.85,.6,nk));
+    vec2 cu=d.xz/(d.y+.18)*.22+vec2(t*.0025,t*.001); float cl=texture2D(CL,cu).r, cl2=texture2D(CL,cu*.45+vec2(.37,t*.0006)).r; cl=max(smoothstep(.42,.85,cl),smoothstep(.5,.9,cl2)*.55)*smoothstep(0.,.22,d.y);   // 두 겹 구름이 천천히 흐름
+    float sl=max(dot(d,normalize(L)),0.); vec3 cc=mix(vec3(.98,.86,.78),vec3(1.05,.92,.78),sl); cc=mix(cc,mix(vec3(.95,.55,.45),vec3(1.1,.7,.42),sl),dk); cc=mix(cc,vec3(.1,.11,.2),nk); cc*=mix(.86,1.,smoothstep(.3,.9,cl)); c=mix(c,cc,cl*mix(.9,.6,nk));
     if(nk>.01){ vec3 q=d*230.; vec3 ce=floor(q); float hs=fract(sin(dot(ce,vec3(12.9898,78.233,37.719)))*43758.5453); vec3 f=fract(q)-.5;   // 반짝이는 별
       c+=vec3(.9,.93,1.)*step(.9962,hs)*(1.-smoothstep(.05,.36,length(f)))*(.55+.45*sin(t*(1.3+hs*5.)+hs*80.))*smoothstep(.02,.25,d.y)*nk*2.2; }
+    { float az=atan(d.z,d.x); vec3 hz=skyCol(normalize(vec3(d.x,.03,d.z))); vec3 lit=ambS*1.1+sunC*.28;
+      float h3=.07+.045*sin(az*3.+1.)+.026*sin(az*7.3+2.)+.012*sin(az*17.+.5);   // 가장 먼 산
+      float h2=.042+.034*sin(az*5.+4.)+.018*sin(az*11.+1.)+.009*sin(az*23.+3.);   // 가운데 산
+      float h1=.016+.022*sin(az*4.+2.5)+.011*sin(az*13.+.3)+.005*sin(az*31.);      // 가까운 언덕
+      float ci=floor(az*42.), hs=fract(sin(ci*17.31)*4375.85), fx=fract(az*42.)-.5; if(hs>.62) h1+=max(0.,.022*(hs-.55)*2.4*(1.-abs(fx)*2.6/(.6+hs*.4)));   // 사이프러스 군락
+      float e=d.y; vec3 m3=mix(vec3(.4,.48,.62)*lit,hz,.6), m2=mix(vec3(.28,.38,.42)*lit,hz,.4), m1=mix(vec3(.18,.27,.2)*lit,hz,.2);
+      c=mix(c,m3,smoothstep(h3+.002,h3-.002,e)); c=mix(c,m2,smoothstep(h2+.002,h2-.002,e)); c=mix(c,m1,smoothstep(h1+.0015,h1-.0015,e)); }
     vec3 so=pow(aces(c*1.02),vec3(1./2.2)); vec2 vq=(gl_FragCoord.xy/rfSz-.5)*vec2(1.25,1.); so*=1.-smoothstep(.35,.95,length(vq))*.28; gl_FragColor=vec4(so,1.); return; }
   vec3 tx=useT>.5?texture2D(T,vUv).rgb:vec3(1.); vec3 base=vC*tx;
   vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N;
@@ -629,7 +636,7 @@ void main(){
     c=alb*(amb*.95*ao+sunC*nd*sh*1.65);   // 햇빛(낮)·석양(노을)·푸른 달빛(밤)
     if(nk>.01) c+=alb*(lampLight(vW,N)+upLight(vW,N)*1.1*nk);
     vec3 H=normalize(Ld+V); c+=sunC*.6*pow(max(dot(N,H),0.),10.+gloss*140.)*gloss*sh*1.4;
-    c+=skyCol(reflect(-V,N))*pow(1.-max(dot(N,V),0.),5.)*gloss*.35;
+    c+=skyCol(reflect(-V,N))*(.04+.96*pow(1.-max(dot(N,V),0.),5.))*gloss*.5;   // 프레넬: 비스듬히 볼수록 하늘이 비침
   } else {
     vec3 amb=mix(vec3(.30,.24,.20),vec3(.62,.54,.46),N.y*.5+.5)*(1.+warm*.25)*mix(vec3(1.),vec3(1.02,.8,.56)*.3,nk);   // 밤: 창빛이 줄고 촛불·등불의 주황빛
     float wd=(max(dot(N,normalize(vec3(-.55,.75,.25))),0.)*.42+max(dot(N,normalize(vec3(.55,.75,.25))),0.)*.3)*(1.-nk*.8);
@@ -672,6 +679,12 @@ void main(){ float g; vec3 c=col;
   else if(kind<1.5){ vec2 v=vq; v.x+=sin(t*9.+v.y*3.)*.06*(v.y+1.); float w=1.-(v.y+1.)*.42; float d=length(vec2(v.x/max(w,.05),(v.y+.35)*.85)); g=smoothstep(1.,.15,d); c=mix(col,vec3(1.,1.,.92),smoothstep(.7,.1,d)); }
   else { g=pow(1.-abs(vq.x),2.)*smoothstep(-1.,-.2,vq.y)*smoothstep(1.,.3,vq.y); g*=.65+.35*sin(t*.7+vq.y*2.); }
   gl_FragColor=vec4(c*g*a,g*a); }`);
+  AOP = prog(`
+attribute vec3 p; attribute vec3 q; uniform mat4 VP; varying vec3 vq;
+void main(){ vq=q; gl_Position=VP*vec4(p,1.); }`, `
+precision mediump float; varying vec3 vq;
+void main(){ bool rc=vq.z>1.5; float k=rc?vq.z-2.:vq.z; vec2 a=abs(vq.xy); float r=rc?pow(pow(a.x,4.)+pow(a.y,4.),.25):length(vq.xy);
+  float b=1.-smoothstep(.25,1.,r); b*=b*(3.-2.*b); gl_FragColor=vec4(mix(vec3(1.),vec3(.3,.28,.36),min(1.,b*k*1.3)),1.); }`);   // 접촉 그늘 (곱하기)
   DUST = prog(`
 attribute vec4 p; uniform mat4 VP; uniform float t; uniform float px; uniform float amp; varying float va;
 void main(){ vec3 q=p.xyz; float s=p.w; q.y=mod(q.y+t*(.08+s*.12),12.); q.x+=sin(t*.3+s*40.)*.6; q.z+=cos(t*.25+s*30.)*.6;
@@ -945,7 +958,9 @@ const WORLD = { x0: -110, x1: 110, z0: -75, z1: 135 };
 const BLD = { x0: -9.6, x1: 9.6, z0: -15.6, z1: 10.25 };
 const SEAT_Y = .38;   // 의자에 앉는 면 높이 (사람 키에 맞춘 크기)
 const ALTAR_Z = -12.5;
-const S3 = { objs: [], dyn: [], glows: [], rays: [], lamps: [], rose: [], ups: [] };
+const S3 = { objs: [], dyn: [], glows: [], rays: [], lamps: [], rose: [], ups: [], ao: [] };
+// 접촉 그늘: x, z, 반지름(가로·세로), 방향, 진하기, 사각(1)/원(0), 높이(없으면 땅 높이)
+const aoAt = (x, z, rx, rz, k = .5, ry = 0, rect = 0, y = null) => S3.ao.push([x, z, rx, rz, k, ry, rect, y]);
 const BOOTHS = [], KNEEL_SPOTS = [], RACK = { x: 5.6, z: -8.2, slots: [] }, PICNIC = [], CAFE = { x: 17, z: 15.4 };
 const TRASH = { x: 6.5, z: 15.5 };
 const HOLY = [];   // 성당 문 안쪽 양옆 성수대
@@ -960,6 +975,7 @@ const STATION_TITLES = ['예수님께서 사형 선고를 받으심', '예수님
 // 길을 막는 것들 (사람이 돌아서 감)
 const OBST = [{ r: [TOWER.x - 3.9, TOWER.z - 3.9, TOWER.x + 3.9, TOWER.z + 3.9] }, { c: [GROTTO.sx - 2.4, GROTTO.z, 5.6] }, { r: [POND.x - POND.rx - 1, POND.z - POND.rz - 1, POND.x + POND.rx + 1, POND.z + POND.rz + 1] },
   { c: [0, 27, 1.3] }, { c: [-7.5, 27, 2.6] }, { c: [7.5, 27, 2.6] }, { c: [CLOISTER.x, CLOISTER.z, 2.7] }, { c: [CALVARY.x, CALVARY.z, 2.4] }, { c: [0, -17.4, 2.6] }, { c: [-2.8, -16.5, 2.1] }, { c: [2.8, -16.5, 2.1] }];   // 마지막 셋: 성당 뒤 반원 앱스   // 오벨리스크·분수·갈바리아도 돌아서 감
+for (const x of [-8.2, -5.6, -3, 3, 5.6, 8.2]) OBST.push({ c: [x, 10.75, .65], pillar: true });   // 정면 기둥: 길이 기둥을 뚫지 않게 (길찾기 점은 기둥 앞 z 12.4에 따로)
 const PLACES = [{ n: '⛪ 성당 정문', p: [0, 13.5, 10.6] }, { n: '☕ 카페', p: [17, 4.2, 12.6] }, { n: '🧺 피크닉', p: [-17, 2.6, 22] }, { n: '🌷 꽃밭', p: [-17, 2.2, -1] }, { n: '⛲ 광장', p: [0, 10.5, 27] }, { n: '🗑️ 걱정 휴지통', p: [6.5, 2.2, 15.5] },
   { n: '🕊️ 마음 고백소', p: [-8.2, 3.6, -.5], inside: 1 }, { n: '🕊️ 마음 고백소', p: [8.2, 3.6, -.5], inside: 1 }, { n: '🕯️ 봉헌초', p: [5.6, 2.4, -8.2], inside: 1 },
   { n: '🔔 종탑', p: [TOWER.x, 38, TOWER.z] }, { n: '🌿 회랑 정원', p: [0, 6, -42] }, { n: '🌹 성모 동굴', p: [-74, 12, 4] }, { n: '✝️ 십자가의 길', p: [26, 4, 2] }, { n: '⛰️ 갈바리아 언덕', p: [CALVARY.x, 21, CALVARY.z] },
@@ -1000,7 +1016,7 @@ function mountainObj() { const P = [], N = [], U = [], I = [], C = [], seg = 160
   for (let i = 0; i < seg; i++) { const a = i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   const o = obj(customGeo(P, N, U, I), [0, 0, 0], [1, 1, 1], [1, 1, 1], { tex: T.rock, big: true, noCull: true }); o.vcol = new Float32Array(C); return o; }
 // 나무: 우산소나무(로마) · 사이프러스 · 활엽수 · 꽃나무 · 버드나무
-function tree(x, z, s, kind) { const y = ground(x, z), r = rnd(hash(x + ',' + z));
+function tree(x, z, s, kind) { const y = ground(x, z), r = rnd(hash(x + ',' + z)); aoAt(x, z, s * (kind === 'cypress' ? .75 : kind === 'pine' ? 1.25 : 1.05), s * (kind === 'cypress' ? .75 : kind === 'pine' ? 1.25 : 1.05), .5);
   if (kind === 'pine') { obj(G.cyl, [x, y + 3.2 * s, z], [.5 * s, 6.4 * s, .5 * s], [1, 1, 1], { tex: T.bark, uvS: [1, 3], r: [(r() - .5) * .12, 0, (r() - .5) * .12] });
     for (let i = 0; i < 5; i++) { const a = i * 1.26 + r(), d = i ? 1.6 * s : 0; obj(G.sphL, [x + Math.cos(a) * d, y + (6.6 + r() * .6) * s, z + Math.sin(a) * d], [4.4 * s, 1.5 * s, 4.4 * s].map(v => v * (i ? .75 : 1)), [.9, .95, .85], { tex: T.leaves, uvS: [2, 1] }); } return; }
   if (kind === 'cypress') { obj(G.cyl, [x, y + .6 * s, z], [.3 * s, 1.2 * s, .3 * s], [1, 1, 1], { tex: T.bark });
@@ -1021,19 +1037,19 @@ function lantern(x, y, z, s = 1, ins = false, k = 1) { obj(G.cyl32, [x, y, z], [
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .785; obj(G.box, [x + Math.sin(a) * .18 * s, y, z + Math.cos(a) * .18 * s], [.03 * s, .52 * s, .03 * s], IRON); }
   obj(G.cyl32, [x, y - .28 * s, z], [.3 * s, .06 * s, .3 * s], IRON, { gloss: .4 }); obj(G.bell, [x, y + .34 * s, z], [.5 * s, .18 * s, .5 * s], IRON, { gloss: .4, r: [Math.PI, 0, 0] }); obj(G.sphL, [x, y + .5 * s, z], [.09 * s, .12 * s, .09 * s], IRON);
   LAMPS.push({ p: [x, y, z], ins, k }); S3.glows.push({ p: [x, y, z], s: [1.5 * s, 1.5 * s], c: [1, .7, .4], a: .55, night: 1 }); }
-function lampAt(x, z) { const y = ground(x, z); obj(G.cyl32, [x, y + .25, z], [.42, .5, .42], IRON, { gloss: .35 }); obj(G.cyl32, [x, y + .55, z], [.26, .12, .26], IRON, { gloss: .35 });
+function lampAt(x, z) { const y = ground(x, z); aoAt(x, z, .62, .62, .45); obj(G.cyl32, [x, y + .25, z], [.42, .5, .42], IRON, { gloss: .35 }); obj(G.cyl32, [x, y + .55, z], [.26, .12, .26], IRON, { gloss: .35 });
   obj(G.cyl, [x, y + 1.95, z], [.12, 2.8, .12], IRON, { gloss: .4 }); obj(G.cyl32, [x, y + 3.32, z], [.22, .1, .22], IRON, { gloss: .4 }); lantern(x, y + 3.65, z); }
-function lampClassic(x, z) { const y = ground(x, z); obj(G.cyl32, [x, y + .3, z], [.5, .6, .5], IRON, { gloss: .35 }); obj(G.cyl32, [x, y + .66, z], [.3, .14, .3], IRON, { gloss: .35 });   // 광장용: 팔이 둘인 등
+function lampClassic(x, z) { const y = ground(x, z); aoAt(x, z, .7, .7, .45); obj(G.cyl32, [x, y + .3, z], [.5, .6, .5], IRON, { gloss: .35 }); obj(G.cyl32, [x, y + .66, z], [.3, .14, .3], IRON, { gloss: .35 });   // 광장용: 팔이 둘인 등
   obj(G.flute, [x, y + 2.2, z], [.15, 3.1, .15], IRON, { gloss: .45 }); obj(G.box, [x, y + 3.78, z], [1.3, .07, .07], IRON, { gloss: .4 });
   for (const s of [-1, 1]) obj(G.box, [x + s * .62, y + 3.7, z], [.05, .16, .05], IRON); obj(G.cyl32, [x, y + 3.8, z], [.16, .16, .16], IRON);
   for (const s of [-1, 1]) lantern(x + s * .62, y + 3.38, z, .82, false, .7); lantern(x, y + 4.15, z, .9, false, .8); }
-function planter(x, z) { const y = ground(x, z); obj(G.box, [x, y + .31, z], [1.5, .62, 1.5], [1, 1, 1], { tex: T.travert, uvS: [.5, .2] }); obj(G.box, [x, y + .66, z], [1.66, .1, 1.66], [.96, .94, .9], { tex: T.travert, uvS: [.5, .05] });   // 돌 화분 + 덤불
+function planter(x, z) { const y = ground(x, z); aoAt(x, z, 1.15, 1.15, .55, 0, 1); obj(G.box, [x, y + .31, z], [1.5, .62, 1.5], [1, 1, 1], { tex: T.travert, uvS: [.5, .2] }); obj(G.box, [x, y + .66, z], [1.66, .1, 1.66], [.96, .94, .9], { tex: T.travert, uvS: [.5, .05] });   // 돌 화분 + 덤불
   obj(G.box, [x, y + .7, z], [1.34, .04, 1.34], [1, 1, 1], { tex: T.dirt }); const r = rnd(hash(x + '/' + z));
   for (let i = 0; i < 5; i++) { const a = i * 1.3 + r(), d = i ? .38 : 0; obj(G.sphL, [x + Math.cos(a) * d, y + 1.05 + r() * .25 + (i ? 0 : .2), z + Math.sin(a) * d], [.95, .78, .95].map(v => v * (i ? .8 : 1)), [.72 + r() * .1, .9, .7], { tex: T.leaves, uvS: [1, 1] }); }
   OBST.push({ c: [x, z, .95] }); }
 function buildScene() {
   T = {}; for (const k in TEXS) { const sz = TEX_SIZE[k] || 256, w = Array.isArray(sz) ? sz[0] : sz, h = Array.isArray(sz) ? sz[1] : sz; T[k] = tex(cnv(w, h, TEXS[k]), true); T[k].key = k; }
-  terrainObj(); mountainObj();
+  terrainObj();   // 먼 산은 이제 하늘 돔 안의 겹겹 능선으로 그림 (안개에 묻혀 뿌옇던 산 모형은 뺌)
   // ---- 광장 · 길 ----
   obj(G.cyl, [0, .004, 30], [64, .008, 64], [1, 1, 1], { tex: T.paving, uvS: [6, 6] });
   for (let i = 0; i < LOOP.length; i++) { const a = LOOP[i], b = LOOP[(i + 1) % LOOP.length]; pathSeg(a, b, 2.2); S3.lamps.push([(a[0] + b[0]) / 2 + 1.6, (a[1] + b[1]) / 2]); }
@@ -1051,7 +1067,7 @@ function buildScene() {
   // ---- 열주 회랑 (광장을 감싸는 두 줄 기둥) ----
   for (const side of [-1, 1]) { const a0 = side < 0 ? 125 : -55, a1 = side < 0 ? 235 : 55;
     for (const R of [38.5, 42]) for (let a = a0; a <= a1 + .1; a += 7.33) { const ar = a * Math.PI / 180, x = Math.cos(ar) * R, z = 27 + Math.sin(ar) * R;
-      obj(G.cyl, [x, 3.9, z], [1.3, 7.8, 1.3], [1, 1, 1], { tex: T.stone, uvS: [2, 3], gloss: .15 }); obj(G.box, [x, 7.95, z], [1.7, .35, 1.7], [.95, .92, .88], { tex: T.stone }); obj(G.box, [x, .25, z], [1.7, .5, 1.7], [.95, .92, .88], { tex: T.stone }); }
+      obj(G.cyl, [x, 3.9, z], [1.3, 7.8, 1.3], [1, 1, 1], { tex: T.stone, uvS: [2, 3], gloss: .32 }); aoAt(x, z, 1.4, 1.4, .55, 0, 1); obj(G.box, [x, 7.95, z], [1.7, .35, 1.7], [.95, .92, .88], { tex: T.stone }); obj(G.box, [x, .25, z], [1.7, .5, 1.7], [.95, .92, .88], { tex: T.stone }); }
     for (let a = a0; a < a1; a += 7.33) { const am = (a + 3.66) * Math.PI / 180, x = Math.cos(am) * 40.25, z = 27 + Math.sin(am) * 40.25, L2 = 2 * 40.25 * Math.sin(3.66 * Math.PI / 180) + .5;
       obj(G.box, [x, 8.6, z], [5.4, 1.1, L2], [.96, .93, .88], { tex: T.stone, uvS: [2, 1], r: [0, -am, 0] }); obj(G.box, [x, 9.3, z], [5.8, .3, L2 + .1], [1, 1, 1], { tex: T.roof, uvS: [2, 1], r: [0, -am, 0] }); } }
   // ---- 성당 (v9 실사: 벽에 진짜 창이 뚫리고, 안은 대리석 기둥 · 우물반자 천장 · 반구 모자이크 앱스) ----
@@ -1134,7 +1150,7 @@ function buildScene() {
   obj(G.tri, [0, 14.33, -2.7], [24.5, 26.8, 7.73], [1, 1, 1], { tex: T.roof, uvS: [7, 3], r: [-Math.PI / 2, 0, 0] });   // 박공과 같은 완만한 기울기
   // 정면: 홈이 파인 트래버틴 기둥 6개 (코린트식 머리) · 엔타블라처 · 박공
   for (const x of [-8.2, -5.6, -3, 3, 5.6, 8.2]) { obj(G.box, [x, .2, 10.75], [1.35, .4, 1.35], [.95, .93, .9], { tex: T.travert }); obj(G.cyl32, [x, .55, 10.75], [1.14, .3, 1.14], [1, 1, 1], { tex: T.travert });
-    obj(G.flute, [x, 5.5, 10.75], [.94, 9.6, .94], [1, 1, 1], { tex: T.travert, uvS: [2, 4], gloss: .15 });
+    obj(G.flute, [x, 5.5, 10.75], [.94, 9.6, .94], [1, 1, 1], { tex: T.travert, uvS: [2, 4], gloss: .42 }); { const ax = Math.abs(x); aoAt(x, 10.75, 1.05, 1.05, .5, 0, 1, ax < 5 ? .4 : ax < 6 ? .28 : ax < 7 ? .16 : null); }
     obj(G.bell, [x, 10.52, 10.75], [1.24, .46, 1.24], [.96, .94, .9], { tex: T.travert, gloss: .1 }); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; obj(G.sphL, [x + Math.sin(a) * .5, 10.42, 10.75 + Math.cos(a) * .5], [.26, .36, .26], [.95, .92, .86], { tex: T.travert }); }
     obj(G.box, [x, 10.95, 10.75], [1.4, .36, 1.4], [.95, .92, .86], { tex: T.travert }); }
   obj(G.box, [0, 11.42, 10.8], [19.4, .58, 1.4], [.96, .93, .88], { tex: T.travert, uvS: [6, .3] });
@@ -1197,12 +1213,12 @@ function buildScene() {
   for (const [x, z] of [[-11.8, 17.4], [11.8, 17.4], [-13.6, 33], [13.6, 33], [-9.4, 39.6], [9.4, 39.6], [-3.6, 14.8], [3.6, 14.8]]) lampClassic(x, z);
   for (const [x, z] of [[-9.3, 13.6], [9.3, 13.6], [-18.6, 33.4], [18.6, 33.4], [-16.6, 11.4], [-7.6, 40.4], [7.6, 40.4]]) planter(x, z);
   // ---- 광장: 오벨리스크 · 분수 ----
-  obj(G.box, [0, .5, 27], [2, 1, 2], [1, 1, 1], { tex: T.stone }); obj(G.obel, [0, 6, 27], [1.4, 10, 1.4], [.86, .7, .64], { tex: T.stone, uvS: [1, 3], r: [0, Math.PI / 4, 0], gloss: .2 }); obj(G.sph, [0, 11.2, 27], [.5, .5, .5], [1, 1, 1], { tex: T.gold, gloss: .8 });
+  obj(G.box, [0, .5, 27], [2, 1, 2], [1, 1, 1], { tex: T.stone }); aoAt(0, 27, 1.5, 1.5, .55, 0, 1); obj(G.obel, [0, 6, 27], [1.4, 10, 1.4], [.86, .7, .64], { tex: T.stone, uvS: [1, 3], r: [0, Math.PI / 4, 0], gloss: .2 }); obj(G.sph, [0, 11.2, 27], [.5, .5, .5], [1, 1, 1], { tex: T.gold, gloss: .8 });
   for (const sx of [-1, 1]) { const fx = sx * 7.5, fz = 27; obj(G.cyl, [fx, .3, fz], [5, .6, 5], [1, 1, 1], { tex: T.stone, uvS: [3, .3] }); obj(G.cyl, [fx, .52, fz], [4.4, .06, 4.4], [1, 1, 1], { tex: T.water });
     obj(G.cyl, [fx, 1.3, fz], [.5, 2, .5], [1, 1, 1], { tex: T.stone }); obj(G.cyl, [fx, 2.3, fz], [2, .3, 2], [1, 1, 1], { tex: T.stone }); S3.glows.push({ p: [fx, 2.9, fz], s: [1.2, 1.2], c: [.75, .88, 1], a: .16, k: 0 }); }
   // ---- 걱정 휴지통 ----
   obj(G.cyl, [TRASH.x, .55, TRASH.z], [1, 1.1, 1], [.3, .45, .38], { gloss: .3 }); obj(G.cyl, [TRASH.x, 1.14, TRASH.z], [1.12, .1, 1.12], [.4, .52, .45]); obj(G.cyl, [TRASH.x, 1.25, TRASH.z], [.3, .12, .3], [.8, .8, .78]);
-  obj(G.cyl, [TRASH.x, .5, TRASH.z], [1.02, .14, 1.02], [.7, .6, .3], { gloss: .4 });
+  obj(G.cyl, [TRASH.x, .5, TRASH.z], [1.02, .14, 1.02], [.7, .6, .3], { gloss: .4 }); aoAt(TRASH.x, TRASH.z, .8, .8, .5);
   // ---- 카페 ----
   obj(G.box, [17, .55, 13], [4.4, 1.1, 1.3], [1, 1, 1], { tex: T.stone }); obj(G.box, [17, 1.12, 13], [4.6, .08, 1.4], [1, 1, 1], { tex: T.wood, gloss: .4 });
   obj(G.box, [17, 1.6, 11.2], [4.6, 3.2, .3], [1, 1, 1], { tex: T.stone }); for (const sx of [-1, 1]) obj(G.cyl, [17 + sx * 2.2, 1.6, 14.2], [.14, 3.2, .14], [.2, .18, .16]);
@@ -1457,7 +1473,7 @@ function initShadow() { try {
 const SUN = norm([-.62, .52, .58]);
 /* ---------- 시간대: 낮(06~16시) · 노을(17시) · 밤(18~05시). 기기 시계 기준, 설정에서 테스트로 고정 가능 ---------- */
 const TOD_P = {
-  day:   { L: SUN, sunC: [1.52, 1.25, .95], ambS: [.44, .52, .72], ambG: [.36, .30, .24], skyH: [.98, .88, .78], skyZ: [.34, .54, .86], expo: 1.06, grade: [1.02, 1, .96], tAmb: [1, 1, 1] },
+  day:   { L: SUN, sunC: [1.52, 1.25, .95], ambS: [.44, .52, .72], ambG: [.36, .30, .24], skyH: [1, .9, .76], skyZ: [.16, .4, .84], expo: 1.06, grade: [1.02, 1, .96], tAmb: [1, 1, 1] },
   dusk:  { L: norm([-.8, .2, .56]), sunC: [1.9, 1.0, .56], ambS: [.44, .4, .54], ambG: [.4, .28, .2], skyH: [1, .5, .26], skyZ: [.22, .19, .42], expo: 1.1, grade: [1.06, .96, .88], tAmb: [.92, .78, .82] },
   night: { L: norm([.5, .62, -.45]), sunC: [.075, .1, .21], ambS: [.06, .072, .15], ambG: [.03, .026, .045], skyH: [.13, .12, .26], skyZ: [.015, .02, .07], expo: 1.15, grade: [.95, .96, 1.06], tAmb: [.26, .29, .46] } };
 const TOD = { mode: store.get('todMode', 'auto'), phase: '', w: { dk: 0, nk: 0 }, cur: null, L: SUN };
@@ -1592,6 +1608,13 @@ function drawWorld(t, VPx, VIEWx, eye, mirror, useRefl) {
     else if (f.k === 'bread') draw(G.sph, p, [.42, .24, .26], [.95, .72, .42], { emis: .1 }); else if (f.k === 'paper') draw(G.sph, p, [.3, .28, .3], [1, .99, .94], { emis: .2 }); else { draw(G.cyl, [p[0], p[1] - .15, p[2]], [.06, .35, .06], [.45, .75, .45]); for (let i = 0; i < 3; i++) draw(G.sph, [p[0] + (i - 1) * .1, p[1] + .05, p[2]], [.16, .14, .16], FLOWER_COLORS[i], { emis: .15 }); } }
   if (!mirror && ENV.outside > .5) drawDoves(draw, t);
   gl.uniform1f(L.u.toon, 0); gl.uniform1f(L.u.clipY, -1e4); gl.disableVertexAttribArray(A.n); gl.disableVertexAttribArray(A.uv);
+  // 접촉 그늘: 나무·기둥·벤치·가로등·화분 밑을 부드럽게 어둡게 (한 번에 그림)
+  if (!mirror && S3.ao.length) { if (!S3.aoBuf) { const D = []; for (const [x, z, rx, rz, k, ry, rect, yy] of S3.ao) { const y = (yy == null ? ground(x, z) : yy) + .045, c = Math.cos(ry), sn = Math.sin(ry), m = rect ? 2 + k : k;
+        const V = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]; for (const [u, v] of V) D.push(x + c * u * rx + sn * v * rz, y, z - sn * u * rx + c * v * rz, u, v, m); }
+      S3.aoBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, S3.aoBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D), gl.STATIC_DRAW); S3.aoN = D.length / 6; }
+    const Ao = AOP; gl.useProgram(Ao.p); gl.uniformMatrix4fv(Ao.u.VP, false, VPx); gl.enable(gl.BLEND); gl.blendFunc(gl.DST_COLOR, gl.ZERO); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -4);
+    gl.bindBuffer(gl.ARRAY_BUFFER, S3.aoBuf); gl.enableVertexAttribArray(Ao.a.p); gl.vertexAttribPointer(Ao.a.p, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(Ao.a.q); gl.vertexAttribPointer(Ao.a.q, 3, gl.FLOAT, false, 24, 12);
+    gl.drawArrays(gl.TRIANGLES, 0, S3.aoN); gl.disableVertexAttribArray(Ao.a.q); gl.disable(gl.POLYGON_OFFSET_FILL); }
   // 빛 번짐 · 촛불 · 먼지
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.CULL_FACE);
   const Gp = GLOW; gl.useProgram(Gp.p); gl.uniformMatrix4fv(Gp.u.VP, false, VPx); gl.uniform1f(Gp.u.t, t);
@@ -1825,8 +1848,8 @@ function inObst(x, z, m = 0) { for (const o of OBST) { if (o.r) { if (x > o.r[0]
 const segHitsO = (a, b) => { const n = Math.max(6, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)); for (let k = 0; k <= n; k++) if (inObst(lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n), .5)) return true; return false; };
 const blockedSeg = (a, b) => segHitsB(a, b) || segHitsO(a, b);
 let NAVN = null;
-function navNodes() { if (NAVN) return NAVN; const N = [[-10.6, 11], [10.6, 11], [-10.6, -16.7], [10.6, -16.7]], m = 1.6;
-  for (const o of OBST) { if (o.r) N.push([o.r[0] - m, o.r[1] - m], [o.r[2] + m, o.r[1] - m], [o.r[0] - m, o.r[3] + m], [o.r[2] + m, o.r[3] + m]);
+function navNodes() { if (NAVN) return NAVN; const N = [[-10.6, 11], [10.6, 11], [-10.6, -16.7], [10.6, -16.7], ...[-9.6, -6.9, -4.3, 4.3, 6.9, 9.6].map(x => [x, 12.4])], m = 1.6;
+  for (const o of OBST) { if (o.pillar) continue; if (o.r) N.push([o.r[0] - m, o.r[1] - m], [o.r[2] + m, o.r[1] - m], [o.r[0] - m, o.r[3] + m], [o.r[2] + m, o.r[3] + m]);
     else for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; N.push([o.c[0] + Math.cos(a) * (o.c[2] + m + .5), o.c[1] + Math.sin(a) * (o.c[2] + m + .5)]); } }
   return NAVN = N.filter(([x, z]) => !inObst(x, z, .55) && !insideB(x, z, .5)); }
 // 바깥 길 찾기: 곧장 갈 수 없으면 성당·종탑·동굴·연못의 모서리를 이어 가장 짧은 길
@@ -2177,7 +2200,7 @@ $('candleBtn').onclick = () => { const P = me(); if (!P) return; SND.init(); if 
 $('leaveBtn').onclick = () => { send({ t: 'leave' }); leave(); };
 $('ttlBtn').onclick = () => { send({ t: 'leave' }); leave(); toast('다른 성당을 골라 보세요'); };
 document.addEventListener('pointerdown', () => SND.init(), { once: true });
-function closeSheets() { ['restSheet', 'giveSheet', 'plantSheet', 'settings', 'musicPanel'].forEach(id => $(id).classList.add('hide')); }
+function closeSheets() { ['restSheet', 'giveSheet', 'plantSheet', 'settings', 'musicPanel'].forEach(id => { const el = $(id); if (el._tw) { for (let i = TW.length - 1; i >= 0; i--) if (TW[i].obj === el._tw) TW.splice(i, 1); el._tw = null; } el.classList.add('hide'); el.style.opacity = ''; el.style.transform = ''; }); }
 
 /* ---------- 가까운 사람과 말풍선 (저장하지 않음) ----------
    바깥에서는 약 28m, 성당 안에서는 4m 속삭임. 고백소 안에서는 쓰지 않는다.
@@ -2471,7 +2494,7 @@ function buildSeats(T) {
   KNEEL_SPOTS.forEach(([x, z], i) => SEATS.push(i < 8 ? { kind: 'kneel', x, z, ax: x, az: z + .9, ry: Math.PI } : { kind: 'kneel', x, z, ax: x, az: z - .45, ry: Math.PI }));
   for (let row = 0; row < 6; row++) { const rz = -5 + row * 2.3; for (const cx of [-3.9, 3.9]) for (const k of [-1.4, 0, 1.4]) SEATS.push({ kind: 'bench', pew: 1, x: cx + k, z: rz, ax: cx + k, az: rz - 1.05, ry: Math.PI }); }
   for (const [x, z, tx, tz] of BENCHES) { const f = Math.atan2(tx - x, tz - z), dx = Math.sin(f), dz = Math.cos(f), px = Math.cos(f), pz = -Math.sin(f);
-    const gy = ground(x, z); obj(G.box, [x, gy + SEAT_Y - .05, z], [2, .1, .56], [1, 1, 1], { tex: T.wood, r: [0, f, 0], uvS: [2, 1], gloss: .3 }); obj(G.box, [x - dx * .3, gy + SEAT_Y + .17, z - dz * .3], [2, .34, .08], [1, 1, 1], { tex: T.wood, r: [0, f, 0], uvS: [2, 1], gloss: .3 });
+    const gy = ground(x, z); aoAt(x - dx * .1, z - dz * .1, 1.25, .55, .5, f, 1); obj(G.box, [x, gy + SEAT_Y - .05, z], [2, .1, .56], [1, 1, 1], { tex: T.wood, r: [0, f, 0], uvS: [2, 1], gloss: .3 }); obj(G.box, [x - dx * .3, gy + SEAT_Y + .17, z - dz * .3], [2, .34, .08], [1, 1, 1], { tex: T.wood, r: [0, f, 0], uvS: [2, 1], gloss: .3 });
     for (const s of [-.85, .85]) obj(G.box, [x + px * s, gy + (SEAT_Y - .1) / 2 - .1, z + pz * s], [.1, SEAT_Y + .1, .5], [.12, .11, .1], { r: [0, f, 0], gloss: .3 });
     for (const s of [-.5, .5]) SEATS.push({ kind: 'bench', x: x + px * s, z: z + pz * s, ax: x + px * s + dx * .85, az: z + pz * s + dz * .85, ry: f }); }
   for (const s of PICNIC) SEATS.push({ kind: 'sit', x: s.x, z: s.z, ax: s.x, az: s.z, ry: Math.atan2(s.cx - s.x, s.cz - s.z) });
