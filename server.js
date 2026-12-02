@@ -24,6 +24,8 @@ const CONFIG = {
   tickMs: 500,
   candleCooldownMs: 3000,
   candleLifeMs: 60 * 60 * 1000,   // 촛불 한 개가 타는 시간 (사람이 적을 때도 받침대가 비지 않게 1시간)
+  traceMs: 25 * 60 * 60 * 1000,   // 촛불을 켠 뒤 25시간(타는 1시간 + 흔적 24시간)
+  inviteCooldownMs: 90 * 1000,   // 함께 부르기는 1분 30초에 한 번
   actCooldownMs: 700,
   giftCooldownMs: 3000,
   greetCooldownMs: 1500,
@@ -236,7 +238,8 @@ function onMessage(c, text) {
   switch (m.t) {   // 허용된 행동만 처리. 그 밖의 종류는 위반으로 센다.
     case 'join': return doJoin(c, m);
     case 'move': return doMove(c, m);
-    case 'candle': return doCandle(c);
+    case 'candle': return doCandle(c, m);
+    case 'invite': return doInvite(c);
     case 'act': return doAct(c, m);
     case 'gift': return doGift(c, m);
     case 'greet': return doGreet(c, m);
@@ -254,8 +257,9 @@ function wait(c, reason) {
 
 // 오늘 다녀간 사람 수: 한국 날짜가 바뀌면 0부터. 서로 다른 접속 주소의 개수만 메모리에 셈 (저장 안 함)
 const TODAY = { day: '', ips: new Set() };
-const CANDLES = { day: '', n: 0 };   // 오늘(한국 시간) 켜진 촛불 수 · 메모리에만
-function candlesToday(add) { const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (d !== CANDLES.day) { CANDLES.day = d; CANDLES.n = 0; } if (add) CANDLES.n++; return CANDLES.n; }
+const CANDLES = { day: '', n: 0, by: {} };
+const INTENTS = ['thanks', 'heal', 'repose', 'family', 'self'];   // 촛불 지향: 감사·치유·위령·가족·나를 위해 (정해진 것만, 글은 받지 않음)   // 오늘(한국 시간) 켜진 촛불 수 · 메모리에만
+function candlesToday(add, it) { const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (d !== CANDLES.day) { CANDLES.day = d; CANDLES.n = 0; CANDLES.by = {}; } if (add) { CANDLES.n++; if (it) CANDLES.by[it] = (CANDLES.by[it] || 0) + 1; } return CANDLES.n; }
 function todayCount(ip) { const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (d !== TODAY.day) { TODAY.day = d; TODAY.ips.clear(); } if (ip) TODAY.ips.add(ip); return TODAY.ips.size; }
 function doJoin(c, m) {
   if (c.room) return;
@@ -272,7 +276,8 @@ function doJoin(c, m) {
   clearTimeout(c.joinTimer);
   send(c, { t: 'welcome', id: c.id, room: { id: room.id, name: room.name, cap: room.cap },
     nick: c.nick,
-    users: [...room.members.values()].map(u => ({ id: u.id, x: u.x, y: u.y, lit: u.lit, nick: u.nick, pose: u.pose, cup: u.cup })), flowers: room.flowers, total: joinedTotal, today, candles: candlesToday(),
+    users: [...room.members.values()].map(u => ({ id: u.id, x: u.x, y: u.y, lit: u.lit, nick: u.nick, pose: u.pose, cup: u.cup })), flowers: room.flowers, total: joinedTotal, today, candles: candlesToday(), candlesBy: CANDLES.by,
+    traces: (room.traces || []).filter(e => Date.now() - e.at < CONFIG.traceMs).map(e => [e.id, Date.now() - e.at]),
     embers: (room.embers || []).filter(e => e.until > Date.now()).map(e => [e.id, e.until - Date.now()]) });
   broadcast(room, { t: 'join', id: c.id, x: c.x, y: c.y, lit: false, nick: c.nick, pose: c.pose, count: room.members.size }, c);
   if (c.ember) { for (const o of room.members.values()) if (o !== c) send(o, { t: 'ember_back', id: c.ember, to: c.id }); c.ember = null; }
@@ -289,13 +294,24 @@ function doMove(c, m) {
   c.x = x; c.y = y; c.room.dirty.add(c.id);
 }
 
-function doCandle(c) {
+function doCandle(c, m) {
   if (!c.room) return;
+  const it = m && INTENTS.includes(m.it) ? m.it : '';
   const now = Date.now();
   if (now - c.lastCandle < CONFIG.candleCooldownMs) return send(c, { t: 'candle_wait' });
   if (c.lit && c.litUntil > now) return send(c, { t: 'candle_wait' });   // 이미 타고 있으면 다시 세지 않음
-  c.lastCandle = now; c.lit = true; c.litUntil = now + CONFIG.candleLifeMs; candlesToday(true);
-  broadcast(c.room, { t: 'candle', id: c.id, lit: true });
+  c.lastCandle = now; c.lit = true; c.litUntil = now + CONFIG.candleLifeMs; candlesToday(true, it);
+  const room = c.room; room.traces = (room.traces || []).filter(e => now - e.at < CONFIG.traceMs).slice(-59); room.traces.push({ id: c.id, at: now });   // 하루 흔적: 꺼진 뒤에도 하루 동안 심지 자국
+  broadcast(room, { t: 'candle', id: c.id, lit: true, it });
+}
+
+// 함께 바치자고 부르기: 같은 성당 사람들에게 이름과 함께 알림 (글은 받지 않음, 1분 30초에 한 번)
+function doInvite(c) {
+  if (!c.room) return;
+  const now = Date.now();
+  if (now - (c.lastInvite || 0) < CONFIG.inviteCooldownMs) return send(c, { t: 'invite_wait' });
+  c.lastInvite = now;
+  broadcast(c.room, { t: 'invite', id: c.id, nick: c.nick }, c);
 }
 
 // 기도하기·무릎 꿇기·일어서기·종 치기. 정해진 네 가지만 받는다.

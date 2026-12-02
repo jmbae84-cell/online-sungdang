@@ -103,7 +103,17 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #verseOv .slip b{font-size:13.5px;color:#8a5a3a}#verseOv .slip em{display:block;margin-top:10px;font-size:10.5px;font-style:normal;color:#9a8a80}
 #verseOv .vb{display:flex;gap:8px;margin-top:14px}#verseOv .vb button{flex:1;padding:12px 8px;border-radius:99px;border:0;font-size:14.5px;font-weight:800;background:rgba(255,255,255,.16);color:#fff;min-height:46px}
 #verseOv .vb .pri{flex:1.4;background:var(--grad);color:#2b1844}#verseOv .vb.keep button{background:#fff;color:#2b1844}
-#caEasy{position:absolute;left:50%;transform:translateX(-50%);top:calc(150px + var(--st));padding:10px 18px;font-size:13.5px;font-weight:800;white-space:nowrap}
+#caInt{position:absolute;left:0;right:0;top:calc(150px + var(--st));display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:0 10px}
+#caInt span{width:100%;text-align:center;font-size:12.5px;color:rgba(255,255,255,.75);margin-bottom:2px}
+#caInt button{padding:7px 9px;border-radius:99px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.18);min-height:38px}
+#caInt button.on{background:#ffe2a8;color:#2b1844;border-color:#ffe2a8}
+#inviteDlg{position:absolute;left:50%;top:calc(182px + var(--st));transform:translateX(-50%);width:min(340px,calc(100vw - 32px));padding:14px 16px 12px;border-radius:22px;text-align:center;z-index:14;box-shadow:0 18px 40px rgba(20,10,40,.35)}
+#inviteDlg b{display:block;font-size:15px;line-height:1.45;word-break:keep-all}#inviteDlg p{margin:6px 0 12px;font-size:13px;color:var(--ink2);word-break:keep-all}
+#inviteDlg .ftb,#ringBar .ftb{display:flex;gap:8px}#inviteDlg .ftb button,#ringBar .ftb button{flex:1;padding:11px 6px;border-radius:99px;font-weight:800;font-size:13.5px;background:rgba(255,255,255,.14);color:inherit;min-height:44px}
+#inviteDlg #ivGo{flex:1.4;background:var(--grad);color:#2b1844}
+#ringBar{position:absolute;left:50%;top:calc(120px + var(--st));transform:translateX(-50%);width:min(340px,calc(100vw - 32px));padding:12px 14px 10px;border-radius:22px;text-align:center;z-index:12}
+#ringBar b{font-size:14.5px}#ringBar p{margin:6px 0 10px;font-size:14px;line-height:1.5;color:var(--ink);font-weight:700;min-height:21px;transition:opacity .5s;word-break:keep-all}
+#caEasy{position:absolute;left:50%;transform:translateX(-50%);top:calc(232px + var(--st));padding:10px 18px;font-size:13.5px;font-weight:800;white-space:nowrap}
 .ttl b{display:block;font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ttl span{font-size:11.5px;color:var(--ink2)}
 .ttl .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:1px}.ttl .chg{color:var(--butter)}
@@ -325,8 +335,10 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
     <button class="chip glass" id="leaveBtn">나가기</button></div>
   </div>
   <div id="firstTip" class="glass hide" role="dialog" aria-label="처음 오셨나요"><b>처음 오셨나요? 🙏</b><p>성당 안 봉헌초에 촛불을 켜거나, 광장의 걱정 휴지통을 이용해 보세요</p><div class="ftb"><button id="ftGo">🕯️ 촛불 켜러 가기</button><button id="ftX">둘러볼게요</button></div></div>
-  <div id="cookie" class="glass hide" role="dialog" aria-label="말씀 쿠키"><span class="ck">🥠</span><b>말씀 쿠키를 받았어요</b><p id="ckP">봉헌초에 촛불을 켜면 열려요 · 오늘 미사 말씀 한 구절이 들어 있어요</p><div class="ftb"><button id="ckGo">🕯️ 촛불 켜러 가기</button><button id="ckLater">나중에</button></div></div>
+  <div id="cookie" class="glass hide" role="dialog" aria-label="말씀 쿠키"><span class="ck">🥠</span><b>말씀 쿠키를 받았어요</b><p id="ckP">봉헌초에 촛불을 켜면 열려요 · 대림 미사 말씀 60개 중 하나가 들어 있어요</p><div class="ftb"><button id="ckGo">🕯️ 촛불 켜러 가기</button><button id="ckLater">나중에</button></div></div>
   <button id="ckChip" class="glass hide" aria-label="말씀 쿠키 열기">🥠</button>
+  <div id="inviteDlg" class="glass hide" role="dialog" aria-label="함께 바치기"><b id="ivT"></b><p id="ivP">제대 앞 빛의 원에 모여 각자 마음속으로 바쳐요</p><div class="ftb"><button id="ivGo">🙏 함께 가기</button><button id="ivNo">괜찮아요</button></div></div>
+  <div id="ringBar" class="glass hide"><b id="rbT">빛의 원</b><p id="rbP"></p><div class="ftb"><button id="rbCall">📣 함께 부르기</button><button id="rbOut">일어나기</button></div></div>
   <div class="hint glass" id="hint">화면을 끌어 둘러보고, 바닥을 눌러 걸어요</div>
   <div id="musicPanel" class="glass hide">
     <h3>음악 <button id="musToggle" class="musT">켜기</button></h3>
@@ -370,6 +382,7 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
     <div class="tiles four">
       <button class="tile" data-a="confess"><i>🕊️</i>고백소</button>
       <button class="tile" data-a="candle"><i>🕯️</i>봉헌초</button>
+      <button class="tile" data-a="together"><i>🙏</i>함께 바치기</button>
       <button class="tile" data-a="kneel"><i>✝️</i>방석</button>
       <button class="tile" data-a="bench"><i>🪑</i>벤치</button>
       <button class="tile" data-a="coffee"><i>☕</i>카페</button>
@@ -479,6 +492,7 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
   <button class="chip glass back" id="candleBack">← 돌아가기</button>
   <div class="cnt"><b id="caT">초 고르기</b><span id="caS">봉헌할 초를 하나 골라요</span></div>
   <div class="tip" id="caTip">초를 눌러 골라요</div>
+  <div id="caInt"><span>무엇을 위해 켤까요? (골라도, 안 골라도 돼요)</span><button data-it="thanks">🙏 감사</button><button data-it="heal">💧 치유</button><button data-it="repose">🕊️ 위령</button><button data-it="family">🏠 가족</button><button data-it="self">🤍 나를 위해</button></div>
   <button class="chip glass hide" id="caEasy">✨ 톡 눌러 바로 켜기</button>
   <div class="ovBtns hide" id="caBtns"><button id="caMore">조금 더 머무르기</button><button class="pri" id="caDone">일어나기</button></div>
 </section>
@@ -1710,17 +1724,26 @@ function drawWorld(t, VPx, VIEWx, eye, mirror, useRefl) {
   if (!mirror) { gl.blendFunc(gl.DST_COLOR, gl.ZERO);   // 사람 발밑의 부드러운 그림자
     for (const P of people.values()) { if (P.appear < .02 || P.bench > .5 || (P.me && CAM.fp) || Math.abs(P.x - ex) + Math.abs(P.z - ez) > 40) continue; const sc = P.appear * AV, y = insideB(P.x, P.z) ? .064 : ground(P.x, P.z) + (P.fy || 0) + .035;
       g([P.x, y, P.z], [.9 * sc, .9 * sc], [0, 0, 0], .85 * (1 - Math.max(P.kneel, P.sit) * .3), 3, [1, 0, 0], [0, 0, 1]); }
+    if (inside) { const now = Date.now(), litS = new Set(); for (const P of flameList()) if (P.flame > .02) litS.add(P.slot);   // 꺼진 촛불의 그을린 심지 (하루 흔적)
+      for (const tr of TRACES) { if (litS.has(tr.slot) || now - tr.at > 25 * 3600e3) continue; const sp = RACK.slots[tr.slot]; g([sp[0], sp[1] + .2, sp[2]], [.1, .1], [0, 0, 0], 1, 3, [1, 0, 0], [0, 0, 1]); } }
     gl.blendFunc(gl.ONE, gl.ONE); }
   const dayK = (1 - TOD.w.nk) * (1 - TOD.w.dk * .8); if (inside && !mirror && dayK > .02) { for (const r of S3.rays) g(r.p, r.s, r.c, (.11 + W * .05) * (.7 + .3 * Math.sin(t * .4 + r.ph)) * dayK, 2, r.R, r.U);
     for (const r of S3.rose) g(r.p, r.s, r.c, (.16 + W * .05) * (.72 + .28 * Math.sin(t * .35 + r.ph)) * dayK, 2, r.R, r.U);   // 장미창 빛줄기
     if (S3.roseFloor) g(S3.roseFloor, [1.7, 2.8], [1, 1, 1], .26 * dayK, 4, [1, 0, 0], [0, 0, 1]); }
   for (const o of S3.glows) { if (Math.abs(o.p[0] - ex) + Math.abs(o.p[2] - ez) > 110) continue; if (mirror && !insideB(o.p[0], o.p[2])) continue; if (o.night) { if (TOD.w.nk > .02) g(o.p, o.s, o.c, o.a * TOD.w.nk * ignite(o.p) * (.92 + .08 * Math.sin(t * 1.3 + o.p[2])), 0); } else if (o.k === 0) g(o.p, o.s, o.c, o.a * (.85 + .15 * Math.sin(t * 2 + o.p[0])), 0); else { const fl = flick(o.p[0] * 3.1 + o.p[2] * 1.7); g(o.p, [.45 * (.92 + fl * .1), .45 * (.92 + fl * .1)], [1, .55, .25], .38 * fl, 0); g(o.p, [o.s[0], o.s[1] * (.9 + fl * .12)], o.c, o.a, 1); } }
   if (inside) { g([0, 3, ALTAR_Z], [5, 5], [1, .7, .45], .1 + W * .1, 0); for (const b of BOOTHS) g(b.lamp, [.32, .32], boothBusy(b) ? [1, .5, .6] : [.55, 1, .75], .6, 0); if (!mirror) g([0, 9.2, -17.2], [5.5, 4.2], [1, .82, .5], .09 + W * .05, 0); }
+  if (inside && !mirror && TRACES.length) { const now = Date.now(), litS = new Set(); for (const P of flameList()) if (P.flame > .02) litS.add(P.slot);   // 하루 흔적: 남은 불씨와 가는 연기, 시간이 지날수록 옅어짐
+    for (const tr of TRACES) { const age = now - tr.at; if (litS.has(tr.slot) || age > 25 * 3600e3) continue; const k = 1 - age / (25 * 3600e3), sp = RACK.slots[tr.slot], ph = (t * .22 + tr.slot * .37) % 1;
+      g([sp[0], sp[1] + .24, sp[2]], [.08, .08], [1, .38, .16], .8 * k * (.55 + .45 * Math.sin(t * 1.7 + tr.slot)), 0);
+      g([sp[0] + Math.sin(t * .9 + tr.slot) * .04 * ph, sp[1] + .32 + ph * .55, sp[2]], [.1 + ph * .12, .16 + ph * .2], [.66, .64, .72], .16 * k * (1 - ph) * Math.min(1, ph * 6), 0); } }
   for (const P of flameList()) if (P.flame > .02) { const sp = RACK.slots[P.slot], fp = [sp[0], sp[1] + .3, sp[2]], fl = flick(P.slot * 1.9); g(fp, [.5, .5], [1, .5, .3], .34 * P.flame * fl, 0); g(fp, [.055 * P.flame, .11 * P.flame * (.9 + fl * .12)], [1, .62, .25], 1, 1); }
   if (!mirror) { for (const P of people.values()) if (P.cup > .5) { const h = [P.x + Math.sin(P.ry) * .35, ground(P.x, P.z) + 1.1 - P.kneel * .3 + Math.sin(t * 2 + P.x) * .05, P.z + Math.cos(P.ry) * .35]; g([h[0], h[1] + .25 + (t * .4 % 1) * .4, h[2]], [.14, .2], [1, 1, 1], .25 * (1 - t * .4 % 1), 0); }
     for (const f of FLYING) g(f.pos, [.5, .5], [1, .8, .9], .4, 0);
     for (const b of BURSTS) for (const q of b.ps) g(q.p, [q.s, q.s], b.c, q.a, 0);
     for (const q of ASC) if (q.a > .01) g(q.p, [q.s, q.s], q.c, q.a * (.75 + .25 * Math.sin(t * 5 + q.ph)), 0);
+    if (inside) { const n = ringCount(), on = n >= 2 ? 1 : 0; RING.glow += ((on ? 1 : n ? .5 : .3) - RING.glow) * .04;   // 제대 앞 빛의 원: 두 사람 이상 모이면 밝아짐
+      g([RING.x, .075, RING.z], [RING.r / .317, RING.r / .317], [1, .7, .3], 2.8 * RING.glow * (.85 + .15 * Math.sin(t * 1.3)), 5.15, [1, 0, 0], [0, 0, 1]); g([RING.x, .074, RING.z], [RING.r * 1.15, RING.r * 1.15], [1, .8, .5], .25 * RING.glow, 0, [1, 0, 0], [0, 0, 1]);
+      if (RING.glow > .5) { g([RING.x, .08, RING.z], [RING.r * 1.6, RING.r * 1.6], [1, .8, .5], (RING.glow - .5) * .5, 0, [1, 0, 0], [0, 0, 1]); for (let i = 0; i < 6; i++) { const ph = (t * .12 + i / 6) % 1, a = i * 1.047 + t * .1; g([RING.x + Math.cos(a) * RING.r * .8, .2 + ph * 3.2, RING.z + Math.sin(a) * RING.r * .8], [.12, .12], [1, .86, .6], (RING.glow - .5) * (1 - ph) * .9, 0); } } }
     for (const r of RIPPLES) { const pr = r.t / r.life; g(r.p, [r.s, r.s], r.c, r.a * Math.min(1, r.t * 8), 5 + Math.min(.999, pr), [1, 0, 0], [0, 0, 1]); }
     for (const f of STEPS) g(f.p, [.2, .2], [1, .84, .56], .3 * (1 - f.t / 2.6), 0, [1, 0, 0], [0, 0, 1]);
     if (PATHDOTS.t < 2.4) PATHDOTS.pts.forEach((q, i) => { const k = PATHDOTS.t * 40 - i; if (k > 0) g(q, [.3, .3], [1, .86, .55], Math.min(1, k / 4) * 1.2 * Math.min(1, (2.4 - PATHDOTS.t) / .8), 0, [1, 0, 0], [0, 0, 1]); }); }
@@ -1737,6 +1760,10 @@ function drawDoves(draw, t) { for (const d of DOVES) { const a = t * d.sp + d.ph
   for (const s of [-1, 1]) { const ca = Math.cos(ry), sa = Math.sin(ry); draw(G.box, [x + ca * s * .36, y + .04 + Math.sin(fl) * .14, z - sa * s * .36], [.7, .03, .26], [.98, .98, .96], { r: [0, ry, s * fl] }); } } }
 // 떠오르는 빛: 촛불을 켜거나 걱정을 버리면 금빛 알갱이가 천장(밖이면 밤하늘)까지 천천히 날아오름
 const ASC = [];
+const TRACES = [];   // 오늘 켜졌다가 꺼진 촛불 자국 { id, slot, at }
+function addTrace(id) { TRACES.push({ id, slot: hash(id) % 30, at: Date.now() }); if (TRACES.length > 60) TRACES.shift(); }
+const RING = { x: 0, z: -6.3, r: 1.25, glow: .3 };   // 첫 줄 장의자와 기도 방석 사이 중앙 통로 (방석·자리와 겹치지 않음)
+function ringCount() { let n = 0; for (const P of people.values()) if (P.appear > .3 && Math.hypot(P.x - RING.x, P.z - RING.z) < RING.r + .25) n++; return n; }
 const EMBERS = [], RIPPLES = [], STEPS = [], PATHDOTS = { pts: [], t: 9 };   // 떠난 사람이 남긴 촛불 · 누른 곳/종소리 물결 · 내 발자국 빛
 const flameList = () => EMBERS.length ? [...people.values(), ...EMBERS] : people.values();
 function ripple(x, z, big) { RIPPLES.push({ p: [x, (big ? 0 : ground(x, z)) + .07, z], t: 0, life: big ? 6 : .9, s: big ? 75 : 1.15, c: big ? [1, .8, .45] : [1, .86, .55], a: big ? 1.1 : .9 }); }
@@ -2095,7 +2122,9 @@ function onMsg(m) {
     case 'join': addPerson(m); count(); return;
     case 'leave': { const P = people.get(m.id); if (m.ember > 0 && P) EMBERS.push({ id: m.id, slot: P.slot, until: Date.now() + m.ember, flame: P.flame || 1 }); removePerson(m.id); count(); return; }
     case 'pos': for (const [id, x, y] of m.u) { const P = people.get(id); if (P && !P.me) { const [wx, wz] = toWorld(x, y); if (people.size > 150 && P._lod === 2) { P.path = []; P.tx = wx; P.tz = wz; if (P.pose !== 'stand' && !seatAt(wx, wz)) setPose(P, 'stand'); } else walk(P, wx, wz); } } return;
-    case 'candle': { const P = people.get(m.id); if (P) setLit(P, m.lit); return; }
+    case 'candle': { const P = people.get(m.id); if (P) setLit(P, m.lit); if (m.lit) { if (m.it && INT[m.it]) S.candlesBy[m.it] = (S.candlesBy[m.it] || 0) + 1; addTrace(m.id); } return; }
+    case 'invite': return onInvite(m);
+    case 'invite_wait': return toast('조금 전에 불렀어요 · 잠시 뒤에 다시 부를 수 있어요', 2400);
     case 'ember_back': { const k = EMBERS.findIndex(e => e.id === m.id); if (k >= 0) EMBERS.splice(k, 1); const P = people.get(m.to); if (P) setLit(P, true, true); return; }   // 나갔다 돌아온 사람이 자기 촛불을 이어받음
     case 'candle_wait': return toast('촛불은 잠시 뒤에 다시 켤 수 있어요');
     case 'act': { const P = people.get(m.id); if (!P || P.me) return; if (m.k === 'cup' || m.k === 'nocup') tween(P, { cup: m.k === 'cup' ? 1 : 0 }, .4);
@@ -2142,7 +2171,8 @@ function welcome(m) {
   if (!SND.music.on && !S.musHint) { S.musHint = 1; setTimeout(() => toast('🎵 위 음표를 누르면 장소마다 다른 성가가 흘러요', 3800), 40000); }
   for (const u of m.users) addPerson(u.id === m.id ? { ...u, nick: m.nick } : u);
   EMBERS.length = 0; for (const [id, ms] of m.embers || []) EMBERS.push({ id, slot: hash(id) % 30, until: Date.now() + ms, flame: 1 });   // 먼저 다녀간 사람이 남긴 촛불
-  S.joinT = Date.now(); S.myCandles = 0; S.candlesToday = m.candles || 0;
+  S.joinT = Date.now(); S.myCandles = 0; S.candlesToday = m.candles || 0; S.candlesBy = { ...(m.candlesBy || {}) };
+  TRACES.length = 0; for (const [id, ago] of m.traces || []) TRACES.push({ id, slot: hash(id) % 30, at: Date.now() - ago });
   if (m.today > 1 || m.candles) setTimeout(() => toast(m.candles ? (m.today > 1 ? `🕯️ 오늘 ${m.today}명이 다녀갔고, 촛불 ${m.candles}개가 켜졌어요` : `🕯️ 오늘 촛불 ${m.candles}개가 켜졌어요`) : `🕯️ 오늘 ${m.today}명이 다녀갔어요`, 3600), 9000);
   count(); const P = me(); P.ry = Math.PI;
   CAM.cine = false; CAM.snap = true; CAM.ds = null; CAM.dw = 0; CAM.yaw = 1.1; CAM.pitch = 1.0; CAM.dist = 32; { const m0 = me(), yw = m0 && m0.x < 0 ? -.1 : .1; CAM.yaw = yw + .8 * Math.sign(yw); tween(CAM, { yaw: yw, pitch: CAM_P, dist: CAM_D }, 3.4, 'inOut'); }   // 비스듬한 3/4 구도: 오벨리스크를 비켜 성당 전체와 종탑·하늘이 함께
@@ -2168,7 +2198,7 @@ $('ftX').onclick = () => { SND.click(900); hideFirstTip(); };
 function leave() {
   const ws = S.ws; S.ws = null; S.room = null; try { ws && ws.close(); } catch (e) {} if (RT.r) { RT.r.leave().catch(() => {}); RT.r = null; }
   endActivity(true); for (const id of [...people.keys()]) removePerson(id); S.meId = null; S.coffeeReady = false; CHAT.log = []; CHAT.block.clear(); CHAT.unread = 0; $('chatDot').classList.add('hide'); chatInfo();
-  ['hud', 'settings', 'rosary', 'brew', 'confess', 'trash', 'candleOv', 'plantOv', 'holyOv', 'restSheet', 'giveSheet', 'plantSheet', 'chatBar', 'firstTip', 'cookie', 'ckChip', 'verseOv'].forEach(id => $(id).classList.add('hide'));
+  ['hud', 'settings', 'rosary', 'brew', 'confess', 'trash', 'candleOv', 'plantOv', 'holyOv', 'restSheet', 'giveSheet', 'plantSheet', 'chatBar', 'firstTip', 'cookie', 'ckChip', 'verseOv', 'inviteDlg', 'ringBar'].forEach(id => $(id).classList.add('hide'));
   CAM.cine = true; ENV.outside = 1; $('pick').classList.remove('hide'); loadRooms();
 }
 
@@ -2242,7 +2272,7 @@ function rtSend(o) {
       if (o.k === 'cross') return P0({ cr: Date.now() });
       if (o.k === 'bell') return; return P0({ p: o.k });
     case 'candle': { const now = Date.now(); if (now - RT.lastCandle < 3000) return onMsg({ t: 'candle_wait' }); RT.lastCandle = now;
-      setLit(P, true); P0({ l: true }); setTimeout(() => { if (RT.r === r) { P0({ l: false }); const M = me(); M && setLit(M, false); } }, 3600000); return; }
+      setLit(P, true); P0({ l: true }); if (o.it && INT[o.it]) S.candlesBy[o.it] = (S.candlesBy[o.it] || 0) + 1; addTrace(P.id); setTimeout(() => { if (RT.r === r) { P0({ l: false }); const M = me(); M && setLit(M, false); } }, 3600000); return; }
     case 'gift': if (P) onGift(P.id, o.to, o.k); return P0({ g: { to: o.to, k: o.k, t: Date.now() } });
     case 'greet': if (P) onGreet(P.id, o.to, o.k, o.r); return P0({ gr: { to: o.to, k: o.k, r: o.r ? 1 : 0, t: Date.now() } });
     case 'plant': { const [wx, wz] = toWorld(o.x, o.y); addFlower(wx, wz, o.c, true); flowerDbSave(o.x, o.y, o.c); return P0({ fl: [o.x, o.y, o.c, Date.now()] }); }
@@ -2382,32 +2412,64 @@ function quietStart() { if (S.quiet) return; S.quiet = { end: Date.now() + 5 * 6
 function quietEnd() { if (!S.quiet) return; clearTimeout(S.quietT); S.quiet = null; $('hud').classList.remove('quiet'); $('labels').classList.remove('quiet'); $('quietBar').classList.add('hide');
   for (let i = TW.length - 1; i >= 0; i--) if (TW[i].obj === CAM) TW.splice(i, 1); tween(CAM, { dist: CAM_D, pitch: CAM_P }, 1.4, 'inOut'); }
 // 삼종 종소리: 한국 시간 6·12·18시 정각 (세 번씩 세 묶음 + 아홉 번) · 종탑에서 광장으로 금빛 물결 세 번
-function angelus(test) { if (!S.room) return; toast(test ? '🔔 삼종 종소리 미리 보기 · 매일 6·12·18시에 울려요' : '🔔 삼종기도 종이 울려요 · 잠시 마음을 모아 보세요', 5200);
+function angelus(test) { if (!S.room) return; if (!test) setTimeout(angelusInvite, 6000); toast(test ? '🔔 삼종 종소리 미리 보기 · 매일 6·12·18시에 울려요' : '🔔 삼종기도 종이 울려요 · 잠시 마음을 모아 보세요', 5200);
   let w = .3; for (let g3 = 0; g3 < 3; g3++) { for (let k = 0; k < 3; k++) { SND.bell(329.63, .16, w); w += 1.05; } w += 1.6; } for (let k = 0; k < 9; k++) { SND.bell(329.63, .14, w); w += .95; }
   [0, 4.2, 8.4].forEach(d => setTimeout(() => ripple(TOWER.x, TOWER.z, true), d * 1000)); }
 setInterval(() => { const d = new Date(Date.now() + 9 * 3600e3), h = d.getUTCHours(), key = d.toISOString().slice(0, 10) + h;
   if ((h === 6 || h === 12 || h === 18) && d.getUTCMinutes() === 0 && S.angelusK !== key && !document.hidden) { S.angelusK = key; angelus(); } }, 15000);
 $('angelusT').onclick = () => { SND.init(); closeSheets(); angelus(true); };
+/* ---------- 함께 바치기: 제대 앞 빛의 원 · 정해진 안내 문구만 · 글이나 음성은 주고받지 않음 ---------- */
+const RING_LINES = ['잠시 눈을 감고 숨을 골라요', '마음에 품은 사람을 한 명 떠올려요', '삼종기도나 주님의 기도를 마음속으로 바쳐요', '함께 있는 이들을 위해서도 짧게 기도해요', '마음이 모이면 빛이 조금 더 밝아져요'];
+function goRing() { const P = me(); if (!P) return; SND.init(); closeSheets(); endActivity(true); $('inviteDlg').classList.add('hide');
+  const a = (hash(P.id) % 12) / 12 * Math.PI * 2, x = RING.x + Math.cos(a) * RING.r * .7, z = RING.z + Math.sin(a) * RING.r * .7;
+  toast('제대 앞 빛의 원으로 가요 🙏'); walk(P, x, z, () => { turnTo(P, Math.PI); }); sendPos(P); }
+function ringTick() { const P = me(), bar = $('ringBar'); if (!P || !S.room) { bar.classList.add('hide'); return; }
+  const inR = Math.hypot(P.x - RING.x, P.z - RING.z) < RING.r + .2 && !P.path.length && P.speed < .05, n = ringCount();
+  if (inR) { if (bar.classList.contains('hide')) { bar.classList.remove('hide'); S.ringLine = 0; S.ringT = 0; tween(P, { pray: 1 }, .5); }
+    $('rbT').textContent = n >= 2 ? `🙏 빛의 원 · ${n}명이 함께 있어요` : '🙏 빛의 원 · 혼자 머무는 중';
+    if (n >= 2 && (S.ringN || 0) < 2) { toast('함께 바치는 사람이 왔어요 · 빛이 밝아졌어요', 2600); SND.bell(659.25, .07, 0); SND.bell(880, .05, .4); vibrate(12); }
+    S.ringT = (S.ringT || 0) + .5; if (S.ringT >= 6 || !$('rbP').textContent) { S.ringT = 0; $('rbP').textContent = RING_LINES[(S.ringLine = ((S.ringLine || 0) + 1) % RING_LINES.length)]; } }
+  else if (!bar.classList.contains('hide')) { bar.classList.add('hide'); $('rbP').textContent = ''; if (P.pray > .5) tween(P, { pray: 0 }, .5); }
+  S.ringN = n; }
+setInterval(ringTick, 500);
+const ovOpen = () => ['candleOv', 'verseOv', 'cardOv', 'trash', 'confess', 'rosary', 'brew', 'holyOv', 'plantOv'].some(id => $(id) && !$(id).classList.contains('hide'));
+function onInvite(m) { if (!S.room || !me()) return; const P = me(); if (Math.hypot(P.x - RING.x, P.z - RING.z) < RING.r + .2) return;
+  if (ovOpen()) return toast(`🙏 ${m.nick || '순례자'}님이 빛의 원에서 함께 바치자고 해요 · 쉼터 → 함께 바치기`, 4200); hideFirstTip(); cookieLater();
+  $('ivT').textContent = `🙏 ${m.nick || '순례자'}님이 함께 바치자고 해요`; $('ivP').textContent = '제대 앞 빛의 원에 모여 각자 마음속으로 바쳐요';
+  const d = $('inviteDlg'); d.classList.remove('hide'); d.dataset.base = 'translateX(-50%)'; animIn(d, { o: 0, y: -10 }, { o: 1, y: 0 }, .5, 'back'); SND.bell(784, .06, 0); vibrate(15);
+  clearTimeout(S.ivT); S.ivT = setTimeout(() => d.classList.add('hide'), 25000); }
+function angelusInvite() { const P = me(); if (!S.room || !P || people.size < 2 || Math.hypot(P.x - RING.x, P.z - RING.z) < RING.r + .2 || ovOpen()) return; hideFirstTip(); cookieLater();
+  $('ivT').textContent = `🔔 삼종 시간이에요 · 지금 ${people.size}명이 이 성당에 있어요`; $('ivP').textContent = '제대 앞 빛의 원에 모여 함께 마음을 모아요';
+  const d = $('inviteDlg'); d.classList.remove('hide'); d.dataset.base = 'translateX(-50%)'; animIn(d, { o: 0, y: -10 }, { o: 1, y: 0 }, .5, 'back'); clearTimeout(S.ivT); S.ivT = setTimeout(() => d.classList.add('hide'), 30000); }
+$('ivGo').onclick = () => { SND.click(1200); goRing(); };
+$('ivNo').onclick = () => { SND.click(900); $('inviteDlg').classList.add('hide'); };
+$('rbCall').onclick = () => { SND.click(1100); if (people.size < 2) return toast('지금은 혼자예요 · 다른 분이 들어오면 불러 볼 수 있어요', 2800); send({ t: 'invite' }); toast(`이 성당의 ${people.size - 1}명에게 함께 바치자고 알렸어요`, 2600); };
+$('rbOut').onclick = () => { SND.click(900); const P = me(); if (!P) return; walk(P, RING.x, RING.z + RING.r + 1.2, () => {}); sendPos(P); };
 /* ---------- 말씀 쿠키: 입구에서 받고 촛불을 켜면 열림 · 하루 하나(한국 시간) · 말씀은 이 파일 안에만 있음 ---------- */
-const VERSES = [{"date":"2026-11-29","day":"대림 제1주일","ref":"마르 13,33-37","text":"주님이 언제 오실지 모르니, 깨어 기다리라고 하세요."},{"date":"2026-11-30","day":"성 안드레아 사도 축일","ref":"마태 4,18-22","text":"그물을 손질하던 어부들이 부르심을 듣고 곧바로 따라나서요."},{"date":"2026-12-01","day":"대림 제1주간 화요일","ref":"루카 10,21-24","text":"예수님은 작은 이들에게 하느님이 드러나신 것을 기뻐하세요."},{"date":"2026-12-02","day":"대림 제1주간 수요일","ref":"이사 25,6-10ㄱ","text":"하느님께서 모든 얼굴의 눈물을 닦아 주실 날을 이사야가 노래해요."},{"date":"2026-12-03","day":"성 프란치스코 하비에르 사제 기념일","ref":"마태 7,21.24-27","text":"반석 위에 지은 집은 비바람이 몰아쳐도 무너지지 않아요."},{"date":"2026-12-04","day":"대림 제1주간 금요일","ref":"마태 9,27-31","text":"두 눈먼 이가 믿음으로 청하자, 예수님께서 눈을 뜨게 해 주세요."},{"date":"2026-12-05","day":"대림 제1주간 토요일","ref":"마태 9,35─10,1.5ㄱ.6-8","text":"예수님은 목자 없는 양 같은 사람들을 보시고 가엾이 여기세요."},{"date":"2026-12-06","day":"대림 제2주일","ref":"이사 40,1-5.9-11","text":"하느님은 지친 백성을 위로하고, 다정하게 말해 주라고 하세요."},{"date":"2026-12-07","day":"성 암브로시오 주교 학자 기념일","ref":"이사 35,1-10","text":"메마른 광야에 꽃이 피고, 풀린 손과 무릎에 다시 힘이 돋는다는 약속이에요."},{"date":"2026-12-08","day":"원죄 없이 잉태되신 복되신 동정 마리아 대축일","ref":"루카 1,26-38","text":"천사가 마리아에게 두려워하지 말라고 인사하는 날이에요."},{"date":"2026-12-09","day":"대림 제2주간 수요일","ref":"마태 11,28-30","text":"무거운 짐을 진 이들에게, 예수님은 와서 쉬라고 하세요."},{"date":"2026-12-10","day":"대림 제2주간 목요일","ref":"이사 41,13-20","text":"하느님께서 손을 잡아 주시며 두려워하지 말라고 하세요."},{"date":"2026-12-11","day":"대림 제2주간 금요일","ref":"이사 48,17-19","text":"하느님의 길을 따르면 평화가 강물처럼 흐른다는 말씀이에요."},{"date":"2026-12-12","day":"대림 제2주간 토요일","ref":"집회 48,1-4.9-11","text":"불처럼 타오른 예언자 엘리야를 기억하는 날이에요."},{"date":"2026-12-13","day":"대림 제3주일 (자선 주일)","ref":"1테살 5,16-24","text":"바오로 사도는 늘 기뻐하고, 끊임없이 기도하라고 해요."},{"date":"2026-12-14","day":"십자가의 성 요한 사제 학자 기념일","ref":"민수 24,2-7.15-17ㄱ","text":"야곱에게서 별 하나가 솟으리라는 오래된 예언이에요."},{"date":"2026-12-15","day":"대림 제3주간 화요일","ref":"마태 21,28-32","text":"싫다고 했다가 마음을 바꿔 일하러 간 아들의 이야기예요."},{"date":"2026-12-16","day":"대림 제3주간 수요일","ref":"루카 7,18ㄴ-23","text":"눈먼 이가 보고 가난한 이가 기쁜 소식을 듣는다고 예수님이 답하세요."},{"date":"2026-12-17","day":"12월 17일 대림 평일","ref":"마태 1,1-17","text":"예수님의 족보에는 여러 세대의 이름이 이어져 있어요."},{"date":"2026-12-18","day":"12월 18일 대림 평일","ref":"마태 1,18-24","text":"임마누엘, 하느님께서 우리와 함께 계신다는 이름이에요."},{"date":"2026-12-19","day":"12월 19일 대림 평일","ref":"루카 1,5-25","text":"오래 기다린 즈카르야의 기도가 마침내 들어졌어요."},{"date":"2026-12-20","day":"대림 제4주일","ref":"루카 1,26-38","text":"하느님께는 못 하실 일이 없다는 말에, 마리아가 응답해요."},{"date":"2026-12-21","day":"12월 21일 대림 평일","ref":"루카 1,39-45","text":"마리아가 서둘러 엘리사벳을 찾아가 기쁨을 나눠요."},{"date":"2026-12-22","day":"12월 22일 대림 평일","ref":"루카 1,46-56","text":"마리아가 낮은 이를 굽어보신 하느님을 찬미해요."},{"date":"2026-12-23","day":"12월 23일 대림 평일","ref":"루카 1,57-66","text":"요한이 태어나고, 사람들은 주님의 손길이 함께함을 알아봐요."},{"date":"2026-12-24","day":"12월 24일 대림 평일","ref":"루카 1,67-79","text":"즈카르야가 어둠 속 우리를 평화로 이끄실 분을 노래해요."}];   // 대림 시기 날짜별 미사 독서 장절 + 내용을 우리 말로 한 줄 소개 (성경 본문 인용 아님: 『성경』 본문은 주교회의 승인 후에만 넣기)
+const VERSES = [{"ref":"이사 40,1","text":"지친 백성을 위로하라고, 하느님이 먼저 당부하세요.","when":"대림 제2주일 나해 제1독서"},{"ref":"이사 40,11","text":"하느님은 목자처럼 어린양을 팔에 모아 품에 안아 주세요.","when":"대림 제2주일 나해 제1독서"},{"ref":"이사 40,31","text":"주님께 바라는 사람은 새 힘을 얻어 독수리처럼 날아올라요.","when":"대림 제2주간 수요일 제1독서"},{"ref":"이사 41,13","text":"두려워 말라며, 하느님이 당신 오른손을 꼭 붙잡아 주세요.","when":"대림 제2주간 목요일 제1독서"},{"ref":"이사 25,8","text":"하느님은 모든 얼굴에서 눈물을 닦아 주실 거래요.","when":"대림 제1주간 수요일 제1독서"},{"ref":"이사 35,4","text":"불안한 마음에게 전해요. 힘내요, 하느님이 구하러 오세요.","when":"대림 제3주일 가해 제1독서"},{"ref":"이사 54,10","text":"산이 흔들려도, 당신을 향한 하느님의 사랑은 흔들리지 않아요.","when":"대림 제3주간 목요일 제1독서"},{"ref":"이사 61,1","text":"주님의 영을 받은 이가, 상한 마음을 싸매 주러 왔대요.","when":"대림 제3주일 나해 제1독서"},{"ref":"이사 7,14","text":"하느님이 주신 표징: 한 아기가 나고 이름은 임마누엘이래요.","when":"대림 제4주일 가해 제1독서"},{"ref":"이사 26,3","text":"한결같이 하느님을 믿는 이에게, 평화가 겹겹이 주어져요.","when":"대림 제1주간 목요일 제1독서"},{"ref":"시편 23,4","text":"어두운 골짜기를 지나도, 그분이 함께라서 두렵지 않아요.","when":"대림 제1주간 수요일 화답송"},{"ref":"시편 27,1","text":"주님이 나의 빛이고 구원이니, 누구도 겁낼 필요 없어요.","when":"대림 제1주간 금요일 화답송"},{"ref":"시편 34,19","text":"마음이 무너진 사람 곁에, 주님은 가장 가까이 계세요.","when":"대림 제3주간 화요일 화답송"},{"ref":"시편 126,5","text":"눈물로 씨를 뿌린 사람이, 기뻐 외치며 거두게 될 거예요.","when":"대림 제2주일 다해 화답송"},{"ref":"시편 85,11","text":"사랑과 진실, 정의와 평화가 마침내 서로 끌어안는 날이 와요.","when":"대림 제2주일 나해 화답송"},{"ref":"시편 147,3","text":"다친 마음을 낫게 하시고, 상처까지 싸매 주시는 주님이에요.","when":"대림 제1주간 토요일 화답송"},{"ref":"시편 30,6","text":"울며 보낸 밤이 지나면, 환호하는 아침이 찾아와요.","when":"대림 제3주간 목요일 화답송"},{"ref":"시편 25,5","text":"진리로 이끌어 달라며, 온종일 하느님을 기다리는 기도예요.","when":"대림 제1주일 다해 화답송"},{"ref":"시편 103,3","text":"내 모든 허물을 용서하시고, 아픈 데마다 고쳐 주시는 분이에요.","when":"대림 제2주간 수요일 화답송"},{"ref":"시편 71,5","text":"어릴 적부터 기대 온 분, 하느님만이 나의 희망이에요.","when":"12월 19일 화답송"},{"ref":"예레 33,14","text":"약속한 그날이 꼭 온다고, 하느님이 다짐하세요.","when":"대림 제1주일 다해 제1독서"},{"ref":"예레 23,5","text":"다윗 가문에서 의로운 싹이 돋아, 세상에 정의를 이룬대요.","when":"12월 18일 제1독서"},{"ref":"바룩 5,1","text":"슬픔의 옷은 벗고, 하느님이 주시는 영광을 입으래요.","when":"대림 제2주일 다해 제1독서"},{"ref":"바룩 5,9","text":"하느님이 당신의 빛 안에서, 기쁨으로 길을 이끌어 주신대요.","when":"대림 제2주일 다해 제1독서"},{"ref":"스바 3,16","text":"두려워 말고, 축 처진 손에 다시 힘을 내라고 해요.","when":"대림 제3주일 다해 제1독서"},{"ref":"스바 3,17","text":"하느님이 당신을 보며 기뻐 환호하고, 사랑으로 새롭게 하세요.","when":"대림 제3주일 다해 제1독서"},{"ref":"미카 5,4","text":"베들레헴에서 나올 그분이, 바로 평화가 되어 주실 거래요.","when":"대림 제4주일 다해 제1독서"},{"ref":"말라 3,1","text":"애타게 찾던 주님이, 길을 닦은 뒤 곧 오신다고 해요.","when":"12월 23일 제1독서"},{"ref":"2사무 7,9","text":"다윗이 어디를 가든, 하느님은 늘 곁에 함께하셨대요.","when":"대림 제4주일 나해 제1독서"},{"ref":"민수 24,17","text":"지금은 멀어 보여도, 야곱에게서 별 하나가 떠오른대요.","when":"대림 제3주간 월요일 제1독서"},{"ref":"아가 2,11-12","text":"겨울은 지나고 비도 그쳤어요. 이제 꽃 피는 계절이에요.","when":"12월 21일 제1독서(선택)"},{"ref":"1사무 1,27","text":"간절히 기도한 한나의 청을, 주님이 들어주셨어요.","when":"12월 22일 제1독서"},{"ref":"로마 13,12","text":"밤이 물러가고 낮이 가까워요. 이제 빛으로 무장해요.","when":"대림 제1주일 가해 제2독서"},{"ref":"로마 15,4","text":"성경은 인내와 위로로 우리가 희망을 지키게 하려고 쓰였어요.","when":"대림 제2주일 가해 제2독서"},{"ref":"1코린 1,9","text":"하느님은 믿을 만한 분, 우리를 아드님과의 친교로 부르셨어요.","when":"대림 제1주일 나해 제2독서"},{"ref":"1테살 3,12","text":"주님이 우리 서로의 사랑을 넘치도록 키워 주시길 빌어요.","when":"대림 제1주일 다해 제2독서"},{"ref":"1테살 5,16-18","text":"기쁨과 기도와 감사, 이 셋이 하느님이 바라시는 거래요.","when":"대림 제3주일 나해 제2독서"},{"ref":"1테살 5,24","text":"당신을 부르신 하느님은 믿을 만해서, 끝내 이뤄 주실 거예요.","when":"대림 제3주일 나해 제2독서"},{"ref":"필리 1,6","text":"당신 안에서 좋은 일을 시작하신 분이 끝까지 완성하실 거예요.","when":"대림 제2주일 다해 제2독서"},{"ref":"필리 4,4","text":"주님 안에서 늘 기뻐하래요. 바오로는 두 번이나 강조해요.","when":"대림 제3주일 다해 제2독서"},{"ref":"필리 4,6-7","text":"걱정 대신 기도로 털어놓으면, 하느님 평화가 마음을 지켜 줘요.","when":"대림 제3주일 다해 제2독서"},{"ref":"야고 5,7","text":"농부가 비를 기다리듯, 조급해하지 말고 참고 기다려요.","when":"대림 제3주일 가해 제2독서"},{"ref":"야고 5,8","text":"마음을 단단히 붙잡아요. 주님 오실 날이 가까워요.","when":"대림 제3주일 가해 제2독서"},{"ref":"2베드 3,9","text":"주님은 약속을 미루는 게 아니라, 우리를 참고 기다려 주세요.","when":"대림 제2주일 나해 제2독서"},{"ref":"마태 11,28","text":"무거운 짐을 진 이들에게, 예수님은 와서 쉬라고 하세요.","when":"대림 제2주간 수요일 복음"},{"ref":"마태 1,23","text":"아기의 이름 임마누엘은, 하느님이 우리와 함께라는 뜻이래요.","when":"대림 제4주일 가해 복음"},{"ref":"마태 18,14","text":"작은 한 사람도 잃지 않는 것, 그게 아버지의 마음이에요.","when":"대림 제2주간 화요일 복음"},{"ref":"마태 9,36","text":"지치고 기운 빠진 사람들을 보고, 예수님은 가엾어하셨어요.","when":"대림 제1주간 토요일 복음"},{"ref":"마태 7,25","text":"비바람이 몰아쳐도, 반석 위에 세운 집은 무너지지 않아요.","when":"대림 제1주간 목요일 복음"},{"ref":"마태 15,32","text":"굶주린 군중을 그냥 보낼 수 없다며, 예수님은 마음 아파하셨어요.","when":"대림 제1주간 수요일 복음"},{"ref":"마르 1,3","text":"광야에서 울리는 목소리: 주님 오실 길을 곧게 닦으래요.","when":"대림 제2주일 나해 복음"},{"ref":"요한 1,26","text":"아직 알아보지 못했을 뿐, 그분은 이미 우리 가운데 계세요.","when":"대림 제3주일 나해 복음"},{"ref":"루카 1,13","text":"오래 기도해 온 즈카르야에게, 그 청이 받아들여졌대요.","when":"12월 19일 복음"},{"ref":"루카 1,30","text":"겁먹은 마리아에게, 천사는 하느님 은총을 입었다고 해요.","when":"대림 제4주일 나해 복음"},{"ref":"루카 1,37","text":"하느님께는 안 되는 일이 하나도 없어요.","when":"대림 제4주일 나해 복음"},{"ref":"루카 1,45","text":"주님 말씀이 이뤄질 거라 믿은 사람은 행복해요.","when":"대림 제4주일 다해 복음"},{"ref":"루카 1,52-53","text":"하느님은 낮은 이를 높이고, 굶주린 이를 좋은 것으로 채우세요.","when":"12월 22일 복음"},{"ref":"루카 1,78-79","text":"어둠 속에 앉은 이들에게 별빛이 찾아와 평화의 길로 이끌어요.","when":"12월 24일 복음"},{"ref":"루카 21,28","text":"고개 숙이지 말고 일어서요. 해방의 날이 가까이 왔어요.","when":"대림 제1주일 다해 복음"},{"ref":"루카 3,6","text":"모든 사람이 하느님의 구원을 보게 될 거예요.","when":"대림 제2주일 다해 복음"}];   // 대림 시기 미사 독서(가·나·다해 주일·평일·화답송)에서 고른 60구절: 장절 + 우리 말 한 줄 소개 (성경 본문 인용 아님)
 const kstDate = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-function todayVerse() { const d = kstDate(); return VERSES.find(v => v.date === d && v.text) || null; }
+function inAdvent(d) { const y = +d.slice(0, 4), c24 = new Date(Date.UTC(y, 11, 24)), start = new Date(c24 - (c24.getUTCDay() + 21) * 864e5).toISOString().slice(0, 10);   // 대림 제1주일 = 12/24 이전 마지막 주일에서 3주 전
+  return d >= start && d <= `${y}-12-24`; }
+function todayVerse() { const d = kstDate(); if (!inAdvent(d)) return null; const st = ckState(); let v = st.ref && VERSES.find(x => x.ref === st.ref);
+  if (!v) { let seen = store.get('verseSeen', []); if (!Array.isArray(seen)) seen = []; let pool = VERSES.filter(x => !seen.includes(x.ref)); if (!pool.length) { const last = seen[seen.length - 1]; store.set('verseSeen', []); pool = VERSES.filter(x => x.ref !== last); }   // 60개를 다 볼 때까지 같은 말씀은 다시 안 나옴 (다시 섞을 때 마지막 말씀은 빼기)
+    v = pool[Math.floor(Math.random() * pool.length)]; store.set('cookie', { ...st, ref: v.ref }); }
+  return v; }
 function ckState() { const s = store.get('cookie', null), d = kstDate(); return s && s.date === d ? s : { date: d, opened: false, later: false }; }
 function cookieGive(auto) { if (!S.room || !todayVerse() || ckState().opened) return false; if (auto && ckState().later) { $('ckChip').classList.remove('hide'); return true; } const c = $('cookie');
-  $('ckP').textContent = '봉헌초에 촛불을 켜면 열려요 · 오늘 미사 말씀 한 구절이 들어 있어요'; $('ckLater').textContent = '나중에'; S.ckFree = false;
+  $('ckP').textContent = '봉헌초에 촛불을 켜면 열려요 · 대림 미사 말씀 60개 중 하나가 들어 있어요'; $('ckLater').textContent = '나중에'; S.ckFree = false;
   c.classList.remove('hide'); c.dataset.base = 'translateX(-50%)'; animIn(c, { o: 0, y: -10 }, { o: 1, y: 0 }, .5, 'back'); SND.bell(880, .05, .1); clearTimeout(S.ckT); S.ckT = setTimeout(cookieLater, 20000); return true; }
 function cookieHide() { const c = $('cookie'); clearTimeout(S.ckT); if (!c.classList.contains('hide')) animIn(c, { o: 1, y: 0 }, { o: 0, y: -8 }, .3, 'out').then(() => c.classList.add('hide')); }
 function cookieLater() { cookieHide(); if (S.room && todayVerse() && !ckState().opened) $('ckChip').classList.remove('hide'); }
 function goCandle() { const P = me(); if (!P) return; SND.init(); cookieLater(); hideFirstTip(); endActivity(true); closeSheets();
   if (P.lit) { toast('내 촛불이 이미 타고 있어요'); if (todayVerse() && !ckState().opened) cookieOpen(); return; }
   toast('봉헌초 받침대로 가요 🕯️'); walk(P, RACK.x - .2, RACK.z + 1.4, () => { turnTo(P, Math.PI); ACT.key = ''; setTimeout(() => { if (!me() || me().lit) return; openCandle(); }, 350); }); sendPos(P); }
-function cookieOpen() { const v = todayVerse(); if (!v) return; store.set('cookie', { date: v.date, opened: true }); $('ckChip').classList.add('hide'); cookieHide(); S.verse = v;
-  $('vDay').textContent = `${v.day} · ${+v.date.slice(5, 7)}월 ${+v.date.slice(8)}일`; $('vText').textContent = v.text; $('vRef').textContent = `오늘 미사 말씀 · ${v.ref}`;
+function cookieOpen() { const v = todayVerse(); if (!v) return; store.set('cookie', { ...ckState(), opened: true }); { let seen = store.get('verseSeen', []); if (!Array.isArray(seen)) seen = []; if (!seen.includes(v.ref)) store.set('verseSeen', [...seen, v.ref]); }   // 실제로 연 말씀만 '본 것' $('ckChip').classList.add('hide'); cookieHide(); S.verse = v;
+  $('vDay').textContent = `대림 시기 미사에서 · ${v.when}`; $('vText').textContent = v.text; $('vRef').textContent = v.ref;
   $('vMain').classList.remove('hide'); $('vKeepRow').classList.add('hide'); const o = $('verseOv'); o.classList.remove('open', 'cap'); o.classList.remove('hide'); animIn(o, { o: 0 }, { o: 1 }, .35);
   setTimeout(() => o.classList.add('open'), 260); SND.bell(659.25, .08, .3); SND.bell(987.77, .06, .8); vibrate([8, 30, 8]); }
 function verseClose() { const o = $('verseOv'); animIn(o, { o: 1 }, { o: 0 }, .3).then(() => { o.classList.add('hide'); o.classList.remove('open'); }); }
 function wrapText(x, t, font, maxW) { x.font = font; const out = []; let line = ''; for (const w of t.split(' ')) { const tr = line ? line + ' ' + w : w; if (x.measureText(tr).width > maxW && line) { out.push(line); line = w; } else line = tr; } if (line) out.push(line); return out; }
-function copyVerse() { const v = S.verse; if (!v) return; const txt = `${v.day} · 오늘 미사 말씀 ${v.ref}\n${v.text}\n\n온라인 성당에서 촛불 하나 켜고 받은 말씀 쿠키 🕯️\nonline-sungdang.onrender.com`;
+function copyVerse() { const v = S.verse; if (!v) return; const txt = `${v.text}\n— ${v.ref} (${v.when})\n\n온라인 성당에서 촛불 하나 켜고 받은 말씀 쿠키 🕯️\nonline-sungdang.onrender.com`;
   const ok = () => toast('말씀을 복사했어요 · 원하는 곳에 붙여 넣어요', 2800);
   const fb = () => { const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0, 9999); let r = false; try { r = document.execCommand('copy'); } catch (e) {} t.remove(); r ? ok() : toast('복사가 막혀 있어요 · 말씀을 길게 눌러 복사해 주세요', 3400); };
   try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb(); } catch (e) { fb(); } }
@@ -2419,7 +2481,8 @@ $('vKeep').onclick = () => { SND.click(1100); $('vMain').classList.add('hide'); 
 $('vCard').onclick = () => { verseClose(); setTimeout(() => makeCard(S.verse), 320); };
 $('vCopy').onclick = copyVerse;
 setInterval(() => { const pl = PLACES.find(q => q.n.indexOf('봉헌초') >= 0); if (!pl || !pl.el || !S.room) return; const n = [...people.values()].filter(q => q.lit).length + EMBERS.length;
-  const td = S.candlesToday || 0, t = n ? `🕯️ 봉헌초 · 지금 ${n}개 타는 중${td > n ? ` · 오늘 ${td}개` : ''}` : td ? `🕯️ 봉헌초 · 오늘 ${td}개 켜졌어요` : '🕯️ 봉헌초'; if (pl.el.textContent !== t) pl.el.textContent = t; }, 1000);
+  const td = S.candlesToday || 0, by = Object.entries(S.candlesBy || {}).filter(e => INT[e[0]] && e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => `${INT[k][1]} ${v}`).join(' · ');
+  const t = (n ? `🕯️ 봉헌초 · 지금 ${n}개 타는 중${td > n ? ` · 오늘 ${td}개` : ''}` : td ? `🕯️ 봉헌초 · 오늘 ${td}개 켜졌어요` : '🕯️ 봉헌초') + (by ? `\n${by}` : ''); if (pl.el.textContent !== t) { pl.el.textContent = t; pl.el.style.whiteSpace = 'pre-line'; pl.el.style.textAlign = 'center'; } }, 1000);
 // 오늘의 빛 카드: 지금 장면 + 성당 이름·날짜·머문 시간·켠 촛불 (서버로 보내지 않고 이 기기에서만 만듦)
 function makeCard(v) { closeSheets(); SND.init(); const P = me(); if (!P) return; v = v && v.text ? v : null;
   render(performance.now() / 1000); const shot = new Image(); shot.onload = () => {
@@ -2428,9 +2491,9 @@ function makeCard(v) { closeSheets(); SND.init(); const P = me(); if (!P) return
     const gr = x.createLinearGradient(0, H * .58, 0, H); gr.addColorStop(0, 'rgba(20,10,40,0)'); gr.addColorStop(1, 'rgba(20,10,40,.86)'); x.fillStyle = gr; x.fillRect(0, H * .58, W, H * .42);
     const d = new Date(Date.now() + 9 * 3600e3), day = '일월화수목금토'[d.getUTCDay()], mins = Math.max(1, Math.round((Date.now() - (S.joinT || Date.now())) / 60000)), cn = S.myCandles || 0;
     if (v) { x.fillStyle = 'rgba(20,10,40,.5)'; x.fillRect(0, 0, W, H); const lines = wrapText(x, v.text, '800 56px system-ui, sans-serif', W - 180), lh = 86, top = H * .4 - lines.length * lh / 2;
-      x.textAlign = 'center'; x.fillStyle = '#ffe9c2'; x.font = '700 34px system-ui, sans-serif'; x.fillText(`${v.day}`, W / 2, top - 70);
+      x.textAlign = 'center'; x.fillStyle = '#ffe9c2'; x.font = '700 34px system-ui, sans-serif'; x.fillText(`대림 시기 미사에서 · ${v.when}`, W / 2, top - 70);
       x.fillStyle = '#fff'; x.font = '800 56px system-ui, sans-serif'; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 18; lines.forEach((l, i) => x.fillText(l, W / 2, top + i * lh + 50)); x.shadowBlur = 0;
-      x.fillStyle = '#ffe9c2'; x.font = '700 38px system-ui, sans-serif'; x.fillText(`오늘 미사 말씀 · ${v.ref}`, W / 2, top + lines.length * lh + 60);
+      x.fillStyle = '#ffe9c2'; x.font = '700 38px system-ui, sans-serif'; x.fillText(v.ref, W / 2, top + lines.length * lh + 60);
       x.globalAlpha = .62; x.fillStyle = '#fff'; x.font = '500 24px system-ui, sans-serif'; x.fillText('본문은 매일미사·성경에서 함께 읽어요', W / 2, top + lines.length * lh + 112); x.globalAlpha = 1; x.textAlign = 'left'; }
     x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.font = '800 66px system-ui, sans-serif'; x.fillText(S.room ? S.room.name : '온라인 성당', 72, H - 210);
     x.font = '600 38px system-ui, sans-serif'; x.globalAlpha = .92; x.fillText(`${d.getUTCFullYear()}. ${d.getUTCMonth() + 1}. ${d.getUTCDate()}. (${day}) · ${mins}분 머묾${cn ? ` · 촛불 ${cn}개` : ''}`, 72, H - 145);
@@ -2508,6 +2571,7 @@ function restAct(a) { closeSheets(); SND.init(); const P = me(); if (!P) return;
     if (!best || othersQueued()) { const q = queueFirstFree(); if (!q) return toast('대기석까지 모두 찼어요 · 잠시 뒤에 와 주세요'); return guide(P, q.ax, q.az, '고백소가 차 있어요 · 뒤쪽 대기석으로 가요 ⏳', Math.PI); }
     guide(P, best.x > 0 ? 6.3 : -6.3, best.z, '마음 고백소로 가요 🕊️', best.ry); },
   candle() { goCandle(); },
+  together() { goRing(); },
   kneel() { const st = nearestSeat(P, ['kneel'], false); if (!st) return toast('빈 방석이 없어요'); guide(P, st.ax, st.az + (st.az === st.z ? .6 : 0), '제단 앞 방석으로 가요 ✝️', Math.PI); },
   bench() { const st = nearestSeat(P, ['bench'], insideB(P.x, P.z) ? null : false) || nearestSeat(P, ['bench']); if (!st) return toast('빈 벤치가 없어요'); guide(P, st.ax, st.az, '가까운 벤치로 가요 🪑'); },
   coffee() { guide(P, CAFE.x, CAFE.z + .3, '카페로 가요 ☕', Math.PI); },
@@ -2769,10 +2833,14 @@ const CA = { step: 0, pick: -1, lit: false, flame: 0, match: false, mx: 0, my: 0
 const CANDLE_COLORS = [['#fffaf0', '#efe0c8'], ['#ffd6e4', '#f0a8c2'], ['#e4dcff', '#b9a6f0']];
 const cac = $('cac'), cax = cac.getContext('2d');
 function caText(t, sub, tip) { $('caT').textContent = t; $('caS').textContent = sub; $('caTip').textContent = tip || ''; }
-function openCandle() { const P = me(); if (P) turnTo(P, Math.PI); Object.assign(CA, { step: 0, pick: -1, lit: false, flame: 0, match: false, sx: null, drag: false, breath: 0, cycles: 0 });
+function openCandle() { const P = me(); if (P) turnTo(P, Math.PI); CA.intent = ''; document.querySelectorAll('#caInt button').forEach(b => b.classList.remove('on')); $('caInt').classList.remove('hide'); Object.assign(CA, { step: 0, pick: -1, lit: false, flame: 0, match: false, sx: null, drag: false, breath: 0, cycles: 0 });
   $('caBtns').classList.add('hide'); caText('초 고르기', '봉헌할 초를 하나 골라요', '초를 눌러 골라요'); $('candleOv').classList.remove('hide'); sizeCanvas(cac, cax); animIn($('candleOv'), { o: 0 }, { o: 1 }, .45); }
 function closeCandle() { animIn($('candleOv'), { o: 1 }, { o: 0 }, .35).then(() => $('candleOv').classList.add('hide')); }
-$('caEasy').onclick = () => { if (CA.step !== 1 && CA.step !== 2) return; CA.lit = true; CA.step = 3; CA.match = false; SND.bell(523, .25); SND.bell(784, .18, .3); vibrate([10, 40, 20]); send({ t: 'candle' }); caText('머무르기', '촛불을 바라보며 숨을 골라요', ''); };
+const INT = { thanks: ['🙏', '감사'], heal: ['💧', '치유'], repose: ['🕊️', '위령'], family: ['🏠', '가족'], self: ['🤍', '나를 위해'] };   // 촛불 지향 (서버도 이 다섯 개만 받음)
+function sendCandle() { send({ t: 'candle', it: CA.intent || '' }); }
+document.querySelectorAll('#caInt button').forEach(b => b.onclick = e => { e.stopPropagation(); SND.click(1100); const on = CA.intent !== b.dataset.it; CA.intent = on ? b.dataset.it : '';
+  document.querySelectorAll('#caInt button').forEach(x => x.classList.toggle('on', on && x === b)); if (on) toast(`${INT[b.dataset.it][0]} ${INT[b.dataset.it][1]}의 마음을 담아요`, 1600); });
+$('caEasy').onclick = () => { if (CA.step !== 1 && CA.step !== 2) return; CA.lit = true; CA.step = 3; CA.match = false; SND.bell(523, .25); SND.bell(784, .18, .3); vibrate([10, 40, 20]); sendCandle(); caText('머무르기', CA.intent ? `${INT[CA.intent][1]}의 마음을 담아 숨을 골라요` : '촛불을 바라보며 숨을 골라요', ''); };
 $('candleBack').onclick = closeCandle; $('caDone').onclick = () => { closeCandle(); toast('촛불은 1시간 동안 이 성당을 함께 비춰요'); };
 $('caMore').onclick = () => { CA.cycles = 0; CA.breath = 0; $('caBtns').classList.add('hide'); caText('머무르기', '촛불을 바라보며 숨을 골라요', ''); };
 const caGeo = () => { const W = innerWidth, H = innerHeight; return { W, H, cx: W / 2, cy: H * .58, box: { x: W / 2 - 110, y: H * .82, w: 220, h: 46 } }; };
@@ -2785,7 +2853,7 @@ const caGeo = () => { const W = innerWidth, H = innerHeight; return { W, H, cx: 
     if (CA.step === 1 && CA.drag && CA.sx != null && e.clientY > g.box.y - 60) { const dx = Math.abs(e.clientX - CA.sx), dtm = performance.now() - CA.st;
       if (dx > 110 && dtm < 650) { CA.match = true; CA.step = 2; SND.click(250); SND.pour(true); setTimeout(() => SND.pour(false), 180); vibrate(15); caText('불 붙이기', '성냥 불을 심지에 가져가요', '불붙은 성냥을 끌어 초 심지에 대요'); } else if (dtm > 650) { CA.sx = e.clientX; CA.st = performance.now(); } }
     if (CA.step === 2 && Math.hypot(e.clientX - g.cx, e.clientY - (g.cy - 104)) < 34) { CA.lit = true; CA.step = 3; CA.match = false; SND.bell(523, .25); SND.bell(784, .18, .3); vibrate([10, 40, 20]);
-      send({ t: 'candle' }); caText('머무르기', '촛불을 바라보며 숨을 골라요', ''); } });
+      sendCandle(); caText('머무르기', CA.intent ? `${INT[CA.intent][1]}의 마음을 담아 숨을 골라요` : '촛불을 바라보며 숨을 골라요', ''); } });
   const up = () => { CA.drag = false; CA.sx = null; }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); })();
 function drawCandleOv(dt, t) {
   if ($('candleOv').classList.contains('hide')) return; const g = caGeo(), x = cax; x.clearRect(0, 0, g.W, g.H);
@@ -2804,6 +2872,7 @@ function drawCandleOv(dt, t) {
     x.strokeStyle = '#e8c48a'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(mx + 40, my + 60); x.lineTo(mx, my); x.stroke(); x.fillStyle = '#b8323a'; x.beginPath(); x.arc(mx, my, 7, 0, 6.3); x.fill();
     if (CA.match) { const fl = x.createRadialGradient(mx, my - 12, 2, mx, my - 12, 22); fl.addColorStop(0, '#fff'); fl.addColorStop(.4, '#ffd27a'); fl.addColorStop(1, 'rgba(255,120,80,0)'); x.fillStyle = fl; x.beginPath(); x.arc(mx, my - 12, 22, 0, 6.3); x.fill(); } }
   { const ez = CA.step === 1 || CA.step === 2; if (ez !== CA.ez) { CA.ez = ez; $('caEasy').classList.toggle('hide', !ez); } }
+  if ((CA.step === 3) !== !!CA.intHide) { CA.intHide = CA.step === 3; $('caInt').classList.toggle('hide', CA.intHide); }
   if (CA.step === 3) { CA.breath += $('verseOv').classList.contains('hide') ? dt : 0; const ph = CA.breath % 8, inh = ph < 4, k = inh ? EASE.inOut(ph / 4) : 1 - EASE.inOut((ph - 4) / 4);
     if (CA.breath >= 8 * (CA.cycles + 1)) { CA.cycles++; if (CA.cycles >= 3) { $('caBtns').classList.remove('hide'); caText('촛불을 밝혔어요', '세 번 숨을 골랐어요 · 이 촛불은 1시간 동안 타요', ''); } }
     if (CA.cycles < 3) { $('caS').textContent = `${inh ? '천천히 들이쉬고…' : '천천히 내쉬어요…'}  ${CA.cycles + 1}/3`; }
