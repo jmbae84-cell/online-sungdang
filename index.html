@@ -84,6 +84,26 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #firstTip b{font-size:15px}#firstTip p{margin:6px 0 12px;font-size:13.5px;line-height:1.5;color:var(--ink2);word-break:keep-all}
 #firstTip .ftb{display:flex;gap:8px}#firstTip .ftb button{flex:1;padding:11px 6px;border-radius:99px;font-weight:800;font-size:13.5px;background:rgba(255,255,255,.14);color:inherit;min-height:44px}
 #firstTip #ftGo{flex:1.4;background:var(--grad);color:#2b1844}
+#cookie{position:absolute;left:50%;top:calc(120px + var(--st));transform:translateX(-50%);width:min(340px,calc(100vw - 32px));padding:14px 16px 12px;border-radius:22px;text-align:center;z-index:13;box-shadow:0 18px 40px rgba(20,10,40,.35)}
+#cookie .ck{display:block;font-size:34px;line-height:1.1;margin-bottom:2px}#cookie b{font-size:15px}#cookie p{margin:6px 0 12px;font-size:13.5px;line-height:1.5;color:var(--ink2);word-break:keep-all}
+#cookie .ftb{display:flex;gap:8px}#cookie .ftb button{flex:1;padding:11px 6px;border-radius:99px;font-weight:800;font-size:13.5px;background:rgba(255,255,255,.14);color:inherit;min-height:44px}
+#cookie #ckGo{flex:1.5;background:var(--grad);color:#2b1844}
+#ckChip{position:absolute;right:14px;top:calc(120px + var(--st));z-index:11;width:52px;height:52px;border-radius:50%;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(40,20,60,.32);animation:ckBob 2.4s ease-in-out 3}
+@keyframes ckBob{50%{transform:translateY(-4px) rotate(-6deg)}}
+#verseOv{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;padding:16px max(16px,env(safe-area-inset-left,0px));background:radial-gradient(80% 60% at 50% 42%,rgba(60,36,30,.55),rgba(16,10,30,.86))}
+#verseOv .vbox{width:min(360px,100%);text-align:center}
+#verseOv .ckw{position:relative;height:74px;margin-bottom:-6px}
+#verseOv .ha{position:absolute;left:50%;top:10px;width:64px;height:54px;margin-left:-64px;border-radius:54px 10px 10px 54px;background:radial-gradient(circle at 35% 30%,#ffe6b0,#eeb262 55%,#c8812f);box-shadow:inset -6px -6px 12px rgba(120,60,10,.35),0 8px 22px rgba(0,0,0,.35);transition:transform .8s cubic-bezier(.2,1.4,.4,1)}
+#verseOv .ha.r{margin-left:0;border-radius:10px 54px 54px 10px}
+#verseOv.open .ha.l{transform:translate(-58px,6px) rotate(-32deg)}#verseOv.open .ha.r{transform:translate(58px,6px) rotate(32deg)}
+#verseOv .slip{position:relative;background:linear-gradient(180deg,#fffaf0,#f8ecd8);color:#3a2a2a;border-radius:12px;padding:16px 18px 12px;box-shadow:0 14px 40px rgba(0,0,0,.4);transform:scale(.2,.05);opacity:0;transition:transform .7s .35s cubic-bezier(.2,1.2,.4,1),opacity .4s .35s}
+#verseOv.open .slip{transform:none;opacity:1}
+#verseOv .slip small{display:block;font-size:12px;font-weight:700;color:#a07048;letter-spacing:.2px}
+#verseOv .slip p{margin:10px 0 8px;font-size:19px;font-weight:800;line-height:1.55;word-break:keep-all;-webkit-user-select:text;user-select:text}
+#verseOv .slip b{font-size:13.5px;color:#8a5a3a}#verseOv .slip em{display:block;margin-top:10px;font-size:10.5px;font-style:normal;color:#9a8a80}
+#verseOv .vb{display:flex;gap:8px;margin-top:14px}#verseOv .vb button{flex:1;padding:12px 8px;border-radius:99px;border:0;font-size:14.5px;font-weight:800;background:rgba(255,255,255,.16);color:#fff;min-height:46px}
+#verseOv .vb .pri{flex:1.4;background:var(--grad);color:#2b1844}#verseOv .vb.keep button{background:#fff;color:#2b1844}
+#caEasy{position:absolute;left:50%;transform:translateX(-50%);top:calc(150px + var(--st));padding:10px 18px;font-size:13.5px;font-weight:800;white-space:nowrap}
 .ttl b{display:block;font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ttl span{font-size:11.5px;color:var(--ink2)}
 .ttl .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:1px}.ttl .chg{color:var(--butter)}
@@ -158,7 +178,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .ng h2{margin:0 0 4px;font-size:22px}.ng p{margin:0 0 14px;color:var(--ink2);font-size:14px}
 #nameIn{width:100%;font:inherit;font-size:18px;font-weight:700;text-align:center;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.14);color:#fff;outline:none;user-select:text;-webkit-user-select:text;touch-action:manipulation}
 #nameIn::placeholder{color:var(--ink3)}
-#nameGo{width:100%;margin:12px 0 4px;padding:15px;font-size:16px}#nameSkip{font-size:13px;color:var(--ink3);padding:8px}
+#nameGo{width:100%;margin:12px 0 8px;padding:15px;font-size:16px}#nameSkip{width:100%;padding:13px;border-radius:99px;font-size:14.5px;font-weight:800;color:var(--ink);background:rgba(255,255,255,.12);border:1px solid var(--line);margin-bottom:6px}
 .ng small{display:block;margin-top:4px;color:var(--ink3);font-size:11.5px;line-height:1.5}
 #confess{background:radial-gradient(90% 70% at 50% 25%,#f6eeff,#dccbf7 55%,#6a58a0 135%);color:#3b2860;overflow-y:auto;touch-action:pan-y}
 #confess .back{color:#3b2860;background:rgba(255,255,255,.6);border-color:rgba(60,40,96,.15);position:fixed}
@@ -262,7 +282,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #cardOv img{max-width:min(92vw,420px);max-height:66vh;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 #cardOv .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #cardOv button,#cardOv a{padding:11px 18px;border-radius:99px;border:0;font-size:14.5px;font-weight:800;background:#fff;color:#2b1844;text-decoration:none}
-#cardOv .fine{color:rgba(255,255,255,.8);font-size:12.5px;margin:0;text-align:center}
+#cardOv .fine{color:rgba(255,255,255,.86);font-size:13px;line-height:1.55;margin:0;text-align:center;word-break:keep-all;max-width:340px}
+#cardOv .fine b{color:#ffe2a8}#cardOv .fine small{display:block;margin-top:4px;font-size:11.5px;color:rgba(255,255,255,.6)}
+#cardOv .pri{background:var(--grad)!important;color:#2b1844}
+#cardOv.cap,#verseOv.cap{background:#120c20}#cardOv.cap img{max-height:92vh;max-width:96vw}
+#cardOv.cap .row,#cardOv.cap .fine,#verseOv.cap .vb{display:none!important}
+#verseOv .slip .site{display:none;margin-top:6px;font-size:11.5px;color:#a07048;font-weight:700}#verseOv.cap .slip .site{display:block}
+#capNote{position:fixed;left:50%;bottom:calc(26px + var(--sb));transform:translateX(-50%);z-index:70;padding:10px 16px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;line-height:1.5;text-align:center;width:max-content;max-width:calc(100vw - 32px);word-break:keep-all;transition:opacity .6s;pointer-events:none}
 #cardBtn{width:100%;margin-top:12px;padding:12px;border-radius:14px;border:0;font-size:14.5px;font-weight:800;background:var(--grad);color:#fff}
 #angelusT{margin-top:8px;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:12.5px;font-weight:700;color:inherit}
 </style>
@@ -298,7 +324,9 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
     <button class="chip glass" id="setBtn" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     <button class="chip glass" id="leaveBtn">나가기</button></div>
   </div>
-  <div id="firstTip" class="glass hide" role="dialog" aria-label="처음 오셨나요"><b>처음 오셨나요? 🙏</b><p>성당 안으로 들어가 봉헌초를 켜거나, 광장의 걱정 휴지통을 이용해 보세요</p><div class="ftb"><button id="ftGo">⛪ 성당 안으로 이동</button><button id="ftX">둘러볼게요</button></div></div>
+  <div id="firstTip" class="glass hide" role="dialog" aria-label="처음 오셨나요"><b>처음 오셨나요? 🙏</b><p>성당 안 봉헌초에 촛불을 켜거나, 광장의 걱정 휴지통을 이용해 보세요</p><div class="ftb"><button id="ftGo">🕯️ 촛불 켜러 가기</button><button id="ftX">둘러볼게요</button></div></div>
+  <div id="cookie" class="glass hide" role="dialog" aria-label="말씀 쿠키"><span class="ck">🥠</span><b>말씀 쿠키를 받았어요</b><p id="ckP">봉헌초에 촛불을 켜면 열려요 · 오늘 미사 말씀 한 구절이 들어 있어요</p><div class="ftb"><button id="ckGo">🕯️ 촛불 켜러 가기</button><button id="ckLater">나중에</button></div></div>
+  <button id="ckChip" class="glass hide" aria-label="말씀 쿠키 열기">🥠</button>
   <div class="hint glass" id="hint">화면을 끌어 둘러보고, 바닥을 눌러 걸어요</div>
   <div id="musicPanel" class="glass hide">
     <h3>음악 <button id="musToggle" class="musT">켜기</button></h3>
@@ -451,6 +479,7 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
   <button class="chip glass back" id="candleBack">← 돌아가기</button>
   <div class="cnt"><b id="caT">초 고르기</b><span id="caS">봉헌할 초를 하나 골라요</span></div>
   <div class="tip" id="caTip">초를 눌러 골라요</div>
+  <button class="chip glass hide" id="caEasy">✨ 톡 눌러 바로 켜기</button>
   <div class="ovBtns hide" id="caBtns"><button id="caMore">조금 더 머무르기</button><button class="pri" id="caDone">일어나기</button></div>
 </section>
 <section id="plantOv" class="overlay hide">
@@ -469,7 +498,14 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
 <div id="toast" class="glass"></div>
 <div id="moment" class="hide"><p id="momentT"></p></div>
 <div id="quietBar" class="hide"></div>
-<div id="cardOv" class="hide"><img id="cardImg" alt="오늘의 빛 카드"><p class="fine">이미지를 길게 누르거나 저장 버튼으로 간직해요</p><div class="row"><a id="cardSave" download="오늘의-빛-카드.jpg">저장</a><button id="cardShare" class="hide">공유</button><button id="cardX">닫기</button></div></div>
+<section id="verseOv" class="hide" role="dialog" aria-label="오늘의 말씀"><div class="vbox">
+  <div class="ckw"><i class="ha l"></i><i class="ha r"></i></div>
+  <div class="slip"><small id="vDay"></small><p id="vText"></p><b id="vRef"></b><em>말씀 본문은 오늘 매일미사나 성경에서 함께 읽어 보세요</em><span class="site">🕯️ 온라인 성당 · online-sungdang.onrender.com</span></div>
+  <div class="vb" id="vMain"><button class="pri" id="vKeep">🕯️ 간직하기</button><button id="vClose">닫기</button></div>
+  <div class="vb keep hide" id="vKeepRow"><button id="vCard">🖼️ 카드</button><button id="vShot">📸 캡처</button><button id="vCopy">📋 복사</button></div>
+</div></section>
+<div id="cardOv" class="hide"><img id="cardImg" alt="오늘의 빛 카드"><p class="fine" id="cardHow"></p><div class="row"><button id="cardShare" class="pri hide">📥 사진에 저장</button><a id="cardSave" download="오늘의-빛-카드.jpg">저장</a><button id="cardCap">📸 캡처 화면</button><button id="cardX">닫기</button></div></div>
+<div id="capNote" class="hide"></div>
 <div id="fade" class="hide"></div>
 
 <script>
@@ -1986,10 +2022,11 @@ function setPose(P, pose) {
 }
 function setLit(P, on, silent) {
   P.lit = on; tween(P, { flame: on ? 1 : 0 }, on ? 1.2 : .8, on ? 'elastic' : 'out');
-  if (on && !silent && P.me) { S.myCandles = (S.myCandles || 0) + 1; setTimeout(() => moment('작은 빛 하나가 기도가 되어 올라가요'), 1100); vibrate(25); }
+  if (on && !silent && P.me) { S.myCandles = (S.myCandles || 0) + 1; setTimeout(() => moment('작은 빛 하나가 기도가 되어 올라가요'), 1100); vibrate(25); if (todayVerse() && !ckState().opened) setTimeout(() => { if (S.room && me() && me().lit) cookieOpen(); }, 2300); }
+  if (on && !silent) S.candlesToday = (S.candlesToday || 0) + 1;
   if (on && !silent) { const sp = RACK.slots[P.slot]; burst([sp[0], sp[1] + .3, sp[2]], P.me ? 40 : 14, [1, .78, .5]); ascend([sp[0], sp[1] + .35, sp[2]], P.me ? 46 : 14, [1, .8, .46]); bubble(P, '🕯️'); }
   const n = [...people.values()].filter(q => q.lit).length + EMBERS.length; tween(ENV, { warm: Math.min(1, n / 5) }, 2.5, 'inOut');
-  if (P.me) $('candleSub').textContent = on ? '10분 동안 타요' : '봉헌초';
+  if (P.me) $('candleSub').textContent = on ? '1시간 동안 타요' : '봉헌초';
 }
 const CROWD = { t: 0 };
 function crowdLod() { // 0.25초마다: 가까운 순으로 정밀/단순/점, 이름표는 가까운 28명만
@@ -2035,10 +2072,10 @@ async function loadRooms() { if (S.offline || S.rt) { renderRooms(DEMO_ROOMS); r
 function renderRooms(list) {
   const box = $('roomList'), first = !box.children.length; box.innerHTML = ''; const total = list.reduce((a, r) => a + r.count, 0);
   $('totalNow').textContent = S.rt ? '함께 접속 · 가득 차면 다음 성당이 열려요' : S.offline ? '미리보기 · 혼자 둘러보기' : `지금 ${total}명 머무는 중`;
-  const best = [...list].filter(r => r.count < r.cap).sort((a, b) => a.count / a.cap - b.count / b.cap)[0];
+  const best = [...list].filter(r => r.count < r.cap * .9).sort((a, b) => b.count - a.count)[0];   // 사람이 적을 때 흩어지지 않게: 자리가 남은 곳 중 사람이 가장 많은 성당
   list.forEach((r, i) => { const m = ROOM_META[r.id] || { icon: '⛪', desc: '' }, b = document.createElement('button'); b.className = 'rm' + (best && r.id === best.id ? ' best' : '');
     b.innerHTML = '<span class="ic"></span><span class="t"><b></b><span></span></span><span class="n"><span class="cnt"></span><span class="bar"><i></i></span></span>';
-    b.querySelector('.ic').textContent = m.icon; b.querySelector('.t b').textContent = r.name; b.querySelector('.t span').textContent = (best && r.id === best.id ? '여유 있음 · ' : '') + m.desc;
+    b.querySelector('.ic').textContent = m.icon; b.querySelector('.t b').textContent = r.name; b.querySelector('.t span').textContent = (best && r.id === best.id && best.count > 0 ? '함께 머무는 곳 · ' : '') + m.desc;
     b.querySelector('.cnt').textContent = `${r.count}/${r.cap}`; b.querySelector('.bar i').style.width = Math.min(100, r.count / r.cap * 100) + '%';
     b.onclick = () => enter(r.id); box.appendChild(b); if (first) animIn(b, { o: 0, y: 18 }, { o: 1, y: 0 }, .55, 'back', .08 * i); });
 }
@@ -2056,9 +2093,10 @@ function onMsg(m) {
   switch (m.t) {
     case 'welcome': return welcome(m);
     case 'join': addPerson(m); count(); return;
-    case 'leave': { const P = people.get(m.id); if (m.ember > 0 && P) EMBERS.push({ slot: P.slot, until: Date.now() + m.ember, flame: P.flame || 1 }); removePerson(m.id); count(); return; }
+    case 'leave': { const P = people.get(m.id); if (m.ember > 0 && P) EMBERS.push({ id: m.id, slot: P.slot, until: Date.now() + m.ember, flame: P.flame || 1 }); removePerson(m.id); count(); return; }
     case 'pos': for (const [id, x, y] of m.u) { const P = people.get(id); if (P && !P.me) { const [wx, wz] = toWorld(x, y); if (people.size > 150 && P._lod === 2) { P.path = []; P.tx = wx; P.tz = wz; if (P.pose !== 'stand' && !seatAt(wx, wz)) setPose(P, 'stand'); } else walk(P, wx, wz); } } return;
     case 'candle': { const P = people.get(m.id); if (P) setLit(P, m.lit); return; }
+    case 'ember_back': { const k = EMBERS.findIndex(e => e.id === m.id); if (k >= 0) EMBERS.splice(k, 1); const P = people.get(m.to); if (P) setLit(P, true, true); return; }   // 나갔다 돌아온 사람이 자기 촛불을 이어받음
     case 'candle_wait': return toast('촛불은 잠시 뒤에 다시 켤 수 있어요');
     case 'act': { const P = people.get(m.id); if (!P || P.me) return; if (m.k === 'cup' || m.k === 'nocup') tween(P, { cup: m.k === 'cup' ? 1 : 0 }, .4);
       else if (m.k === 'cross') { bubble(P, '✝️'); greetBow(P); }
@@ -2087,7 +2125,7 @@ function demoEnter(id) { const r = DEMO_ROOMS.find(x => x.id === id) || DEMO_ROO
 function demoFlowers() { let fl = store.get('demoFlowers8', null); if (!fl) { fl = store.get('demoFlowers', []).map(f => [...fromV7(f[0], f[1]), f[2]]); store.set('demoFlowers8', fl); } return fl; }
 function demoSend(o) {
   if (o.t === 'say') { const M = me(); if (M) onSay(M.id, cleanSay(o.s), insideB(M.x, M.z) ? 1 : 0); return; }
-  if (o.t === 'candle') { const now = Date.now(); if (now - S.demoCandle < 3000) return toast('촛불은 잠시 뒤에 다시 켤 수 있어요'); S.demoCandle = now; setLit(me(), true); setTimeout(() => me() && setLit(me(), false), 600000); }
+  if (o.t === 'candle') { const now = Date.now(); if (now - S.demoCandle < 3000) return toast('촛불은 잠시 뒤에 다시 켤 수 있어요'); S.demoCandle = now; setLit(me(), true); setTimeout(() => me() && setLit(me(), false), 3600000); }
   if (o.t === 'plant') { const [wx, wz] = toWorld(o.x, o.y); addFlower(wx, wz, o.c, true); const fl = demoFlowers(); fl.push([o.x, o.y, o.c]); store.set('demoFlowers8', fl.slice(-120)); }
 }
 function onWait(m) { S.room = null; try { S.ws.close(); } catch (e) {} $('wait').classList.remove('hide');
@@ -2101,11 +2139,11 @@ function welcome(m) {
   clearTimeout(S.waitT); S.meId = m.id; S.room = m.room; for (const id of [...people.keys()]) removePerson(id); CHAT.log = []; CHAT.unread = 0; $('chatFab').classList.toggle('hide', !CHAT.on);
   FLOWERS.length = 0; for (const f of m.flowers || []) { const [wx, wz] = toWorld(f[0], f[1]); addFlower(wx, wz, f[2]); }
   $('roomName').textContent = m.room.name; $('pick').classList.add('hide');
-  if (!SND.music.on && !S.musHint) { S.musHint = 1; setTimeout(() => toast('🎵 위 음표를 누르면 장소마다 다른 성가가 흘러요', 3800), 5000); }
+  if (!SND.music.on && !S.musHint) { S.musHint = 1; setTimeout(() => toast('🎵 위 음표를 누르면 장소마다 다른 성가가 흘러요', 3800), 40000); }
   for (const u of m.users) addPerson(u.id === m.id ? { ...u, nick: m.nick } : u);
-  EMBERS.length = 0; for (const [id, ms] of m.embers || []) EMBERS.push({ slot: hash(id) % 30, until: Date.now() + ms, flame: 1 });   // 먼저 다녀간 사람이 남긴 촛불
-  S.joinT = Date.now(); S.myCandles = 0;
-  if (m.today > 1) setTimeout(() => toast(`🕯️ 오늘 ${m.today}명이 다녀갔어요`, 3400), 2600);
+  EMBERS.length = 0; for (const [id, ms] of m.embers || []) EMBERS.push({ id, slot: hash(id) % 30, until: Date.now() + ms, flame: 1 });   // 먼저 다녀간 사람이 남긴 촛불
+  S.joinT = Date.now(); S.myCandles = 0; S.candlesToday = m.candles || 0;
+  if (m.today > 1 || m.candles) setTimeout(() => toast(m.candles ? (m.today > 1 ? `🕯️ 오늘 ${m.today}명이 다녀갔고, 촛불 ${m.candles}개가 켜졌어요` : `🕯️ 오늘 촛불 ${m.candles}개가 켜졌어요`) : `🕯️ 오늘 ${m.today}명이 다녀갔어요`, 3600), 9000);
   count(); const P = me(); P.ry = Math.PI;
   CAM.cine = false; CAM.snap = true; CAM.ds = null; CAM.dw = 0; CAM.yaw = 1.1; CAM.pitch = 1.0; CAM.dist = 32; { const m0 = me(), yw = m0 && m0.x < 0 ? -.1 : .1; CAM.yaw = yw + .8 * Math.sign(yw); tween(CAM, { yaw: yw, pitch: CAM_P, dist: CAM_D }, 3.4, 'inOut'); }   // 비스듬한 3/4 구도: 오벨리스크를 비켜 성당 전체와 종탑·하늘이 함께
   animIn($('flash'), { o: 1 }, { o: 0 }, 1.4, 'out'); SND.bell(392, .2, .3); SND.bell(587, .14, .9);
@@ -2115,7 +2153,7 @@ function welcome(m) {
   const h = $('hint'); h.textContent = matchMedia('(pointer:coarse)').matches ? '바닥을 톡 누르면 걸어가요 · 끌면 둘러봐요' : 'WASD로 걷고, 가까이 가면 E 키로 눌러요'; h.dataset.base = 'translateX(-50%)'; animIn(h, { o: 0, y: -8 }, { o: 1, y: 0 }, .6, 'out', 2.4); setTimeout(() => animIn(h, { o: 1 }, { o: 0 }, .8), 7500);
   $('kneelToday').textContent = `오늘 ${S.kneelDay.n}번`;
   if (S.offline) setTimeout(() => toast('지금은 혼자 둘러보는 중이에요', 3200), 2800);
-  if (!store.get('firstTipSeen', false)) setTimeout(showFirstTip, 3600);   // 처음 온 사람에게 한 번만
+  setTimeout(() => { if (cookieGive(true)) store.set('firstTipSeen', true); else if (!store.get('firstTipSeen', false)) showFirstTip(); }, 3400);   // 말씀 쿠키가 있으면 쿠키 하나만, 없으면 처음 온 사람에게 안내 한 번
 }
 // 처음 온 사람 안내: 무엇부터 하면 되는지 + [성당 안으로 이동]
 // 성당에 들어설 때: 맑은 종 세 번 (들어올 때마다, 30초에 한 번) + 처음 한 번은 둘러볼 곳 안내
@@ -2125,12 +2163,12 @@ function showFirstTip() { const M = me(); if (!S.room || !M || insideB(M.x, M.z)
   store.set('firstTipSeen', true); const f = $('firstTip'); f.classList.remove('hide'); f.dataset.base = 'translateX(-50%)'; animIn(f, { o: 0, y: -10 }, { o: 1, y: 0 }, .5, 'back');
   clearTimeout(S.ftT); S.ftT = setTimeout(hideFirstTip, 18000); }
 function hideFirstTip() { const f = $('firstTip'); clearTimeout(S.ftT); if (!f.classList.contains('hide')) animIn(f, { o: 1, y: 0 }, { o: 0, y: -8 }, .3, 'out').then(() => f.classList.add('hide')); }
-$('ftGo').onclick = () => { SND.click(1200); hideFirstTip(); enterChurch(); };
+$('ftGo').onclick = () => { SND.click(1200); hideFirstTip(); goCandle(); };
 $('ftX').onclick = () => { SND.click(900); hideFirstTip(); };
 function leave() {
   const ws = S.ws; S.ws = null; S.room = null; try { ws && ws.close(); } catch (e) {} if (RT.r) { RT.r.leave().catch(() => {}); RT.r = null; }
   endActivity(true); for (const id of [...people.keys()]) removePerson(id); S.meId = null; S.coffeeReady = false; CHAT.log = []; CHAT.block.clear(); CHAT.unread = 0; $('chatDot').classList.add('hide'); chatInfo();
-  ['hud', 'settings', 'rosary', 'brew', 'confess', 'trash', 'candleOv', 'plantOv', 'holyOv', 'restSheet', 'giveSheet', 'plantSheet', 'chatBar', 'firstTip'].forEach(id => $(id).classList.add('hide'));
+  ['hud', 'settings', 'rosary', 'brew', 'confess', 'trash', 'candleOv', 'plantOv', 'holyOv', 'restSheet', 'giveSheet', 'plantSheet', 'chatBar', 'firstTip', 'cookie', 'ckChip', 'verseOv'].forEach(id => $(id).classList.add('hide'));
   CAM.cine = true; ENV.outside = 1; $('pick').classList.remove('hide'); loadRooms();
 }
 
@@ -2204,7 +2242,7 @@ function rtSend(o) {
       if (o.k === 'cross') return P0({ cr: Date.now() });
       if (o.k === 'bell') return; return P0({ p: o.k });
     case 'candle': { const now = Date.now(); if (now - RT.lastCandle < 3000) return onMsg({ t: 'candle_wait' }); RT.lastCandle = now;
-      setLit(P, true); P0({ l: true }); setTimeout(() => { if (RT.r === r) { P0({ l: false }); const M = me(); M && setLit(M, false); } }, 600000); return; }
+      setLit(P, true); P0({ l: true }); setTimeout(() => { if (RT.r === r) { P0({ l: false }); const M = me(); M && setLit(M, false); } }, 3600000); return; }
     case 'gift': if (P) onGift(P.id, o.to, o.k); return P0({ g: { to: o.to, k: o.k, t: Date.now() } });
     case 'greet': if (P) onGreet(P.id, o.to, o.k, o.r); return P0({ gr: { to: o.to, k: o.k, r: o.r ? 1 : 0, t: Date.now() } });
     case 'plant': { const [wx, wz] = toWorld(o.x, o.y); addFlower(wx, wz, o.c, true); flowerDbSave(o.x, o.y, o.c); return P0({ fl: [o.x, o.y, o.c, Date.now()] }); }
@@ -2269,7 +2307,7 @@ $('candleBtn').onclick = () => { const P = me(); if (!P) return; SND.init(); if 
   const sp = RACK.slots[P.slot]; toast('봉헌초 받침대로 가요');
   walk(P, sp[0], RACK.z + 1.1, () => { turnTo(P, Math.PI); tween(P, { pray: 1 }, .4); send({ t: 'candle' }); setTimeout(() => tween(P, { pray: 0 }, .6), 1600);
     const d0 = CAM.dist; tween(CAM, { dist: 4.2, pitch: .22, yaw: -.25 }, 1.2, 'inOut').then(() => setTimeout(() => tween(CAM, { dist: d0, pitch: CAM_P }, 1.6, 'inOut'), 1800));
-    SND.bell(523, .25); SND.bell(784, .18, .3); vibrate([10, 40, 20]); animIn($('flash'), { o: .8 }, { o: 0 }, 1.6); setTimeout(() => toast('촛불을 밝혔어요 · 10분 동안 이 성당을 함께 비춰요', 3000), 500); }); sendPos(P); };
+    SND.bell(523, .25); SND.bell(784, .18, .3); vibrate([10, 40, 20]); animIn($('flash'), { o: .8 }, { o: 0 }, 1.6); setTimeout(() => toast('촛불을 밝혔어요 · 1시간 동안 이 성당을 함께 비춰요', 3000), 500); }); sendPos(P); };
 $('leaveBtn').onclick = () => { send({ t: 'leave' }); leave(); };
 $('ttlBtn').onclick = () => { send({ t: 'leave' }); leave(); toast('다른 성당을 골라 보세요'); };
 document.addEventListener('pointerdown', () => SND.init(), { once: true });
@@ -2350,22 +2388,78 @@ function angelus(test) { if (!S.room) return; toast(test ? '🔔 삼종 종소�
 setInterval(() => { const d = new Date(Date.now() + 9 * 3600e3), h = d.getUTCHours(), key = d.toISOString().slice(0, 10) + h;
   if ((h === 6 || h === 12 || h === 18) && d.getUTCMinutes() === 0 && S.angelusK !== key && !document.hidden) { S.angelusK = key; angelus(); } }, 15000);
 $('angelusT').onclick = () => { SND.init(); closeSheets(); angelus(true); };
+/* ---------- 말씀 쿠키: 입구에서 받고 촛불을 켜면 열림 · 하루 하나(한국 시간) · 말씀은 이 파일 안에만 있음 ---------- */
+const VERSES = [{"date":"2026-11-29","day":"대림 제1주일","ref":"마르 13,33-37","text":"주님이 언제 오실지 모르니, 깨어 기다리라고 하세요."},{"date":"2026-11-30","day":"성 안드레아 사도 축일","ref":"마태 4,18-22","text":"그물을 손질하던 어부들이 부르심을 듣고 곧바로 따라나서요."},{"date":"2026-12-01","day":"대림 제1주간 화요일","ref":"루카 10,21-24","text":"예수님은 작은 이들에게 하느님이 드러나신 것을 기뻐하세요."},{"date":"2026-12-02","day":"대림 제1주간 수요일","ref":"이사 25,6-10ㄱ","text":"하느님께서 모든 얼굴의 눈물을 닦아 주실 날을 이사야가 노래해요."},{"date":"2026-12-03","day":"성 프란치스코 하비에르 사제 기념일","ref":"마태 7,21.24-27","text":"반석 위에 지은 집은 비바람이 몰아쳐도 무너지지 않아요."},{"date":"2026-12-04","day":"대림 제1주간 금요일","ref":"마태 9,27-31","text":"두 눈먼 이가 믿음으로 청하자, 예수님께서 눈을 뜨게 해 주세요."},{"date":"2026-12-05","day":"대림 제1주간 토요일","ref":"마태 9,35─10,1.5ㄱ.6-8","text":"예수님은 목자 없는 양 같은 사람들을 보시고 가엾이 여기세요."},{"date":"2026-12-06","day":"대림 제2주일","ref":"이사 40,1-5.9-11","text":"하느님은 지친 백성을 위로하고, 다정하게 말해 주라고 하세요."},{"date":"2026-12-07","day":"성 암브로시오 주교 학자 기념일","ref":"이사 35,1-10","text":"메마른 광야에 꽃이 피고, 풀린 손과 무릎에 다시 힘이 돋는다는 약속이에요."},{"date":"2026-12-08","day":"원죄 없이 잉태되신 복되신 동정 마리아 대축일","ref":"루카 1,26-38","text":"천사가 마리아에게 두려워하지 말라고 인사하는 날이에요."},{"date":"2026-12-09","day":"대림 제2주간 수요일","ref":"마태 11,28-30","text":"무거운 짐을 진 이들에게, 예수님은 와서 쉬라고 하세요."},{"date":"2026-12-10","day":"대림 제2주간 목요일","ref":"이사 41,13-20","text":"하느님께서 손을 잡아 주시며 두려워하지 말라고 하세요."},{"date":"2026-12-11","day":"대림 제2주간 금요일","ref":"이사 48,17-19","text":"하느님의 길을 따르면 평화가 강물처럼 흐른다는 말씀이에요."},{"date":"2026-12-12","day":"대림 제2주간 토요일","ref":"집회 48,1-4.9-11","text":"불처럼 타오른 예언자 엘리야를 기억하는 날이에요."},{"date":"2026-12-13","day":"대림 제3주일 (자선 주일)","ref":"1테살 5,16-24","text":"바오로 사도는 늘 기뻐하고, 끊임없이 기도하라고 해요."},{"date":"2026-12-14","day":"십자가의 성 요한 사제 학자 기념일","ref":"민수 24,2-7.15-17ㄱ","text":"야곱에게서 별 하나가 솟으리라는 오래된 예언이에요."},{"date":"2026-12-15","day":"대림 제3주간 화요일","ref":"마태 21,28-32","text":"싫다고 했다가 마음을 바꿔 일하러 간 아들의 이야기예요."},{"date":"2026-12-16","day":"대림 제3주간 수요일","ref":"루카 7,18ㄴ-23","text":"눈먼 이가 보고 가난한 이가 기쁜 소식을 듣는다고 예수님이 답하세요."},{"date":"2026-12-17","day":"12월 17일 대림 평일","ref":"마태 1,1-17","text":"예수님의 족보에는 여러 세대의 이름이 이어져 있어요."},{"date":"2026-12-18","day":"12월 18일 대림 평일","ref":"마태 1,18-24","text":"임마누엘, 하느님께서 우리와 함께 계신다는 이름이에요."},{"date":"2026-12-19","day":"12월 19일 대림 평일","ref":"루카 1,5-25","text":"오래 기다린 즈카르야의 기도가 마침내 들어졌어요."},{"date":"2026-12-20","day":"대림 제4주일","ref":"루카 1,26-38","text":"하느님께는 못 하실 일이 없다는 말에, 마리아가 응답해요."},{"date":"2026-12-21","day":"12월 21일 대림 평일","ref":"루카 1,39-45","text":"마리아가 서둘러 엘리사벳을 찾아가 기쁨을 나눠요."},{"date":"2026-12-22","day":"12월 22일 대림 평일","ref":"루카 1,46-56","text":"마리아가 낮은 이를 굽어보신 하느님을 찬미해요."},{"date":"2026-12-23","day":"12월 23일 대림 평일","ref":"루카 1,57-66","text":"요한이 태어나고, 사람들은 주님의 손길이 함께함을 알아봐요."},{"date":"2026-12-24","day":"12월 24일 대림 평일","ref":"루카 1,67-79","text":"즈카르야가 어둠 속 우리를 평화로 이끄실 분을 노래해요."}];   // 대림 시기 날짜별 미사 독서 장절 + 내용을 우리 말로 한 줄 소개 (성경 본문 인용 아님: 『성경』 본문은 주교회의 승인 후에만 넣기)
+const kstDate = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+function todayVerse() { const d = kstDate(); return VERSES.find(v => v.date === d && v.text) || null; }
+function ckState() { const s = store.get('cookie', null), d = kstDate(); return s && s.date === d ? s : { date: d, opened: false, later: false }; }
+function cookieGive(auto) { if (!S.room || !todayVerse() || ckState().opened) return false; if (auto && ckState().later) { $('ckChip').classList.remove('hide'); return true; } const c = $('cookie');
+  $('ckP').textContent = '봉헌초에 촛불을 켜면 열려요 · 오늘 미사 말씀 한 구절이 들어 있어요'; $('ckLater').textContent = '나중에'; S.ckFree = false;
+  c.classList.remove('hide'); c.dataset.base = 'translateX(-50%)'; animIn(c, { o: 0, y: -10 }, { o: 1, y: 0 }, .5, 'back'); SND.bell(880, .05, .1); clearTimeout(S.ckT); S.ckT = setTimeout(cookieLater, 20000); return true; }
+function cookieHide() { const c = $('cookie'); clearTimeout(S.ckT); if (!c.classList.contains('hide')) animIn(c, { o: 1, y: 0 }, { o: 0, y: -8 }, .3, 'out').then(() => c.classList.add('hide')); }
+function cookieLater() { cookieHide(); if (S.room && todayVerse() && !ckState().opened) $('ckChip').classList.remove('hide'); }
+function goCandle() { const P = me(); if (!P) return; SND.init(); cookieLater(); hideFirstTip(); endActivity(true); closeSheets();
+  if (P.lit) { toast('내 촛불이 이미 타고 있어요'); if (todayVerse() && !ckState().opened) cookieOpen(); return; }
+  toast('봉헌초 받침대로 가요 🕯️'); walk(P, RACK.x - .2, RACK.z + 1.4, () => { turnTo(P, Math.PI); ACT.key = ''; setTimeout(() => { if (!me() || me().lit) return; openCandle(); }, 350); }); sendPos(P); }
+function cookieOpen() { const v = todayVerse(); if (!v) return; store.set('cookie', { date: v.date, opened: true }); $('ckChip').classList.add('hide'); cookieHide(); S.verse = v;
+  $('vDay').textContent = `${v.day} · ${+v.date.slice(5, 7)}월 ${+v.date.slice(8)}일`; $('vText').textContent = v.text; $('vRef').textContent = `오늘 미사 말씀 · ${v.ref}`;
+  $('vMain').classList.remove('hide'); $('vKeepRow').classList.add('hide'); const o = $('verseOv'); o.classList.remove('open', 'cap'); o.classList.remove('hide'); animIn(o, { o: 0 }, { o: 1 }, .35);
+  setTimeout(() => o.classList.add('open'), 260); SND.bell(659.25, .08, .3); SND.bell(987.77, .06, .8); vibrate([8, 30, 8]); }
+function verseClose() { const o = $('verseOv'); animIn(o, { o: 1 }, { o: 0 }, .3).then(() => { o.classList.add('hide'); o.classList.remove('open'); }); }
+function wrapText(x, t, font, maxW) { x.font = font; const out = []; let line = ''; for (const w of t.split(' ')) { const tr = line ? line + ' ' + w : w; if (x.measureText(tr).width > maxW && line) { out.push(line); line = w; } else line = tr; } if (line) out.push(line); return out; }
+function copyVerse() { const v = S.verse; if (!v) return; const txt = `${v.day} · 오늘 미사 말씀 ${v.ref}\n${v.text}\n\n온라인 성당에서 촛불 하나 켜고 받은 말씀 쿠키 🕯️\nonline-sungdang.onrender.com`;
+  const ok = () => toast('말씀을 복사했어요 · 원하는 곳에 붙여 넣어요', 2800);
+  const fb = () => { const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0, 9999); let r = false; try { r = document.execCommand('copy'); } catch (e) {} t.remove(); r ? ok() : toast('복사가 막혀 있어요 · 말씀을 길게 눌러 복사해 주세요', 3400); };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb(); } catch (e) { fb(); } }
+$('ckGo').onclick = () => { SND.click(1200); goCandle(); };
+$('ckLater').onclick = () => { SND.click(900); if (S.ckFree) return cookieOpen(); store.set('cookie', { ...ckState(), later: true }); cookieLater(); toast('오른쪽 위 🥠를 누르면 언제든 다시 볼 수 있어요', 3000); };
+$('ckChip').onclick = () => { SND.click(1100); $('ckChip').classList.add('hide'); if (!cookieGive()) return; $('ckP').textContent = '촛불을 켜면 열려요 · 그냥 열어 봐도 괜찮아요'; $('ckLater').textContent = '그냥 열어 보기'; S.ckFree = true; };
+$('vClose').onclick = () => { SND.click(900); verseClose(); };
+$('vKeep').onclick = () => { SND.click(1100); $('vMain').classList.add('hide'); $('vKeepRow').classList.remove('hide'); };
+$('vCard').onclick = () => { verseClose(); setTimeout(() => makeCard(S.verse), 320); };
+$('vCopy').onclick = copyVerse;
+setInterval(() => { const pl = PLACES.find(q => q.n.indexOf('봉헌초') >= 0); if (!pl || !pl.el || !S.room) return; const n = [...people.values()].filter(q => q.lit).length + EMBERS.length;
+  const td = S.candlesToday || 0, t = n ? `🕯️ 봉헌초 · 지금 ${n}개 타는 중${td > n ? ` · 오늘 ${td}개` : ''}` : td ? `🕯️ 봉헌초 · 오늘 ${td}개 켜졌어요` : '🕯️ 봉헌초'; if (pl.el.textContent !== t) pl.el.textContent = t; }, 1000);
 // 오늘의 빛 카드: 지금 장면 + 성당 이름·날짜·머문 시간·켠 촛불 (서버로 보내지 않고 이 기기에서만 만듦)
-function makeCard() { closeSheets(); SND.init(); const P = me(); if (!P) return;
+function makeCard(v) { closeSheets(); SND.init(); const P = me(); if (!P) return; v = v && v.text ? v : null;
   render(performance.now() / 1000); const shot = new Image(); shot.onload = () => {
     const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     const sw = shot.width, sh = shot.height, k = Math.max(W / sw, H / sh); x.drawImage(shot, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k);
     const gr = x.createLinearGradient(0, H * .58, 0, H); gr.addColorStop(0, 'rgba(20,10,40,0)'); gr.addColorStop(1, 'rgba(20,10,40,.86)'); x.fillStyle = gr; x.fillRect(0, H * .58, W, H * .42);
     const d = new Date(Date.now() + 9 * 3600e3), day = '일월화수목금토'[d.getUTCDay()], mins = Math.max(1, Math.round((Date.now() - (S.joinT || Date.now())) / 60000)), cn = S.myCandles || 0;
+    if (v) { x.fillStyle = 'rgba(20,10,40,.5)'; x.fillRect(0, 0, W, H); const lines = wrapText(x, v.text, '800 56px system-ui, sans-serif', W - 180), lh = 86, top = H * .4 - lines.length * lh / 2;
+      x.textAlign = 'center'; x.fillStyle = '#ffe9c2'; x.font = '700 34px system-ui, sans-serif'; x.fillText(`${v.day}`, W / 2, top - 70);
+      x.fillStyle = '#fff'; x.font = '800 56px system-ui, sans-serif'; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 18; lines.forEach((l, i) => x.fillText(l, W / 2, top + i * lh + 50)); x.shadowBlur = 0;
+      x.fillStyle = '#ffe9c2'; x.font = '700 38px system-ui, sans-serif'; x.fillText(`오늘 미사 말씀 · ${v.ref}`, W / 2, top + lines.length * lh + 60);
+      x.globalAlpha = .62; x.fillStyle = '#fff'; x.font = '500 24px system-ui, sans-serif'; x.fillText('본문은 매일미사·성경에서 함께 읽어요', W / 2, top + lines.length * lh + 112); x.globalAlpha = 1; x.textAlign = 'left'; }
     x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.font = '800 66px system-ui, sans-serif'; x.fillText(S.room ? S.room.name : '온라인 성당', 72, H - 210);
     x.font = '600 38px system-ui, sans-serif'; x.globalAlpha = .92; x.fillText(`${d.getUTCFullYear()}. ${d.getUTCMonth() + 1}. ${d.getUTCDate()}. (${day}) · ${mins}분 머묾${cn ? ` · 촛불 ${cn}개` : ''}`, 72, H - 145);
-    x.font = '500 30px system-ui, sans-serif'; x.globalAlpha = .7; x.fillText('온라인 성당 · 오늘의 빛 카드', 72, H - 86); x.globalAlpha = 1;
+    x.font = '500 30px system-ui, sans-serif'; x.globalAlpha = .7; x.fillText(v ? '온라인 성당 · online-sungdang.onrender.com' : '온라인 성당 · 오늘의 빛 카드', 72, H - 86); x.globalAlpha = 1;
     c.toBlob(b => { if (!b) return toast('카드를 만들지 못했어요'); const url = URL.createObjectURL(b); if (S.cardUrl) URL.revokeObjectURL(S.cardUrl); S.cardUrl = url;
-      $('cardImg').src = url; $('cardSave').href = url; const f = new File([b], '오늘의-빛-카드.jpg', { type: 'image/jpeg' }), sh2 = $('cardShare');
-      const can = navigator.canShare && navigator.canShare({ files: [f] }); sh2.classList.toggle('hide', !can); sh2.onclick = () => navigator.share({ files: [f], title: '오늘의 빛 카드' }).catch(() => {});
-      $('cardOv').classList.remove('hide'); animIn($('cardOv'), { o: 0 }, { o: 1 }, .4, 'out'); SND.bell(783.99, .06, 0); }, 'image/jpeg', .9); };
+      $('cardImg').src = c.toDataURL('image/jpeg', .9);   // 길게 눌러 저장이 인앱 브라우저에서도 잘 되도록 data 주소
+      $('cardSave').href = url; const fn = v ? '오늘의-말씀-카드.jpg' : '오늘의-빛-카드.jpg'; $('cardSave').download = fn; const f = new File([b], fn, { type: 'image/jpeg' });
+      cardWays(f, v); $('cardOv').classList.remove('hide', 'cap'); animIn($('cardOv'), { o: 0 }, { o: 1 }, .4, 'out'); SND.bell(783.99, .06, 0); }, 'image/jpeg', .9); };
   shot.src = cv.toDataURL('image/jpeg', .92); }
-$('cardBtn').onclick = makeCard; $('cardX').onclick = () => $('cardOv').classList.add('hide');
+$('cardBtn').onclick = () => makeCard(); $('cardX').onclick = () => $('cardOv').classList.add('hide');
+/* 저장 방법은 환경마다 다름:
+   · 스레드·인스타·카톡 같은 앱 안 브라우저 → 다운로드가 막힘 → '길게 눌러 저장'과 '화면 캡처'를 앞에
+   · 아이폰·안드로이드 기본 브라우저 → 공유 창(사진에 저장) → 안 되면 길게 눌러 저장
+   · 컴퓨터 → 파일 저장 */
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const INAPP = /Instagram|Barcelona|Threads|FBAN|FBAV|FB_IAB|KAKAOTALK|NAVER\(|Line\/|DaumApps|everytimeApp|BAND\//i.test(UA) || (IOS && !/Safari\//.test(UA));
+const MOBILE = IOS || /Android/.test(UA);
+function cardWays(f, v) { const sh = $('cardShare'), sv = $('cardSave'), how = $('cardHow'), can = !INAPP && MOBILE && !!(navigator.canShare && navigator.canShare({ files: [f] }));
+  sh.classList.toggle('hide', !can); sv.classList.toggle('hide', INAPP || (MOBILE && can)); sv.textContent = '📥 저장'; sv.classList.toggle('pri', !can && !INAPP);
+  sh.onclick = () => navigator.share({ files: [f], title: v ? '오늘의 말씀 카드' : '오늘의 빛 카드' }).catch(() => {});
+  how.innerHTML = INAPP ? (IOS ? '<b>사진을 길게 눌러 ‘사진 앱에 저장’</b>을 고르거나, 📸 캡처 화면으로 바꿔 화면을 캡처해요<small>앱 안 브라우저라 저장 버튼이 막혀 있어요 · 오른쪽 위 ⋯ → 외부 브라우저로 열면 바로 저장돼요</small>'
+      : '<b>사진을 길게 눌러 ‘이미지 저장’</b>을 고르거나, 📸 캡처 화면으로 바꿔 화면을 캡처해요<small>앱 안 브라우저라 저장 버튼이 막혀 있어요 · 오른쪽 위 ⋮ → 다른 브라우저로 열면 바로 저장돼요</small>')
+    : can ? '<b>📥 사진에 저장</b>을 누르고 공유 창에서 ‘이미지 저장’을 골라요<small>‘이미지 저장’이 안 보이면 사진을 길게 눌러 저장해요</small>'
+    : MOBILE ? '<b>사진을 길게 눌러 저장</b>하거나 📥 저장을 눌러요' : '📥 저장을 누르면 그림 파일로 내려받아요'; }
+function capMode(el) { SND.click(1000); el.classList.add('cap'); const n = $('capNote'); n.innerHTML = IOS ? '지금 캡처하세요 · 측면 버튼 + 음량 올리기<br>화면을 누르면 돌아가요' : '지금 캡처하세요<br>화면을 누르면 돌아가요';
+  n.classList.remove('hide'); n.style.opacity = 1; clearTimeout(S.capT); S.capT = setTimeout(() => { n.style.opacity = 0; }, 2600);   // 안내는 곧 사라져서 캡처에 남지 않음
+  setTimeout(() => { const back = e => { if (e.target.closest('button')) return; el.classList.remove('cap'); n.classList.add('hide'); el.removeEventListener('pointerdown', back, true); }; el.addEventListener('pointerdown', back, true); }, 300); }
+$('cardCap').onclick = () => capMode($('cardOv'));
+$('vShot').onclick = () => capMode($('verseOv'));
 { const t = $('reflOnT'); t.checked = BLOOM.on; t.onchange = () => { BLOOM.on = REFL.on = t.checked; REFL.slow = 0; BLOOM.slow = 0; QUAL.bad = 0; store.set('fxOn', BLOOM.on); store.set('reflOn', REFL.on); }; }
 { const t = $('chatOnT'); t.checked = CHAT.on; t.onchange = () => { CHAT.on = t.checked; store.set('chatOn', CHAT.on); $('chatFab').classList.toggle('hide', !CHAT.on); if (!CHAT.on) chatClose(); }; $('chatFab').classList.toggle('hide', !CHAT.on); chatInfo(); }
 if (window.visualViewport) { const vv = visualViewport, fit = () => { const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop); $('chatBar').style.transform = kb > 60 ? `translateY(${-kb}px)` : ''; }; vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
@@ -2413,7 +2507,7 @@ function restAct(a) { closeSheets(); SND.init(); const P = me(); if (!P) return;
   confess() { const best = freeBooth(P);
     if (!best || othersQueued()) { const q = queueFirstFree(); if (!q) return toast('대기석까지 모두 찼어요 · 잠시 뒤에 와 주세요'); return guide(P, q.ax, q.az, '고백소가 차 있어요 · 뒤쪽 대기석으로 가요 ⏳', Math.PI); }
     guide(P, best.x > 0 ? 6.3 : -6.3, best.z, '마음 고백소로 가요 🕊️', best.ry); },
-  candle() { guide(P, RACK.x - .2, RACK.z + 1.4, '봉헌초 받침대로 가요 🕯️', Math.PI); },
+  candle() { goCandle(); },
   kneel() { const st = nearestSeat(P, ['kneel'], false); if (!st) return toast('빈 방석이 없어요'); guide(P, st.ax, st.az + (st.az === st.z ? .6 : 0), '제단 앞 방석으로 가요 ✝️', Math.PI); },
   bench() { const st = nearestSeat(P, ['bench'], insideB(P.x, P.z) ? null : false) || nearestSeat(P, ['bench']); if (!st) return toast('빈 벤치가 없어요'); guide(P, st.ax, st.az, '가까운 벤치로 가요 🪑'); },
   coffee() { guide(P, CAFE.x, CAFE.z + .3, '카페로 가요 ☕', Math.PI); },
@@ -2638,7 +2732,7 @@ function ctxNow() {
   for (const st of SEATS) { const d = Math.min(Math.hypot(P.x - st.ax, P.z - st.az), Math.hypot(P.x - st.x, P.z - st.z)); if (d < 1.15 && !seatBusy(st)) { const t = st.t || SEAT_TEXT[st.kind];
     const twin = SEATS.find(o => o !== st && o.kind !== st.kind && Math.hypot(o.ax - st.ax, o.az - st.az) < .3 && !seatBusy(o));
     cand(d + (st.kind === 'bench' && twin ? .001 : 0), { key: 'seat' + st.x + st.z, i: t[0], l: t[1], s: t[2], run: () => sitAt(st), alt: twin ? { l: SEAT_TEXT[twin.kind][0] + ' ' + SEAT_TEXT[twin.kind][1], run: () => sitAt(twin) } : null }); } }
-  { const d = Math.hypot(P.x - RACK.x, P.z - (RACK.z + 1.1)); if (d < 1.9) cand(d - .3, { key: 'candle' + P.lit, i: '🕯️', l: P.lit ? '촛불이 타고 있어요' : '촛불 켜기', s: P.lit ? '10분 동안 이 성당을 비춰요' : '초를 골라 직접 불을 붙여요', run: () => P.lit ? toast('내 촛불이 이미 타고 있어요 · 잠시 머물러 보세요') : openCandle() }); }
+  { const d = Math.hypot(P.x - RACK.x, P.z - (RACK.z + 1.1)); if (d < 1.9) cand(d - .3, { key: 'candle' + P.lit, i: '🕯️', l: P.lit ? '촛불이 타고 있어요' : '촛불 켜기', s: P.lit ? '1시간 동안 이 성당을 비춰요' : '초를 골라 직접 불을 붙여요', run: () => P.lit ? toast('내 촛불이 이미 타고 있어요 · 잠시 머물러 보세요') : openCandle() }); }
   for (const st of STATIONS) { const d = Math.min(Math.hypot(P.x - st.x, P.z - st.z), Math.hypot(P.x - st.ax, P.z - st.az)); if (d < 2.3) cand(d - .2, { key: 'st' + st.n, i: '✝️', l: `제${st.n}처 · 기도하기`, s: STATION_TITLES[st.n - 1], run: () => stationPray(st) }); }
   { const d = Math.hypot(P.x - TOWER.x, P.z - (TOWER.z + 4.4)); if (d < 2.6) cand(d - .2, { key: 'bell', i: '🔔', l: '종 치기', s: '종소리가 멀리 퍼져요', run: ringBell }); }
   { const z1 = BLD.z1, inn = insideB(P.x, P.z);   // 정문 앞에 서면 버튼 한 번으로 들어가고, 안쪽 문 가까이에선 나가기
@@ -2678,7 +2772,8 @@ function caText(t, sub, tip) { $('caT').textContent = t; $('caS').textContent = 
 function openCandle() { const P = me(); if (P) turnTo(P, Math.PI); Object.assign(CA, { step: 0, pick: -1, lit: false, flame: 0, match: false, sx: null, drag: false, breath: 0, cycles: 0 });
   $('caBtns').classList.add('hide'); caText('초 고르기', '봉헌할 초를 하나 골라요', '초를 눌러 골라요'); $('candleOv').classList.remove('hide'); sizeCanvas(cac, cax); animIn($('candleOv'), { o: 0 }, { o: 1 }, .45); }
 function closeCandle() { animIn($('candleOv'), { o: 1 }, { o: 0 }, .35).then(() => $('candleOv').classList.add('hide')); }
-$('candleBack').onclick = closeCandle; $('caDone').onclick = () => { closeCandle(); toast('촛불은 10분 동안 이 성당을 함께 비춰요'); };
+$('caEasy').onclick = () => { if (CA.step !== 1 && CA.step !== 2) return; CA.lit = true; CA.step = 3; CA.match = false; SND.bell(523, .25); SND.bell(784, .18, .3); vibrate([10, 40, 20]); send({ t: 'candle' }); caText('머무르기', '촛불을 바라보며 숨을 골라요', ''); };
+$('candleBack').onclick = closeCandle; $('caDone').onclick = () => { closeCandle(); toast('촛불은 1시간 동안 이 성당을 함께 비춰요'); };
 $('caMore').onclick = () => { CA.cycles = 0; CA.breath = 0; $('caBtns').classList.add('hide'); caText('머무르기', '촛불을 바라보며 숨을 골라요', ''); };
 const caGeo = () => { const W = innerWidth, H = innerHeight; return { W, H, cx: W / 2, cy: H * .58, box: { x: W / 2 - 110, y: H * .82, w: 220, h: 46 } }; };
 (() => { const el = $('candleOv');
@@ -2708,8 +2803,9 @@ function drawCandleOv(dt, t) {
     const mx = CA.step === 1 && !CA.drag ? g.cx + 130 : CA.mx, my = CA.step === 1 && !CA.drag ? b.y - 30 : CA.my;
     x.strokeStyle = '#e8c48a'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(mx + 40, my + 60); x.lineTo(mx, my); x.stroke(); x.fillStyle = '#b8323a'; x.beginPath(); x.arc(mx, my, 7, 0, 6.3); x.fill();
     if (CA.match) { const fl = x.createRadialGradient(mx, my - 12, 2, mx, my - 12, 22); fl.addColorStop(0, '#fff'); fl.addColorStop(.4, '#ffd27a'); fl.addColorStop(1, 'rgba(255,120,80,0)'); x.fillStyle = fl; x.beginPath(); x.arc(mx, my - 12, 22, 0, 6.3); x.fill(); } }
-  if (CA.step === 3) { CA.breath += dt; const ph = CA.breath % 8, inh = ph < 4, k = inh ? EASE.inOut(ph / 4) : 1 - EASE.inOut((ph - 4) / 4);
-    if (CA.breath >= 8 * (CA.cycles + 1)) { CA.cycles++; if (CA.cycles >= 3) { $('caBtns').classList.remove('hide'); caText('촛불을 밝혔어요', '세 번 숨을 골랐어요 · 이 촛불은 10분 동안 타요', ''); } }
+  { const ez = CA.step === 1 || CA.step === 2; if (ez !== CA.ez) { CA.ez = ez; $('caEasy').classList.toggle('hide', !ez); } }
+  if (CA.step === 3) { CA.breath += $('verseOv').classList.contains('hide') ? dt : 0; const ph = CA.breath % 8, inh = ph < 4, k = inh ? EASE.inOut(ph / 4) : 1 - EASE.inOut((ph - 4) / 4);
+    if (CA.breath >= 8 * (CA.cycles + 1)) { CA.cycles++; if (CA.cycles >= 3) { $('caBtns').classList.remove('hide'); caText('촛불을 밝혔어요', '세 번 숨을 골랐어요 · 이 촛불은 1시간 동안 타요', ''); } }
     if (CA.cycles < 3) { $('caS').textContent = `${inh ? '천천히 들이쉬고…' : '천천히 내쉬어요…'}  ${CA.cycles + 1}/3`; }
     x.strokeStyle = 'rgba(255,230,190,.55)'; x.lineWidth = 3; x.beginPath(); x.arc(g.cx, g.cy - 120, 60 + k * 70, 0, 6.3); x.stroke(); }
 }

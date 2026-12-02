@@ -23,7 +23,7 @@ const CONFIG = {
   moveMinIntervalMs: 400,
   tickMs: 500,
   candleCooldownMs: 3000,
-  candleLifeMs: 10 * 60 * 1000,
+  candleLifeMs: 60 * 60 * 1000,   // 촛불 한 개가 타는 시간 (사람이 적을 때도 받침대가 비지 않게 1시간)
   actCooldownMs: 700,
   giftCooldownMs: 3000,
   greetCooldownMs: 1500,
@@ -254,6 +254,8 @@ function wait(c, reason) {
 
 // 오늘 다녀간 사람 수: 한국 날짜가 바뀌면 0부터. 서로 다른 접속 주소의 개수만 메모리에 셈 (저장 안 함)
 const TODAY = { day: '', ips: new Set() };
+const CANDLES = { day: '', n: 0 };   // 오늘(한국 시간) 켜진 촛불 수 · 메모리에만
+function candlesToday(add) { const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (d !== CANDLES.day) { CANDLES.day = d; CANDLES.n = 0; } if (add) CANDLES.n++; return CANDLES.n; }
 function todayCount(ip) { const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (d !== TODAY.day) { TODAY.day = d; TODAY.ips.clear(); } if (ip) TODAY.ips.add(ip); return TODAY.ips.size; }
 function doJoin(c, m) {
   if (c.room) return;
@@ -265,12 +267,15 @@ function doJoin(c, m) {
   c.nick = cleanName(m.name) || pick(NICK_A) + ' ' + pick(NICK_B); c.pose = 'stand';
   c.room = room; c.x = q(((Math.random() < .5 ? -1 : 1) * (4.5 + Math.random() * 1.5) + 110) / 220); c.y = q((32 + Math.random() * 3 + 75) / 210);   // 광장 뒤쪽에서 시작: 성당 전체와 하늘·종탑이 한 화면에 들어오는 자리
   room.members.set(c.id, c); joinedTotal++; const today = todayCount(c.ip);
+  { const now = Date.now(), k = (room.embers || []).findIndex(e => e.ip === c.ip && e.until > now);   // 나갔다 다시 온 사람: 남겨 둔 촛불을 이어받아 같은 사람이 두 개로 세지지 않게
+    if (k >= 0) { c.lit = true; c.litUntil = room.embers[k].until; c.ember = room.embers[k].id; room.embers.splice(k, 1); } }
   clearTimeout(c.joinTimer);
   send(c, { t: 'welcome', id: c.id, room: { id: room.id, name: room.name, cap: room.cap },
     nick: c.nick,
-    users: [...room.members.values()].map(u => ({ id: u.id, x: u.x, y: u.y, lit: u.lit, nick: u.nick, pose: u.pose, cup: u.cup })), flowers: room.flowers, total: joinedTotal, today,
+    users: [...room.members.values()].map(u => ({ id: u.id, x: u.x, y: u.y, lit: u.lit, nick: u.nick, pose: u.pose, cup: u.cup })), flowers: room.flowers, total: joinedTotal, today, candles: candlesToday(),
     embers: (room.embers || []).filter(e => e.until > Date.now()).map(e => [e.id, e.until - Date.now()]) });
   broadcast(room, { t: 'join', id: c.id, x: c.x, y: c.y, lit: false, nick: c.nick, pose: c.pose, count: room.members.size }, c);
+  if (c.ember) { for (const o of room.members.values()) if (o !== c) send(o, { t: 'ember_back', id: c.ember, to: c.id }); c.ember = null; }
 }
 
 function doMove(c, m) {
@@ -288,7 +293,8 @@ function doCandle(c) {
   if (!c.room) return;
   const now = Date.now();
   if (now - c.lastCandle < CONFIG.candleCooldownMs) return send(c, { t: 'candle_wait' });
-  c.lastCandle = now; c.lit = true; c.litUntil = now + CONFIG.candleLifeMs;
+  if (c.lit && c.litUntil > now) return send(c, { t: 'candle_wait' });   // 이미 타고 있으면 다시 세지 않음
+  c.lastCandle = now; c.lit = true; c.litUntil = now + CONFIG.candleLifeMs; candlesToday(true);
   broadcast(c.room, { t: 'candle', id: c.id, lit: true });
 }
 
@@ -397,7 +403,7 @@ function leaveRoom(c) {
   if (!room) return;
   room.members.delete(c.id); room.dirty.delete(c.id); joinedTotal--;
   const now = Date.now(), ember = c.lit && c.litUntil > now ? c.litUntil - now : 0;
-  if (ember) { room.embers = (room.embers || []).filter(e => e.until > now).slice(-29); room.embers.push({ id: c.id, until: c.litUntil }); }   // 떠난 사람의 촛불은 남은 시간 동안 계속 탐
+  if (ember) { room.embers = (room.embers || []).filter(e => e.until > now).slice(-29); room.embers.push({ id: c.id, until: c.litUntil, ip: c.ip }); }   // 떠난 사람의 촛불은 남은 시간 동안 계속 탐
   c.room = null; c.lit = false; c.cup = false;
   broadcast(room, { t: 'leave', id: c.id, count: room.members.size, ember });
   if (room.members.size === 0) dropIfEmpty(room);
