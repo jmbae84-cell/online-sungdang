@@ -1414,6 +1414,7 @@ function project(p) { const x = VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[
 function churchHit(sx, sy, floor) { const nx = sx / innerWidth * 2 - 1, ny = 1 - sy / innerHeight * 2;
   const f = norm(sub(CAM.tgt || [CAM.tx, CAM.ty, CAM.tz], CAM.eye)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f), th = Math.tan((CAM.fovNow || CAM.fov) / 2);
   const d = norm([0, 1, 2].map(i => f[i] + r[i] * nx * th * ASP + u[i] * ny * th)), o = CAM.eye, lo = [BLD.x0 - .3, .5, BLD.z0 - .3], hi = [BLD.x1 + .3, 34, BLD.z1 + 1];
+  if (o.every((v, i) => v > lo[i] && v < hi[i])) return false;   // 카메라가 건물 상자 안(막 나온 직후 문 앞)이면 '건물을 눌렀다'로 보지 않음 → 누른 땅으로 걸어감
   let t0 = 0, t1 = 1e9; for (let i = 0; i < 3; i++) { if (Math.abs(d[i]) < 1e-9) { if (o[i] < lo[i] || o[i] > hi[i]) return false; continue; } let a = (lo[i] - o[i]) / d[i], b = (hi[i] - o[i]) / d[i]; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return false; }
   if (floor && d[2] < 0 && o[2] > BLD.z1) { const k = (BLD.z1 - o[2]) / d[2], px = o[0] + d[0] * k, py = o[1] + d[1] * k; if (Math.abs(px) < 1.6 && py > 0 && py < 4) return false; }   // 열린 문 너머 바닥을 누르면 그 자리로
   if (!floor) return true; return t0 < Math.hypot(floor[0] - o[0], floor[1] - o[2]) / Math.hypot(d[0], d[2]); }   // 바닥보다 건물에 먼저 닿음
