@@ -252,6 +252,9 @@ function wait(c, reason) {
   send(c, { t: 'wait', reason, retryAfter: CONFIG.retryAfterSec, rooms: roomsSnapshot(), total: joinedTotal, maxTotal: CONFIG.maxTotal });
 }
 
+// 오늘 다녀간 사람 수: 한국 날짜가 바뀌면 0부터. 서로 다른 접속 주소의 개수만 메모리에 셈 (저장 안 함)
+const TODAY = { day: '', ips: new Set() };
+function todayCount(ip) { const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (d !== TODAY.day) { TODAY.day = d; TODAY.ips.clear(); } if (ip) TODAY.ips.add(ip); return TODAY.ips.size; }
 function doJoin(c, m) {
   if (c.room) return;
   if (joinedTotal >= CONFIG.maxTotal) return wait(c, 'server_full');
@@ -261,11 +264,12 @@ function doJoin(c, m) {
   c.id = crypto.randomBytes(3).toString('hex');
   c.nick = cleanName(m.name) || pick(NICK_A) + ' ' + pick(NICK_B); c.pose = 'stand';
   c.room = room; c.x = q(((Math.random() < .5 ? -1 : 1) * (4.5 + Math.random() * 1.5) + 110) / 220); c.y = q((32 + Math.random() * 3 + 75) / 210);   // 광장 뒤쪽에서 시작: 성당 전체와 하늘·종탑이 한 화면에 들어오는 자리
-  room.members.set(c.id, c); joinedTotal++;
+  room.members.set(c.id, c); joinedTotal++; const today = todayCount(c.ip);
   clearTimeout(c.joinTimer);
   send(c, { t: 'welcome', id: c.id, room: { id: room.id, name: room.name, cap: room.cap },
     nick: c.nick,
-    users: [...room.members.values()].map(u => ({ id: u.id, x: u.x, y: u.y, lit: u.lit, nick: u.nick, pose: u.pose, cup: u.cup })), flowers: room.flowers, total: joinedTotal });
+    users: [...room.members.values()].map(u => ({ id: u.id, x: u.x, y: u.y, lit: u.lit, nick: u.nick, pose: u.pose, cup: u.cup })), flowers: room.flowers, total: joinedTotal, today,
+    embers: (room.embers || []).filter(e => e.until > Date.now()).map(e => [e.id, e.until - Date.now()]) });
   broadcast(room, { t: 'join', id: c.id, x: c.x, y: c.y, lit: false, nick: c.nick, pose: c.pose, count: room.members.size }, c);
 }
 
@@ -392,8 +396,10 @@ function leaveRoom(c) {
   const room = c.room;
   if (!room) return;
   room.members.delete(c.id); room.dirty.delete(c.id); joinedTotal--;
+  const now = Date.now(), ember = c.lit && c.litUntil > now ? c.litUntil - now : 0;
+  if (ember) { room.embers = (room.embers || []).filter(e => e.until > now).slice(-29); room.embers.push({ id: c.id, until: c.litUntil }); }   // 떠난 사람의 촛불은 남은 시간 동안 계속 탐
   c.room = null; c.lit = false; c.cup = false;
-  broadcast(room, { t: 'leave', id: c.id, count: room.members.size });
+  broadcast(room, { t: 'leave', id: c.id, count: room.members.size, ember });
   if (room.members.size === 0) dropIfEmpty(room);
   c.joinTimer = setTimeout(() => { if (!c.room) closeWs(c, 1008, 'join timeout'); }, CONFIG.joinTimeoutMs);
 }
