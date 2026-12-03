@@ -79,7 +79,7 @@ function dropIfEmpty(r) { if (!r.dynamic) return; setTimeout(() => { if (r.membe
 const NICK_A = ['작은', '고요한', '따스한', '맑은', '포근한', '느린', '반짝이는', '조용한'];
 const NICK_B = ['올리브잎', '종소리', '촛불', '비둘기', '들꽃', '별빛', '아침빛', '순례자'];
 const pick = a => a[crypto.randomInt(a.length)];
-const ACTS = new Set(['pray', 'kneel', 'stand', 'bell', 'sit', 'bench', 'cup', 'nocup', 'booth', 'toss', 'cross']);   // cross: 성수 찍고 성호 긋기
+const ACTS = new Set(['pray', 'kneel', 'stand', 'bell', 'sit', 'bench', 'cup', 'nocup', 'booth', 'toss', 'cross', 'fw']);   // fw: 성탄 불꽃 (v24)   // cross: 성수 찍고 성호 긋기
 const SEATS = new Set(['kneel', 'sit', 'booth', 'bench']);   // 한 자리에 한 사람 (산사: 남의 방석에 겹쳐 앉기 금지)
 const POSES = new Set(['pray', 'kneel', 'stand', 'sit', 'booth', 'bench']);
 // 이용자가 적은 세례명·이름: 12자 이내, 한글·영문·숫자·공백·가운뎃점만. 그 밖이면 자동 닉네임
@@ -246,6 +246,8 @@ function onMessage(c, text) {
     case 'plant': return doPlant(c, m);
     case 'say': return doSay(c, m);
     case 'report': return doReport(c, m);
+    case 'look': return doLook(c, m);
+    case 'parade': return doParade(c, m);
     case 'leave': return leaveRoom(c), send(c, { t: 'left', rooms: roomsSnapshot() });
     default: c.violations++; if (c.violations >= CONFIG.maxViolations) closeWs(c, 1008, 'bad messages');
   }
@@ -268,7 +270,7 @@ function doJoin(c, m) {
   if (!room) return m.room === 'auto' ? wait(c, 'server_full') : send(c, { t: 'error', reason: 'no_such_room' });
   if (room.members.size >= room.cap) return wait(c, 'room_full');
   c.id = crypto.randomBytes(3).toString('hex');
-  c.nick = cleanName(m.name) || pick(NICK_A) + ' ' + pick(NICK_B); c.pose = 'stand';
+  c.nick = cleanName(m.name) || pick(NICK_A) + ' ' + pick(NICK_B); c.pose = 'stand'; c.look = cleanLook(m.look);
   c.room = room; c.x = q(((Math.random() < .5 ? -1 : 1) * (4.5 + Math.random() * 1.5) + 110) / 220); c.y = q((32 + Math.random() * 3 + 75) / 210);   // 광장 뒤쪽에서 시작: 성당 전체와 하늘·종탑이 한 화면에 들어오는 자리
   room.members.set(c.id, c); joinedTotal++; const today = todayCount(c.ip);
   { const now = Date.now(), k = (room.embers || []).findIndex(e => e.ip === c.ip && e.until > now);   // 나갔다 다시 온 사람: 남겨 둔 촛불을 이어받아 같은 사람이 두 개로 세지지 않게
@@ -276,10 +278,11 @@ function doJoin(c, m) {
   clearTimeout(c.joinTimer);
   send(c, { t: 'welcome', id: c.id, room: { id: room.id, name: room.name, cap: room.cap },
     nick: c.nick,
-    users: [...room.members.values()].map(u => ({ id: u.id, x: u.x, y: u.y, lit: u.lit, nick: u.nick, pose: u.pose, cup: u.cup })), flowers: room.flowers, total: joinedTotal, today, candles: candlesToday(), candlesBy: CANDLES.by,
+    users: [...room.members.values()].map(u => ({ id: u.id, x: u.x, y: u.y, lit: u.lit, nick: u.nick, pose: u.pose, cup: u.cup, look: u.look })), flowers: room.flowers, total: joinedTotal, today, candles: candlesToday(), candlesBy: CANDLES.by,
     traces: (room.traces || []).filter(e => Date.now() - e.at < CONFIG.traceMs).map(e => [e.id, Date.now() - e.at]),
     embers: (room.embers || []).filter(e => e.until > Date.now()).map(e => [e.id, e.until - Date.now()]) });
-  broadcast(room, { t: 'join', id: c.id, x: c.x, y: c.y, lit: false, nick: c.nick, pose: c.pose, count: room.members.size }, c);
+  broadcast(room, { t: 'join', id: c.id, x: c.x, y: c.y, lit: false, nick: c.nick, pose: c.pose, look: c.look, count: room.members.size }, c);
+  if (room.parade && room.parade.length) send(c, { t: 'parade_q', n: room.parade.length });
   if (c.ember) { for (const o of room.members.values()) if (o !== c) send(o, { t: 'ember_back', id: c.ember, to: c.id }); c.ember = null; }
 }
 
@@ -315,6 +318,15 @@ function doInvite(c) {
 }
 
 // 기도하기·무릎 꿇기·일어서기·종 치기. 정해진 네 가지만 받는다.
+/* v24: 옷장 — 정해진 범위의 숫자만 받음 (색 32 · 머리 6 · 옷 6 · 얼굴 4 · 귀 색 6) */
+function cleanLook(l) { if (!l || typeof l !== 'object') return null; const n = (v, m) => Number.isInteger(v) && v >= 0 && v < m ? v : 0; return { c: n(l.c, 32), h: n(l.h, 6), o: n(l.o, 6), f: n(l.f, 4), e: n(l.e, 6) }; }
+function doLook(c, m) { if (!c.room) return; const now = Date.now(); if (now - (c.lastLook || 0) < 2000) return; c.lastLook = now; c.look = cleanLook(m.look);
+  const nk = cleanName(m.nick); if (nk) c.nick = nk; broadcast(c.room, { t: 'look', id: c.id, look: c.look, nick: nk || '' }, c); }
+/* v24: 축복 행진 — 방마다 대기열, 두 사람이 모이면 함께 걷기 */
+function doParade(c, m) { const room = c.room; if (!room) return; room.parade = (room.parade || []).filter(id => room.members.has(id) && id !== c.id);
+  if (m.on) room.parade.push(c.id);
+  if (room.parade.length >= 2) { const [a, b] = room.parade.splice(0, 2); broadcast(room, { t: 'parade_go', a, b }); }
+  broadcast(room, { t: 'parade_q', n: room.parade.length }); }
 function doAct(c, m) {
   if (!c.room) return;
   if (!ACTS.has(m.k)) { c.violations++; return; }
@@ -417,7 +429,7 @@ function doReport(c, m) {
 function leaveRoom(c) {
   const room = c.room;
   if (!room) return;
-  room.members.delete(c.id); room.dirty.delete(c.id); joinedTotal--;
+  room.members.delete(c.id); room.dirty.delete(c.id); joinedTotal--; if (room.parade) room.parade = room.parade.filter(id => id !== c.id);
   const now = Date.now(), ember = c.lit && c.litUntil > now ? c.litUntil - now : 0;
   if (ember) { room.embers = (room.embers || []).filter(e => e.until > now).slice(-29); room.embers.push({ id: c.id, until: c.litUntil, ip: c.ip }); }   // 떠난 사람의 촛불은 남은 시간 동안 계속 탐
   c.room = null; c.lit = false; c.cup = false;
