@@ -115,6 +115,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .lb.place::before{content:'';position:absolute;inset:-8px -6px}
 .lb.place .lt{white-space:pre-line;display:inline-block;transition:transform .12s}.lb.place i{font-style:normal;margin-left:5px;font-size:14px;color:#b06a9a;font-weight:900}
 .lb.place.go i{animation:goPulse .8s ease-in-out infinite}@keyframes goPulse{50%{opacity:.25}}
+.lb.place{width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%}.lb.place .lt{font-size:0;line-height:1}.lb.place .lt::first-letter{font-size:18px}.lb.place i{display:none}
 .lb.place:active{background:#ffe2a8}.lb.place:active .lt{transform:scale(.94)}
 .lb.who{cursor:pointer}.lb.who::before{content:'';position:absolute;inset:-8px -6px}
 #loading{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;
@@ -2307,7 +2308,8 @@ function welcome(m) {
   $('hud').classList.remove('hide');
   const top = document.querySelector('.top'), dock = document.querySelector('.dock'); dock.dataset.base = innerWidth >= 760 ? 'translateX(-50%)' : '';
   animIn(top, { o: 0, y: -24 }, { o: 1, y: 0 }, .7, 'out', 1.2); animIn(dock, { o: 0, y: 60 }, { o: 1, y: 0 }, .8, 'back', 1.4);
-  closeSheets(); ['h2Cap', 'h2L'].forEach(id => animIn($(id), { o: 0, y: -20 }, { o: 1, y: 0 }, .7, 'out', 1.2)); ['h2Dock', 'h2Pills'].forEach(id => animIn($(id), { o: 0, y: 50 }, { o: 1, y: 0 }, .8, 'back', 1.4));   // v24: 첫 입장 — 상단 라벨 잠깐, 초 켜기만 은은한 펄스
+  closeSheets(); ['h2Cap', 'h2L'].forEach(id => animIn($(id), { o: 0, y: -20 }, { o: 1, y: 0 }, .7, 'out', .1)); ['h2Dock', 'h2Pills'].forEach(id => animIn($(id), { o: 0, y: 50 }, { o: 1, y: 0 }, .8, 'back', .15));   // v24: 첫 입장 — 상단 라벨 잠깐, 초 켜기만 은은한 펄스
+  setTimeout(() => { for (const id of ['h2Cap', 'h2L', 'h2Dock', 'h2Pills']) { const e = $(id); if (e) { e.style.opacity = ''; e.style.transform = ''; } } for (const e of [top, dock]) if (e) e.style.opacity = ''; }, 1800);   // 안전장치: 입장 애니메이션이 끊겨도 HUD는 항상 보임
   $('h2Cap').classList.add('lab'); setTimeout(() => $('h2Cap').classList.remove('lab'), 6500); if (!me() || !me().lit) setTimeout(() => $('dkCandle').classList.add('pulse'), 2600);
   const h = $('hint'); h.textContent = matchMedia('(pointer:coarse)').matches ? '바닥을 톡 → 걸어가요 · 이름표·의자를 톡 → 바로 가요' : 'WASD로 걷고, 의자를 누르면 앉아요'; h.dataset.base = 'translateX(-50%)'; animIn(h, { o: 0, y: -8 }, { o: 1, y: 0 }, .5, 'out', 1.0); h.classList.remove('hide'); setTimeout(() => animIn(h, { o: 1 }, { o: 0 }, .6).then(() => h.classList.add('hide')), 4600);
   $('kneelToday').textContent = `오늘 ${S.kneelDay.n}번`;
@@ -2732,7 +2734,7 @@ function buildForest(T) { if (!WINTER.on) return; const r = rnd(2511), A = SLED.
 function sledStart() { const P = me(); if (!P || !S.room) return; closeSheets(); endActivity(true); stopWalk(P); ['candleOv', 'trash', 'confess', 'brew', 'holyOv', 'plantOv', 'rosary'].forEach(id => $(id).classList.add('hide'));
   const f = $('fade'); f.classList.remove('hide'); animIn(f, { o: 0 }, { o: 1 }, .15).then(() => { const S0 = SLED.start; Object.assign(SLED, { on: true, x: S0.x, z: S0.z, h: Math.PI, v: 5, boost: 0, inL: 0, inR: 0 });
     SLED.prev = lookClean(P.look); applyLook(P, { ...SLED.prev, c: 11, h: 4, o: 1 }); if (!S.rt) send({ t: 'look', look: P.look, nick: S.saint || '' });   // 산타 모자 + 산타복
-    P.sledOn = 1; setPose(P, 'sit'); sledPlace(P); CAM.snap = true; CAM.dist = 7; CAM.pitch = .34; CAM.yaw = SLED.h + Math.PI; $('hud').classList.add('sled'); $('sledUI').classList.remove('hide'); $('sdN').textContent = SLED.got.size; send({ t: 'act', k: 'sit' });
+    P.sledOn = 1; setPose(P, 'sit'); sledPlace(P); CAM.tx = SLED.x; CAM.tz = SLED.z; CAM.ty = .8 + ground(SLED.x, SLED.z); CAM.ds = null; CAM.dw = 0; CAM.snap = true; CAM.dist = 7; CAM.pitch = .34; CAM.yaw = SLED.h + Math.PI; $('hud').classList.add('sled'); $('sledUI').classList.remove('hide'); $('sdN').textContent = SLED.got.size; send({ t: 'act', k: 'sit' });
     animIn(f, { o: 1 }, { o: 0 }, .22, 'out', .05).then(() => f.classList.add('hide')); toast('🎅 출발! ◀ ▶ 로 방향 · ⚡로 가속 · 숲에서 별을 모아요', 3400); SND.bell(880, .08, 0); SND.bell(1175, .06, .15); SLED.lt = performance.now(); requestAnimationFrame(sledLoop); }); }
 function sledStop() { const P = me(); SLED.on = false; SLED.inL = SLED.inR = 0; $('hud').classList.remove('sled'); $('sledUI').classList.add('hide'); if (!P) return; P.sledOn = 0; P.fy = 0; setPose(P, 'stand');
   if (SLED.prev) { applyLook(P, SLED.prev); if (!S.rt) send({ t: 'look', look: P.look, nick: S.saint || '' }); SLED.prev = null; }
@@ -2771,7 +2773,7 @@ function drawSled(draw) { const P = me(); if (!P || !P.sledOn) return; const at 
   $('sdOff').onclick = () => { SND.click(900); sledStop(); }; })();
 /* 모닥불: 🪵 장작을 넣을 때마다 통나무가 1개씩 쌓이고(최대 5) 불꽃·불티·주변 조명이 단계별로 커짐 (장작 1개는 150초 뒤 다 탐) */
 const FIRE = { x: WINTER.cabin.x, z: WINTER.cabin.z, logs: [], sp: [] };
-const fireN = () => { const n = Date.now(); FIRE.logs = FIRE.logs.filter(t => t > n); return Math.min(5, FIRE.logs.length); };
+const fireN = () => { if (!WINTER.on) return 0; const n = Date.now(); FIRE.logs = FIRE.logs.filter(t => t > n); return Math.min(5, 1 + FIRE.logs.length); };   // 기본 1단계(장작 1개 + 작은 불꽃)는 늘 켜져 있음
 function addLog() { const P = me(); if (!WINTER.on || !P) return; if (Math.hypot(P.x - FIRE.x, P.z - FIRE.z) > 7.5) return toast('🔥 모닥불 가까이 가서 넣어요'); const n = fireN(); if (n >= 5) return toast('🔥 이미 활활 타고 있어요', 1500);
   FIRE.logs.push(Date.now() + 150000); const m = n + 1; toast(['', '🔥 불씨가 살아나요', '🔥 불이 커져요', '🔥 따뜻해져요', '🔥 훨훨 타올라요', '🔥 활활! 주변이 환해졌어요'][m], 1800); SND.click(500 + m * 120); vibrate(10); burst([FIRE.x, 1, FIRE.z], 14 + m * 6, [1, .7, .35]); }
 function drawFire(draw) { if (!WINTER.on) return; const n = fireN(); for (let i = 0; i < n; i++) { const a = i * 1.2566 + .3, th = Math.PI / 2 - a; draw(G.box, [FIRE.x + Math.cos(a) * .5, .2 + (i >= 3 ? .24 : 0), FIRE.z + Math.sin(a) * .5], [.26, .26, 1.25], [.34, .22, .14], { r: [0, th, 0], emis: n ? .25 : 0 }); } }
