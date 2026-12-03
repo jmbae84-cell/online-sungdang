@@ -36,7 +36,7 @@ html,body{margin:0;height:100%;width:100%;overscroll-behavior:none;background:#1
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
   -webkit-font-smoothing:antialiased;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
 /* v22c: 스레드 앱 안 브라우저는 '맨 위에서 아래로 끌기'를 창 내리기로 씀 → 페이지를 1px 아래에 두어 맨 위가 아니게 함 (내용은 늘 고정, 손가락 이동은 아래 스크립트가 막음) */
-html{overflow-x:hidden;overflow-y:auto}
+html{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}html::-webkit-scrollbar{display:none}@media (hover:hover) and (pointer:fine){html,body{overflow:hidden;height:100dvh}}
 #scrollPad{position:absolute;left:0;top:0;width:1px;height:calc(100% + 3px);pointer-events:none;visibility:hidden}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 /* ===== v24 HUD ===== */
@@ -59,9 +59,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #sdStar{position:absolute;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);height:36px;padding:0 16px;border-radius:99px;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:800;white-space:nowrap}
 #sdStar b{color:#ffe08a;font-size:16px}
 #sdOff{position:absolute;right:12px;top:calc(12px + var(--st));height:36px;padding:0 14px;border-radius:99px;font-size:13.5px;font-weight:800}
-#sdJoy{position:absolute;left:18px;bottom:calc(26px + var(--sb));width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.4);touch-action:none}
-#sdJoy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.78);box-shadow:0 4px 14px rgba(0,0,0,.25)}
-#sdBtns{position:absolute;right:16px;bottom:calc(26px + var(--sb));display:flex;flex-direction:column;gap:10px}
+#sdL,#sdR{position:absolute;bottom:calc(30px + var(--sb));width:92px;height:92px;border-radius:50%;font-size:36px;color:#fff;background:rgba(30,24,52,.55);border:2px solid rgba(255,255,255,.5);touch-action:none;display:flex;align-items:center;justify-content:center;-webkit-user-select:none;user-select:none}
+#sdL{left:16px}#sdR{right:16px}#sdL.on,#sdR.on{background:rgba(232,199,122,.55);transform:scale(.94)}
+#logBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(176px + var(--sb));height:44px;padding:0 20px;border-radius:99px;font-size:15px;font-weight:800;color:#fff;z-index:12;pointer-events:auto;white-space:nowrap}
+#sdBtns{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(36px + var(--sb));display:flex;flex-direction:column;gap:10px}
 #sdBtns button{width:64px;height:64px;border-radius:50%;background:rgba(30,24,52,.62);border:2px solid rgba(255,255,255,.45);color:#fff;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 #sdBtns small{font-size:10.5px;font-weight:800;margin-top:3px;white-space:nowrap}#sdBtns button.cool{opacity:.45}
 #hud.sled .actBtn,#hud.sled #actAlt,#hud.sled #chatFab,#hud.sled #h2L,#hud.sled #h2Cap,#hud.sled #ckChip{display:none!important}
@@ -417,10 +418,10 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
     <div class="h2bs"><span id="liveB" class="h2b glass"><i></i><b id="liveN">1</b>명</span><button id="locB" class="h2b glass" aria-label="바로 가기">⛪ 대성전</button></div></div>
   <div id="h2Cap" class="glass"><button data-k="view" aria-label="시점"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><small>시점</small></button><button data-k="snd" aria-label="소리"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><small>소리</small></button><button data-k="hd" aria-label="고화질" class="hd">HD<small>화질</small></button><button data-k="word" aria-label="말씀"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4.2 9.5 4.2 12 5.8c2.5-1.6 5.5-1.6 8-.3V19c-2.5-1.3-5.5-1.3-8 .3-2.5-1.6-5.5-1.6-8-.3z"/><path d="M12 5.8V19.3"/></svg><small>말씀</small></button><button data-k="ward" aria-label="옷장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5a2 2 0 1 1 2-2"/><path d="M12 6.5v1.2L3.5 14.2a1.4 1.4 0 0 0 .9 2.5h15.2a1.4 1.4 0 0 0 .9-2.5L12 7.7"/></svg><small>옷장</small></button><button data-k="mine" aria-label="내 초"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c1.6 2 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.7-2.2 2.3-4.2z"/><rect x="9" y="10.5" width="6" height="10.5" rx="1.4"/></svg><small>내 초</small></button></div>
   <button id="paradeBtn" class="glass hide"><span>💒 축복 행진</span><i id="paradeN">0</i></button>
-  <div id="h2Pills"><button id="giftPill" class="glass"><i class="dt" style="background:#e8c77a"></i>성탄 선물</button><button id="fwPill" class="glass"><i class="dt" style="background:#c9b8ff"></i>불꽃축제</button><button id="sledPill" class="glass"><i class="dt" style="background:#9fe0ff"></i>눈썰매</button></div>
+  <div id="h2Pills"><button id="giftPill" class="glass"><i class="dt" style="background:#e8c77a"></i>성탄 선물</button><button id="fwPill" class="glass"><i class="dt" style="background:#c9b8ff"></i>불꽃축제</button><button id="sledPill" class="glass"><i class="dt" style="background:#9fe0ff"></i>산타 레이싱</button></div>
   <div id="h2Dock" class="glass"><button id="dkCandle" class="hot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c1.6 2 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.7-2.2 2.3-4.2z"/><rect x="9" y="10.5" width="6" height="10.5" rx="1.4"/></svg><span>초 켜기</span></button><button id="dkPray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-1 1.6-2.3 4-2.3 6.6v5.2L6.4 18a1.6 1.6 0 0 0 1.2 2.7H12"/><path d="M12 3c1 1.6 2.3 4 2.3 6.6v5.2l3.3 3.2a1.6 1.6 0 0 1-1.2 2.7H12"/></svg><span>기도</span></button><button id="dkWord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4.2 9.5 4.2 12 5.8c2.5-1.6 5.5-1.6 8-.3V19c-2.5-1.3-5.5-1.3-8 .3-2.5-1.6-5.5-1.6-8-.3z"/><path d="M12 5.8V19.3"/></svg><span>말씀</span></button><button id="dkTrash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/></svg><span>걱정비움</span></button><button id="dkScene"><span class="dsw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v4M10.3 4.2h3.4"/><path d="M5 21V12l7-5.5 7 5.5v9"/><path d="M10 21v-4.5a2 2 0 0 1 4 0V21"/><path d="M3 21h18"/></svg></span><span id="dkSceneL">성당/광장</span></button></div>
-  <div id="sledUI" class="hide"><div id="sdStar" class="glass">⭐ <b id="sdN">0</b>/12 · 별을 따라가요</div><button id="sdOff" class="glass">내리기</button>
-    <div id="sdJoy"><i></i></div><div id="sdBtns"><button id="sdBoost">⚡<small>부스터</small></button><button id="sdJump">🦘<small>점프</small></button><button id="sdSpin">❄️<small>눈꽃 회전</small></button></div></div>
+  <div id="sledUI" class="hide"><div id="sdStar" class="glass">⭐ <b id="sdN">0</b>/12 · 숲에서 별을 찾아요</div><button id="sdOff" class="glass">내리기</button>
+    <button id="sdL" class="glass" aria-label="왼쪽">◀</button><button id="sdR" class="glass" aria-label="오른쪽">▶</button><div id="sdBtns"><button id="sdBoost">⚡<small>부스터</small></button></div></div>
   <div id="wardSheet" class="glass hide"><div class="wh"><button id="wdX" aria-label="닫기">✕</button><b>옷장</b><button id="wdOk" aria-label="저장">✓</button></div>
     <div class="wtabs"><button data-t="0" class="sel">색·세례명</button><button data-t="1">미사포·옷</button><button data-t="2">얼굴</button></div>
     <div class="wp" data-p="0"><div class="wname"><span><b id="wdNo">No.1</b> † <i id="wdName">세례명</i><small id="wdFeast"></small></span><button id="wdDice">🎲 바꾸기</button></div><div class="wpal" id="wdPal"></div></div>
@@ -1507,7 +1508,7 @@ function buildScene() {
   // 둘레 낮은 돌담
   for (const [a, b] of [[[WORLD.x0 + 2, WORLD.z0 + 2], [WORLD.x1 - 2, WORLD.z0 + 2]], [[WORLD.x0 + 2, WORLD.z1 - 2], [-9, WORLD.z1 - 2]], [[9, WORLD.z1 - 2], [WORLD.x1 - 2, WORLD.z1 - 2]], [[WORLD.x0 + 2, WORLD.z0 + 2], [WORLD.x0 + 2, WORLD.z1 - 2]], [[WORLD.x1 - 2, WORLD.z0 + 2], [WORLD.x1 - 2, WORLD.z1 - 2]]]) {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(len / 8); for (let k = 0; k < n; k++) { const x = a[0] + (b[0] - a[0]) * (k + .5) / n, z = a[1] + (b[1] - a[1]) * (k + .5) / n; og(G.box, x, .6, z, [b[0] === a[0] ? .8 : len / n + .1, 1.2, b[0] === a[0] ? len / n + .1 : .8], [1, 1, 1], { tex: T.stone, uvS: [2, .4] }); } }
-  buildSeats(T); buildTiles(T); buildWinter(T); buildCandleSea(); if (WINTER.on) buildSledTrack(T);
+  buildSeats(T); buildTiles(T); buildWinter(T); buildCandleSea(); if (WINTER.on) buildForest(T);
   // 금빛 먼지 (성당 안)
   const N = 360, a = new Float32Array(N * 4), r = rnd(11);
   for (let i = 0; i < N; i++) { a[i * 4] = (r() - .5) * 18; a[i * 4 + 1] = r() * 12; a[i * 4 + 2] = -15 + r() * 24; a[i * 4 + 3] = r(); }
@@ -1774,7 +1775,7 @@ function drawWorld(t, VPx, VIEWx, eye, mirror, useRefl) {
   gl.uniform4fv(L.u.bld, [BLD.x0 - .02, BLD.z0 - .02, BLD.x1 + .02, 9.76]); gl.uniform1f(L.u.clipY, mirror ? FLOOR_Y - .012 : -1e4); gl.uniform1f(L.u.useRF, 0); gl.uniform1f(L.u.tm, t); gl.uniform1f(L.u.sway, 0); gl.uniform1f(L.u.bumpK, 0);
   const lit = [...people.values()].filter(p => p.lit).length + EMBERS.length;
   const flick = ph => .84 + .08 * Math.sin(t * 11.3 + ph) + .05 * Math.sin(t * 23.7 + ph * 2.3) + .04 * Math.sin(t * 5.1 + ph * .7);   // 촛불이 미세하게 일렁임
-  gl.uniform4fv(L.u.pl, new Float32Array([-1.2, 2.34, ALTAR_Z - .1, 1.02 * flick(1), 1.2, 2.34, ALTAR_Z - .1, 1.02 * flick(2.7), RACK.x, 1.6, RACK.z + .4, Math.min(3.5, .4 + lit * .7) * flick(4.1)]));
+  gl.uniform4fv(L.u.pl, new Float32Array([-1.2, 2.34, ALTAR_Z - .1, 1.02 * flick(1), 1.2, 2.34, ALTAR_Z - .1, 1.02 * flick(2.7), ...(fireN() && !insideB(CAM.tx, CAM.tz) ? [FIRE.x, 1.3, FIRE.z, fireN() * 1.15 * flick(4.1)] : [RACK.x, 1.6, RACK.z + .4, Math.min(3.5, .4 + lit * .7) * flick(4.1)])]));
   const sOk = SHADOW.ok && SHADOW.SVP; gl.uniform1f(L.u.useSM, sOk ? 1 : 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sOk ? SHADOW.tex : T.clouds); gl.uniform1i(L.u.SM, 1); if (sOk) gl.uniformMatrix4fv(L.u.SVP, false, SHADOW.SVP); gl.uniform1f(L.u.smPx, 1 / SHADOW.size);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, T.clouds); gl.uniform1i(L.u.CL, 2);
@@ -1812,7 +1813,7 @@ function drawWorld(t, VPx, VIEWx, eye, mirror, useRefl) {
   const draw = (geo, p, s, c, opt = {}) => drawM(geo, M4.trs(p, opt.r || [0, 0, 0], s), c, opt);
   const ex = CAM.eye[0], ez = CAM.eye[2];
   if (!mirror) for (const f of FLOWERS) { const g = f.g; if (g < .02 || Math.abs(f.x - ex) + Math.abs(f.z - ez) > 90) continue; const y0 = ground(f.x, f.z); draw(G.cyl, [f.x, y0 + .3 * g, f.z], [.05, .6 * g, .05], [.45, .75, .45]); draw(G.sph, [f.x, y0 + .62 * g, f.z], [.34 * g, .2 * g, .34 * g], FLOWER_COLORS[f.c], { emis: .12 }); draw(G.sph, [f.x, y0 + .7 * g, f.z], [.12 * g, .1 * g, .12 * g], [1, .9, .4], { emis: .2 }); }
-  for (const P of people.values()) if (!mirror || insideB(P.x, P.z, .5)) drawPilgrim(P, draw); if (!mirror) drawSled(draw);
+  for (const P of people.values()) if (!mirror || insideB(P.x, P.z, .5)) drawPilgrim(P, draw); if (!mirror) { drawSled(draw); drawFire(draw); }
   if (!mirror && MARK.a > .02) { draw(G.cyl, [MARK.x, ground(MARK.x, MARK.z) + .035, MARK.z], [.35 + (1 - MARK.a) * .5, .01, .35 + (1 - MARK.a) * .5], [.56 * MARK.a + .3, .94, .78], { unlit: 1 }); }
   for (const P of flameList()) if (P.flame > .02) { const sp = RACK.slots[P.slot]; draw(G.cyl, [sp[0], sp[1] + .1, sp[2]], [.07, .22 * Math.min(1, P.flame), .07], [1, .97, .9], { emis: .2 }); }
   if (!mirror) for (const f of FLYING) { const p = f.pos; if (f.k === 'coffee') { draw(G.cyl, p, [.22, .24, .22], [1, .98, .95]); draw(G.cyl, [p[0], p[1] + .125, p[2]], [.18, .01, .18], [.5, .3, .2]); }
@@ -2603,7 +2604,8 @@ function boothGo(b) { if (boothBusy(b) || othersQueued()) return restAct('confes
 /* v23: 장소 이름표 = 목적지 버튼 → 그곳으로 가서 바로 그 화면 */
 function placeGo(pl) { const P = me(); if (!P || !S.room) return; const n = pl.n; SND.click(1100); vibrate(8); hideFirstTip(); closeSheets();
   pl.el.classList.add('go'); clearTimeout(pl._goT); pl._goT = setTimeout(() => pl.el.classList.remove('go'), 2600);
-  if (n.includes('눈썰매')) return sledStart();
+  if (n.includes('모닥불')) return goThen(pl.p[0], pl.p[2] + 2.4, null, Math.PI, addLog);
+  if (n.includes('레이싱')) return sledStart();
   if (n.includes('봉헌초')) return goCandle();
   if (n.includes('휴지통')) return restAct('trash');
   if (n.includes('고백소')) return restAct('confess');
@@ -2659,8 +2661,8 @@ setInterval(() => { const P = me(); if (!P || !S.room) return; const inn = insid
 /* ===== v24: 겨울 광장 — 눈·성탄 트리·겨울 쉼터·선물 상자 (12/1~2/2, 트리 별은 12/24 저녁부터) ===== */
 const WINTER = (() => { const d = new Date(Date.now() + 9 * 3600e3), m = d.getUTCMonth(), day = d.getUTCDate(); return { on: m === 11 || m === 0 || (m === 1 && day <= 2), xmas: (m === 11 && (day > 24 || (day === 24 && d.getUTCHours() >= 17))) || m === 0 || (m === 1 && day <= 2), tree: { x: -5.6, z: 20.2 }, cabin: { x: 14.2, z: 24 } }; })();
 function xmasDays() { const d = new Date(Date.now() + 9 * 3600e3), y = d.getUTCFullYear(), x = Date.UTC(y, 11, 25), now = Date.UTC(y, d.getUTCMonth(), d.getUTCDate()); return Math.round((x - now) / 864e5); }
-if (WINTER.on) { OBST.push({ c: [WINTER.tree.x, WINTER.tree.z, 2.9] }, { r: [WINTER.cabin.x - 2.3, WINTER.cabin.z - 1.9, WINTER.cabin.x + 2.3, WINTER.cabin.z + 1.9] });
-  const dd = xmasDays(); PLACES.push({ n: WINTER.xmas ? '🎄 성탄 트리' : dd > 0 ? `🎄 성탄까지 D-${dd}` : '🎄 성탄 트리', p: [WINTER.tree.x, 12.4, WINTER.tree.z] }, { n: '🔥 겨울 쉼터', p: [WINTER.cabin.x, 4.6, WINTER.cabin.z] }, { n: '🛷 눈썰매 출발', p: [32, 6.4, 78] }); }
+if (WINTER.on) { OBST.push({ c: [WINTER.tree.x, WINTER.tree.z, 2.9] }, { c: [WINTER.cabin.x, WINTER.cabin.z, 1.7] });
+  const dd = xmasDays(); PLACES.push({ n: WINTER.xmas ? '🎄 성탄 트리' : dd > 0 ? `🎄 성탄까지 D-${dd}` : '🎄 성탄 트리', p: [WINTER.tree.x, 12.4, WINTER.tree.z] }, { n: '🔥 모닥불', p: [WINTER.cabin.x, 2.6, WINTER.cabin.z] }, { n: '🎅 산타 레이싱', p: [32, 6.4, 88] }); }
 function buildWinter(T) { if (!WINTER.on) return; const { x: TX, z: TZ } = WINTER.tree, r = rnd(24);
   // 트리: 다섯 층 + 줄기 + 눈 더미
   obj(G.cyl, [TX, .9, TZ], [.7, 1.8, .7], [.36, .24, .16], { tex: T.wood });
@@ -2678,17 +2680,11 @@ function buildWinter(T) { if (!WINTER.on) return; const { x: TX, z: TZ } = WINTE
   // 선물 상자
   for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283 + .3, rr = 3.1 + r() * .5, w = .55 + r() * .4, h = .45 + r() * .35, x = TX + Math.cos(a) * rr, z = TZ + Math.sin(a) * rr, c = [[.82, .14, .2], [.16, .5, .32], [.95, .93, .9], [.3, .38, .8], [1, .78, .32]][k % 5];
     obj(G.box, [x, h / 2, z], [w, h, w], c, { r: [0, a, 0], gloss: .4 }); obj(G.box, [x, h / 2 + .005, z], [w + .02, h + .01, .1], [1, .82, .35], { r: [0, a, 0], emis: .1 }); obj(G.box, [x, h / 2 + .005, z], [.1, h + .01, w + .02], [1, .82, .35], { r: [0, a, 0], emis: .1 }); }
-  // 겨울 쉼터 (목조 오두막 · 고드름 · 전구 · 벤치)
+  // 모닥불 (돌 + 그을린 바닥 + 통나무 의자) — 장작·불꽃은 drawFire/fireGlow가 단계별로 그림
   const { x: CX, z: CZ } = WINTER.cabin;
-  obj(G.box, [CX, .1, CZ], [4.4, .2, 3.6], [1, 1, 1], { tex: T.wood, gloss: .3 });
-  obj(G.box, [CX + 2.1, 1.5, CZ], [.2, 2.8, 3.6], [1, 1, 1], { tex: T.wood });
-  for (const sz of [-1, 1]) obj(G.box, [CX, 1.5, CZ + sz * 1.7], [4.4, 2.8, .2], [1, 1, 1], { tex: T.wood });
-  for (const sz of [-1, 1]) obj(G.box, [CX, 3.35, CZ + sz * 1.0], [5, .22, 2.4], [.55, .32, .2], { r: [sz * .5, 0, 0] });
-  for (let k = 0; k < 18; k++) { const x = CX - 2.4 + k * .28, L = .25 + r() * .4; for (const sz of [-1, 1]) obj(G.spire, [x, 2.86 - L / 2, CZ + sz * 2.08], [.07, L, .07], [.82, .92, 1], { r: [Math.PI, 0, 0], gloss: 1, emis: .08 }); }
-  for (let k = 0; k < 14; k++) for (const sz of [-1, 1]) S3.glows.push({ p: [CX - 2.3 + k * .36, 2.95, CZ + sz * 2.12], s: [.26, .26], c: [[1, .82, .45], [1, .55, .5], [.6, .85, 1], [.7, 1, .7]][k % 4], a: .85, tw: 2 + r() * 2, ph: r() * 6.28 });
-  S3.glows.push({ p: [CX + .6, 1.9, CZ], s: [2.4, 2.4], c: [1, .72, .4], a: .35, k: 0 });
-  obj(G.box, [CX + 1.6, .55, CZ], [.5, .1, 2.6], [1, 1, 1], { tex: T.wood }); for (const sz of [-1, 1]) obj(G.box, [CX + 1.6, .3, CZ + sz * 1.1], [.45, .5, .1], [.3, .2, .14]);
-  for (const sz of [-.7, .7]) SEATS.push({ kind: 'bench', x: CX + 1.6, z: CZ + sz, ax: CX + .4, az: CZ + sz, ry: -Math.PI / 2 });
+  obj(G.cyl, [CX, .03, CZ], [2.6, .06, 2.6], [.2, .15, .11]);
+  for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283; obj(G.sph, [CX + Math.cos(a) * 1.15, .2, CZ + Math.sin(a) * 1.15], [.5, .38, .5], [.55, .55, .58], { tex: T.stone }); }
+  for (const a of [.4, 2.5, 4.6]) { const x = CX + Math.cos(a) * 2.9, z = CZ + Math.sin(a) * 2.9, ry = Math.atan2(CX - x, CZ - z); obj(G.box, [x, .3, z], [.5, .45, 1.7], [1, 1, 1], { tex: T.wood, r: [0, ry + Math.PI / 2, 0] }); SEATS.push({ kind: 'bench', x, z, ax: x + Math.sin(ry) * 1.2, az: z + Math.cos(ry) * 1.2, ry }); }
   // 성당 정면 처마 고드름
   for (let k = 0; k < 40; k++) { const x = -9.2 + k * .47, L = .3 + r() * .55; obj(G.spire, [x, 9.15 - L / 2, 11.05], [.08, L, .08], [.84, .93, 1], { r: [Math.PI, 0, 0], gloss: 1, emis: .06 }); }
 }
@@ -2724,57 +2720,68 @@ function holyExtra(g, t, W) { // 공동체 공명: 켜진 초가 많을수록 �
   const P = me(); if (!P || !insideB(P.x, P.z) || SEATED()) return;   // 가까운 빈자리에 은은한 원 = 톡 하면 앉아요
   for (const st of SEATS) { if (!insideB(st.x, st.z) || seatBusy(st)) continue; const d = Math.hypot(st.x - P.x, st.z - P.z); if (d > 3.4) continue;
     g([st.x, ground(st.x, st.z) + .06, st.z], [.9, .9], [1, .84, .5], (1 - d / 3.4) * (.55 + .25 * Math.sin(t * 3 + st.x)), 5.35, [1, 0, 0], [0, 0, 1]); } }
-/* ===== v24: 눈썰매 — 광장 남쪽 설원 순환 트랙 · 조이스틱 · 부스터/점프/눈꽃 회전 · 동방박사 별 12개 → 성탄 축복 카드 ===== */
-const SLED = { on: false, s: 0, v: 0, lat: 0, vy: 0, y: 0, spin: 0, boost: 0, cdB: 0, cdJ: 0, cdS: 0, jx: 0, jy: 0, got: new Set(), pts: [], len: 0 };
-(() => { const N = 96; for (let i = 0; i < N; i++) { const a = i / N * 6.283, x = 32 + Math.sin(a) * 18 + Math.sin(a * 3) * 2.5, z = 100 - Math.cos(a) * 22 + Math.sin(a * 2) * 2; SLED.pts.push([x, z]); }   // 사이프러스 길 동쪽 설원 (열주 회랑 바깥)
-
-  let L = 0; SLED.cum = [0]; for (let i = 1; i <= N; i++) { const [ax, az] = SLED.pts[i - 1], [bx, bz] = SLED.pts[i % N]; L += Math.hypot(bx - ax, bz - az); SLED.cum.push(L); } SLED.len = L;
-  SLED.stars = Array.from({ length: 12 }, (_, k) => ({ s: (k + .6) / 12.4, lat: [0, -1, 1, .5, -.5, 0, 1.1, -1.1, .3, -.8, .8, 0][k], hi: k % 4 === 3 })); })();
-function sledAt(d, lat) { const L = SLED.len; d = ((d % L) + L) % L; let i = 0; while (SLED.cum[i + 1] < d) i++; const k = (d - SLED.cum[i]) / (SLED.cum[i + 1] - SLED.cum[i]), N = SLED.pts.length, A = SLED.pts[i], B = SLED.pts[(i + 1) % N];
-  const tx = B[0] - A[0], tz = B[1] - A[1], tl = Math.hypot(tx, tz), nx = tz / tl, nz = -tx / tl; return { x: A[0] + tx * k + nx * lat, z: A[1] + tz * k + nz * lat, ry: Math.atan2(tx, tz) }; }
-const sledHill = d => 1.2 + Math.sin(d / SLED.len * 6.283 * 3) * 1.1 + Math.sin(d / SLED.len * 6.283 * 7) * .35;   // 설원 언덕 높낮이
-function buildSledTrack(T) { const N = SLED.pts.length;   // 눈길(흰 띠) + 양옆 나무 울타리 + 출발 게이트
-  for (let i = 0; i < N; i++) { const d0 = SLED.cum[i], d1 = SLED.cum[i + 1], p0 = sledAt(d0, 0), p1 = sledAt(d1, 0), h0 = sledHill(d0), h1 = sledHill(d1), mx = (p0.x + p1.x) / 2, mz = (p0.z + p1.z) / 2, len = Math.hypot(p1.x - p0.x, p1.z - p0.z) + .25, ry = Math.atan2(p1.x - p0.x, p1.z - p0.z), sl = Math.atan2(h1 - h0, len);
-    obj(G.box, [mx, (h0 + h1) / 2 - .15, mz], [4.4, .3, len], [.93, .95, 1], { r: [-sl, ry, 0], gloss: .35 });
-    obj(G.box, [mx, (h0 + h1) / 4 - .2, mz], [4, (h0 + h1) / 2, len], [.86, .89, .96], { r: [0, ry, 0] });
-    if (i % 2 === 0) for (const sd of [-1, 1]) { const q = sledAt((d0 + d1) / 2, sd * 2.35); obj(G.box, [q.x, (h0 + h1) / 2 + .2, q.z], [.12, .5, len], [.5, .32, .2], { r: [-sl, ry, 0] }); } }
-  const g0 = sledAt(0, 0); for (const sd of [-1, 1]) { const q = sledAt(0, sd * 2.6); obj(G.cyl, [q.x, 2.2, q.z], [.3, 4.4, .3], [.55, .35, .22], { tex: T.wood }); S3.glows.push({ p: [q.x, 4.6, q.z], s: [.6, .6], c: [1, .82, .5], a: .8, tw: 2, ph: sd }); }
-  obj(G.box, [g0.x, 4.3, g0.z], [5.6, .5, .4], [.75, .16, .2], { r: [0, g0.ry, 0] }); }
+/* ===== v25: 산타·루돌프 자유 설원 숲 레이싱 — 전나무 숲 · ◀▶ 터치(화면 기준 좌우 고정) · ⚡부스터 · 별 12개 → 성탄 축복 카드 / 모닥불 장작 쌓기 ===== */
+const SLED = { on: false, x: 0, z: 0, h: 0, v: 0, boost: 0, cdB: 0, inL: 0, inR: 0, sg: 1, got: new Set(), trees: [], stars: [], start: { x: 32, z: 96 } };
+const SKID = []; SLED.got = new Set(store.get('sledStars2', []));
+const sledFree = (x, z, m) => !insideB(x, z, m) && !inObst(x, z, m);
+function buildForest(T) { if (!WINTER.on) return; const r = rnd(2511), A = SLED.trees, S0 = SLED.start, ok = (x, z, d) => A.every(q => Math.hypot(q.x - x, q.z - z) >= d);
+  for (const [x0, z0, x1, z1, n] of [[8, 66, 58, 130, 70], [-46, -56, 46, -24, 70]]) for (let k = 0, tr = 0; k < n && tr < n * 40; tr++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (Math.hypot(x - S0.x, z - S0.z) < 7 || !ok(x, z, 3) || insideB(x, z, 3) || inObst(x, z, 2)) continue; A.push({ x, z, s: .8 + r() * .8 }); k++; }
+  for (const q of A) { const y = ground(q.x, q.z), s = q.s; obj(G.cyl, [q.x, y + .9 * s, q.z], [.5 * s, 1.8 * s, .5 * s], [.36, .24, .16], { tex: T.wood });
+    obj(G.spire, [q.x, y + 3.1 * s, q.z], [3.4 * s, 4.2 * s, 3.4 * s], [.1, .3, .19], { gloss: .15 }); obj(G.spire, [q.x, y + 5 * s, q.z], [2.3 * s, 3 * s, 2.3 * s], [.86, .92, .95]); }
+  for (let k = 0, tr = 0; k < 12 && tr < 3000; tr++) { const a = k < 7, x = a ? 10 + r() * 46 : -42 + r() * 84, z = a ? 68 + r() * 60 : -54 + r() * 28; if (!ok(x, z, 2.6) || insideB(x, z, 3) || inObst(x, z, 1.5)) continue; SLED.stars.push({ x, z }); k++; } }
 function sledStart() { const P = me(); if (!P || !S.room) return; closeSheets(); endActivity(true); stopWalk(P); ['candleOv', 'trash', 'confess', 'brew', 'holyOv', 'plantOv', 'rosary'].forEach(id => $(id).classList.add('hide'));
-  const f = $('fade'); f.classList.remove('hide'); animIn(f, { o: 0 }, { o: 1 }, .3).then(() => { Object.assign(SLED, { on: true, s: 0, v: 4, lat: 0, vy: 0, y: 0, spin: 0, boost: 0, jx: 0, jy: 0 }); P.sledOn = 1; setPose(P, 'sit'); sledPlace(P);
-    CAM.snap = true; CAM.dist = 6.5; CAM.pitch = .32; CAM.yaw = P.ry + Math.PI; $('hud').classList.add('sled'); $('sledUI').classList.remove('hide'); $('sdN').textContent = SLED.got.size; send({ t: 'act', k: 'sit' });
-    animIn(f, { o: 1 }, { o: 0 }, .45, 'out', .1).then(() => f.classList.add('hide')); toast('🛷 출발! 왼쪽 조이스틱으로 방향, 오른쪽 버튼으로 재주를 부려요', 3400); SND.bell(880, .08, 0); SND.bell(1175, .06, .15); SLED.lt = performance.now(); requestAnimationFrame(sledLoop); }); }
-function sledStop() { const P = me(); SLED.on = false; $('hud').classList.remove('sled'); $('sledUI').classList.add('hide'); if (!P) return; P.sledOn = 0; P.fy = 0; setPose(P, 'stand'); const g = sledAt(SLED.s, -3.6); P.x = P.tx = g.x; P.z = P.tz = g.z; P.path = []; sendPos(P, g.x, g.z); CAM.dist = CAM_D; tween(CAM, { pitch: CAM_P }, 1, 'inOut'); toast('눈썰매에서 내렸어요 · 또 타고 싶으면 🛷 눈썰매', 2600); }
-function sledPlace(P) { const g = sledAt(SLED.s, SLED.lat); P.x = P.tx = g.x; P.z = P.tz = g.z; P.ry = g.ry + SLED.spin; P.fy = sledHill(SLED.s) + SLED.y - ground(g.x, g.z); P.path = []; P.speed = 0; return g; }
+  const f = $('fade'); f.classList.remove('hide'); animIn(f, { o: 0 }, { o: 1 }, .15).then(() => { const S0 = SLED.start; Object.assign(SLED, { on: true, x: S0.x, z: S0.z, h: Math.PI, v: 5, boost: 0, inL: 0, inR: 0 });
+    SLED.prev = lookClean(P.look); applyLook(P, { ...SLED.prev, c: 11, h: 4, o: 1 }); if (!S.rt) send({ t: 'look', look: P.look, nick: S.saint || '' });   // 산타 모자 + 산타복
+    P.sledOn = 1; setPose(P, 'sit'); sledPlace(P); CAM.snap = true; CAM.dist = 7; CAM.pitch = .34; CAM.yaw = SLED.h + Math.PI; $('hud').classList.add('sled'); $('sledUI').classList.remove('hide'); $('sdN').textContent = SLED.got.size; send({ t: 'act', k: 'sit' });
+    animIn(f, { o: 1 }, { o: 0 }, .22, 'out', .05).then(() => f.classList.add('hide')); toast('🎅 출발! ◀ ▶ 로 방향 · ⚡로 가속 · 숲에서 별을 모아요', 3400); SND.bell(880, .08, 0); SND.bell(1175, .06, .15); SLED.lt = performance.now(); requestAnimationFrame(sledLoop); }); }
+function sledStop() { const P = me(); SLED.on = false; SLED.inL = SLED.inR = 0; $('hud').classList.remove('sled'); $('sledUI').classList.add('hide'); if (!P) return; P.sledOn = 0; P.fy = 0; setPose(P, 'stand');
+  if (SLED.prev) { applyLook(P, SLED.prev); if (!S.rt) send({ t: 'look', look: P.look, nick: S.saint || '' }); SLED.prev = null; }
+  let x = SLED.x - Math.sin(SLED.h) * 2.4, z = SLED.z - Math.cos(SLED.h) * 2.4; if (!sledFree(x, z, .6)) { x = SLED.x; z = SLED.z; } P.x = P.tx = x; P.z = P.tz = z; P.path = []; sendPos(P, x, z); CAM.dist = CAM_D; tween(CAM, { pitch: CAM_P }, 1, 'inOut'); toast('썰매에서 내렸어요 · 또 타려면 🎅 산타 레이싱', 2600); }
+function sledPlace(P) { P.x = P.tx = SLED.x; P.z = P.tz = SLED.z; P.ry = SLED.h; P.fy = .15; P.path = []; P.speed = 0; }
 function sledLoop(now) { if (!SLED.on) return; const P = me(); if (!P || !S.room) return sledStop(); const dt = Math.min(.05, (now - SLED.lt) / 1000); SLED.lt = now;
-  const h0 = sledHill(SLED.s), h1 = sledHill(SLED.s + 1), slope = h1 - h0;   // 내리막이면 빨라지고 오르막이면 느려짐
-  const target = 9 + (SLED.boost > 0 ? 8 : 0) + SLED.jy * 3; SLED.v += ((target - SLED.v) * 1.2 - slope * 6) * dt; SLED.v = clamp(SLED.v, 3, 19);
-  SLED.s = (SLED.s + SLED.v * dt) % SLED.len; SLED.lat = clamp(SLED.lat + SLED.jx * 3.4 * dt, -1.7, 1.7);
-  if (SLED.y > 0 || SLED.vy > 0) { SLED.vy -= 16 * dt; SLED.y = Math.max(0, SLED.y + SLED.vy * dt); if (SLED.y === 0 && SLED.vy < 0) { SLED.vy = 0; burst([P.x, ground(P.x, P.z) + P.fy, P.z], 14, [1, 1, 1]); vibrate(10); } }
-  if (SLED.spinT > 0) { SLED.spinT -= dt; SLED.spin = (1 - Math.max(0, SLED.spinT) / .8) * 6.283; if (SLED.spinT <= 0) SLED.spin = 0; }
-  for (const k of ['boost', 'cdB', 'cdJ', 'cdS']) SLED[k] = Math.max(0, SLED[k] - dt); $('sdBoost').classList.toggle('cool', SLED.cdB > 0); $('sdJump').classList.toggle('cool', SLED.cdJ > 0); $('sdSpin').classList.toggle('cool', SLED.cdS > 0);
-  const g = sledPlace(P); CAM.yaw += (((g.ry + Math.PI - CAM.yaw + 9 * Math.PI) % 6.283) - Math.PI) * (1 - Math.exp(-dt * 3));
-  if (Math.random() < SLED.v * dt * .9) SKID.push({ p: [P.x - Math.sin(g.ry) * .6, ground(P.x, P.z) + P.fy + .05, P.z - Math.cos(g.ry) * .6], t: 0 });
-  for (const [k, st] of SLED.stars.entries()) { if (SLED.got.has(k)) continue; const ds = Math.abs(((st.s * SLED.len - SLED.s + SLED.len * 1.5) % SLED.len) - SLED.len / 2);
-    if (ds < 1.2 && Math.abs(st.lat - SLED.lat) < 1 && (st.hi ? SLED.y > .8 : SLED.y < 1.6)) { SLED.got.add(k); store.set('sledStars', [...SLED.got]); $('sdN').textContent = SLED.got.size; SND.bell(1046 + SLED.got.size * 40, .08, 0); vibrate(12); burst([P.x, ground(P.x, P.z) + P.fy + 1, P.z], 26, [1, .9, .5]);
-      if (SLED.got.size >= 12 && !store.get('sledDone', false)) { store.set('sledDone', true); setTimeout(() => { sledStop(); blessingCard(); }, 700); } else toast(`⭐ 별 ${SLED.got.size}/12${st.hi ? ' · 점프로 딴 높은 별!' : ''}`, 1400); } }
+  // 화면 기준 오른쪽이 월드 어느 쪽인지 매 프레임 투영으로 판정 → ▶는 항상 우회전, ◀는 항상 좌회전 (카메라 각도와 무관)
+  const y0 = ground(SLED.x, SLED.z) + .6, pa = project([SLED.x, y0, SLED.z]), pb = project([SLED.x + Math.cos(SLED.h), y0, SLED.z - Math.sin(SLED.h)]); if (pa && pb && Math.abs(pb[0] - pa[0]) > 3) SLED.sg = pb[0] > pa[0] ? 1 : -1;
+  SLED.h += (SLED.inR - SLED.inL) * SLED.sg * 2 * dt;
+  const target = 9 + (SLED.boost > 0 ? 8 : 0); SLED.v += (target - SLED.v) * 1.5 * dt;
+  const sp = SLED.v * dt, nx = SLED.x + Math.sin(SLED.h) * sp, nz = SLED.z + Math.cos(SLED.h) * sp; if (sledFree(nx, SLED.z, .9)) SLED.x = nx; else SLED.v *= .92; if (sledFree(SLED.x, nz, .9)) SLED.z = nz; else SLED.v *= .92;
+  for (const q of SLED.trees) { const dx = SLED.x - q.x, dz = SLED.z - q.z, R = 1.05 + .45 * q.s; if (dx * dx + dz * dz < R * R) { const d = Math.hypot(dx, dz) || .01; SLED.x = q.x + dx / d * R; SLED.z = q.z + dz / d * R; SLED.v = Math.max(4, SLED.v * (1 - 1.3 * dt)); if (now - (SLED.bt || 0) > 450) { SLED.bt = now; vibrate(6); } } }   // 나무는 튕기지 않고 옆으로 미끄러짐
+  SLED.x = clamp(SLED.x, -70, 80); SLED.z = clamp(SLED.z, -70, 135);
+  for (const k of ['boost', 'cdB']) SLED[k] = Math.max(0, SLED[k] - dt); $('sdBoost').classList.toggle('cool', SLED.cdB > 0);
+  sledPlace(P); CAM.yaw += (((SLED.h + Math.PI - CAM.yaw + 9 * Math.PI) % 6.283) - Math.PI) * (1 - Math.exp(-dt * 4));
+  if (Math.random() < SLED.v * dt * .9) SKID.push({ p: [P.x - Math.sin(SLED.h) * .6, ground(P.x, P.z) + .06, P.z - Math.cos(SLED.h) * .6], t: 0 });
+  for (const [k, st] of SLED.stars.entries()) { if (SLED.got.has(k) || Math.hypot(st.x - SLED.x, st.z - SLED.z) > 1.9) continue; SLED.got.add(k); store.set('sledStars2', [...SLED.got]); $('sdN').textContent = SLED.got.size; SND.bell(1046 + SLED.got.size * 40, .08, 0); vibrate(12); burst([P.x, ground(P.x, P.z) + 1, P.z], 26, [1, .9, .5]);
+    if (SLED.got.size >= 12 && !store.get('sledDone', false)) { store.set('sledDone', true); setTimeout(() => { sledStop(); blessingCard(); }, 700); } else toast(`⭐ 별 ${SLED.got.size}/12`, 1400); }
   if (now - (SLED.ps || 0) > 1000) { SLED.ps = now; sendPos(P, P.x, P.z); }
   requestAnimationFrame(sledLoop); }
-const SKID = []; SLED.got = new Set(store.get('sledStars', []));
+const sledAtFn = P => { const c = Math.cos(P.ry), s = Math.sin(P.ry), by = ground(P.x, P.z) + (P.fy || 0); return (ox, oy, oz) => [P.x + ox * c + oz * s, by + oy, P.z - ox * s + oz * c]; };
 function sledGlow(g, t, dt) { for (let i = SKID.length - 1; i >= 0; i--) { const q = SKID[i]; q.t += dt; if (q.t > 2.5) { SKID.splice(i, 1); continue; } g(q.p, [.35, .35], [.85, .9, 1], .45 * (1 - q.t / 2.5), 0, [1, 0, 0], [0, 0, 1]); }
-  if (!WINTER.on) return; for (const [k, st] of SLED.stars.entries()) { if (SLED.got.has(k)) continue; const p = sledAt(st.s * SLED.len, st.lat), y = sledHill(st.s * SLED.len) + (st.hi ? 2.6 : 1.1) + Math.sin(t * 2 + k) * .15;
-    g([p.x, y, p.z], [.7, .7], [1, .88, .45], .9 + .1 * Math.sin(t * 4 + k), 0); g([p.x, y, p.z], [1.8, 1.8], [1, .8, .4], .25, 0); } }
-function drawSled(draw) { const P = me(); if (!P || !P.sledOn) return; const by = ground(P.x, P.z) + (P.fy || 0), c = Math.cos(P.ry), s = Math.sin(P.ry), at = (ox, oy, oz) => [P.x + ox * c + oz * s, by + oy, P.z - ox * s + oz * c];
-  draw(G.box, at(0, .14, 0), [.9, .1, 1.7], [.66, .38, .2], { r: [0, P.ry, 0] }); for (const sd of [-1, 1]) { draw(G.box, at(sd * .4, .03, 0), [.07, .07, 1.9], [.85, .7, .3], { r: [0, P.ry, 0] }); draw(G.box, at(sd * .4, .2, .85), [.07, .3, .07], [.85, .7, .3], { r: [0, P.ry, 0] }); } }
-// 조작: 조이스틱 · 버튼
-(() => { const J = $('sdJoy'), k = J.firstElementChild; let id = null; const mv = e => { const r = J.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), m = Math.min(1, Math.hypot(dx, dy) / 46), a = Math.atan2(dy, dx);
-    SLED.jx = Math.cos(a) * m; SLED.jy = -Math.sin(a) * m; k.style.transform = `translate(${Math.cos(a) * m * 40}px,${Math.sin(a) * m * 40}px)`; };
-  J.addEventListener('pointerdown', e => { id = e.pointerId; try { J.setPointerCapture(id); } catch (x) {} mv(e); }); J.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
-  const up = e => { if (e.pointerId !== id) return; id = null; SLED.jx = SLED.jy = 0; k.style.transform = ''; }; J.addEventListener('pointerup', up); J.addEventListener('pointercancel', up);
+  if (!WINTER.on) return; fireGlow(g, t, dt); const P = me(); if (P && P.sledOn) { const q = sledAtFn(P)(0, 1.4, 4.1); g(q, [1, 1], [1, .12, .1], .8, 0); g(q, [.3, .3], [1, .55, .45], 1, 0); }
+  for (const [k, st] of SLED.stars.entries()) { if (SLED.got.has(k)) continue; const y = ground(st.x, st.z) + 1.3 + Math.sin(t * 2 + k) * .15; g([st.x, y, st.z], [.8, .8], [1, .88, .45], .9 + .1 * Math.sin(t * 4 + k), 0); g([st.x, y, st.z], [2, 2], [1, .8, .4], .25, 0); } }
+function drawSled(draw) { const P = me(); if (!P || !P.sledOn) return; const at = sledAtFn(P), ry = P.ry, D = (geo, o, sc, col, ex) => draw(geo, at(o[0], o[1], o[2]), sc, col, { r: [0, ry, 0], ...ex }), bob = Math.sin(performance.now() / 110) * .06, br = [.46, .28, .16];
+  D(G.box, [0, .14, 0], [.9, .1, 1.7], [.66, .38, .2]); for (const sd of [-1, 1]) { D(G.box, [sd * .4, .03, 0], [.07, .07, 1.9], [.85, .7, .3]); D(G.box, [sd * .4, .2, .85], [.07, .3, .07], [.85, .7, .3]); }
+  D(G.box, [0, .28, 1.9], [.05, .05, 1.6], [.5, .35, .2]); D(G.box, [0, .95 + bob, 3.1], [.55, .62, 1.15], br); D(G.sph, [0, 1.42 + bob, 3.8], [.4, .4, .5], br); D(G.sph, [0, 1.36 + bob, 4.08], [.17, .17, .17], [1, .1, .1], { emis: 1.6, gloss: 1 });
+  const sw = Math.sin(performance.now() / 90) * .12; for (const sx of [-.18, .18]) for (const oz of [2.7, 3.5]) D(G.box, [sx, .42, oz + (sx > 0 ? sw : -sw)], [.1, .84, .1], br);
+  for (const sx of [-1, 1]) { D(G.box, [sx * .18, 1.95 + bob, 3.72], [.05, .5, .05], [.78, .7, .55]); D(G.box, [sx * .3, 2.2 + bob, 3.72], [.32, .05, .05], [.78, .7, .55]); D(G.box, [sx * .46, 2.3 + bob, 3.72], [.05, .26, .05], [.78, .7, .55]); } }
+// 조작: ◀ ▶ (화면 좌/우 하단) · 키보드 A/D·←/→ · ⚡
+(() => { const hold = (id, k) => { const b = $(id), on = e => { e.preventDefault(); SLED[k] = 1; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) {} }, off = () => { SLED[k] = 0; b.classList.remove('on'); }; b.addEventListener('pointerdown', on); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, off); b.addEventListener('contextmenu', e => e.preventDefault()); };
+  hold('sdL', 'inL'); hold('sdR', 'inR');
+  addEventListener('keydown', e => { if (!SLED.on) return; const c = e.code; if (c === 'ArrowLeft' || c === 'KeyA') SLED.inL = 1; else if (c === 'ArrowRight' || c === 'KeyD') SLED.inR = 1; else if (c === 'Space' || c === 'ArrowUp') $('sdBoost').click(); else return; e.preventDefault(); });
+  addEventListener('keyup', e => { const c = e.code; if (c === 'ArrowLeft' || c === 'KeyA') SLED.inL = 0; else if (c === 'ArrowRight' || c === 'KeyD') SLED.inR = 0; });
   $('sdBoost').onclick = () => { if (SLED.cdB > 0) return; SLED.boost = 2; SLED.cdB = 5; SND.click(1400); vibrate(15); toast('⚡ 부스터!', 900); };
-  $('sdJump').onclick = () => { if (SLED.cdJ > 0 || SLED.y > 0) return; SLED.vy = 8.5; SLED.cdJ = 1.2; SND.click(900); vibrate(8); };
-  $('sdSpin').onclick = () => { if (SLED.cdS > 0) return; SLED.spinT = .8; SLED.cdS = 1.6; SND.bell(1318, .05, 0); if (SLED.y < .2) SLED.vy = 5; };
   $('sdOff').onclick = () => { SND.click(900); sledStop(); }; })();
+/* 모닥불: 🪵 장작을 넣을 때마다 통나무가 1개씩 쌓이고(최대 5) 불꽃·불티·주변 조명이 단계별로 커짐 (장작 1개는 150초 뒤 다 탐) */
+const FIRE = { x: WINTER.cabin.x, z: WINTER.cabin.z, logs: [], sp: [] };
+const fireN = () => { const n = Date.now(); FIRE.logs = FIRE.logs.filter(t => t > n); return Math.min(5, FIRE.logs.length); };
+function addLog() { const P = me(); if (!WINTER.on || !P) return; if (Math.hypot(P.x - FIRE.x, P.z - FIRE.z) > 7.5) return toast('🔥 모닥불 가까이 가서 넣어요'); const n = fireN(); if (n >= 5) return toast('🔥 이미 활활 타고 있어요', 1500);
+  FIRE.logs.push(Date.now() + 150000); const m = n + 1; toast(['', '🔥 불씨가 살아나요', '🔥 불이 커져요', '🔥 따뜻해져요', '🔥 훨훨 타올라요', '🔥 활활! 주변이 환해졌어요'][m], 1800); SND.click(500 + m * 120); vibrate(10); burst([FIRE.x, 1, FIRE.z], 14 + m * 6, [1, .7, .35]); }
+function drawFire(draw) { if (!WINTER.on) return; const n = fireN(); for (let i = 0; i < n; i++) { const a = i * 1.2566 + .3, th = Math.PI / 2 - a; draw(G.box, [FIRE.x + Math.cos(a) * .5, .2 + (i >= 3 ? .24 : 0), FIRE.z + Math.sin(a) * .5], [.26, .26, 1.25], [.34, .22, .14], { r: [0, th, 0], emis: n ? .25 : 0 }); } }
+function fireGlow(g, t, dt) { const n = fireN(), SP = FIRE.sp; if (!n && !SP.length) return; const fl = .9 + .1 * Math.sin(t * 13) + .06 * Math.sin(t * 29), x = FIRE.x, z = FIRE.z;
+  if (n) { const h = .45 + n * .34; g([x, h * .6, z], [.5 + n * .22, h * 1.5], [1, .5, .16], .85 * fl, 1); g([x, h * .5, z], [.3 + n * .12, h], [1, .86, .5], .9, 1); g([x, .9 + n * .15, z], [2.4 + n * 1.4, 2.4 + n * 1.4], [1, .6, .28], (.14 + n * .05) * fl, 0);
+    const e = n * 8 * dt; for (let c = Math.floor(e) + (Math.random() < e % 1 ? 1 : 0); c > 0 && SP.length < 140; c--) SP.push({ p: [x + (Math.random() - .5) * .7, .6 + n * .2, z + (Math.random() - .5) * .7], v: [(Math.random() - .5) * .6, 1.2 + Math.random() * 1.6, (Math.random() - .5) * .6], t: 0, l: 1 + Math.random() * 1.3 }); }
+  for (let i = SP.length - 1; i >= 0; i--) { const q = SP[i]; q.t += dt; if (q.t > q.l) { SP.splice(i, 1); continue; } q.p[0] += q.v[0] * dt; q.p[1] += q.v[1] * dt; q.p[2] += q.v[2] * dt; g(q.p, [.09, .09], [1, .7, .3], (1 - q.t / q.l) * .9, 0); } }
+(() => { const b = document.createElement('button'); b.id = 'logBtn'; b.className = 'glass hide'; b.textContent = '🪵 장작 넣기'; b.onclick = () => addLog(); $('hud').appendChild(b);
+  setInterval(() => { const P = me(), show = !!(WINTER.on && P && S.room && !SLED.on && !insideB(P.x, P.z) && Math.hypot(P.x - FIRE.x, P.z - FIRE.z) < 7.5); b.classList.toggle('hide', !show); if (show) b.textContent = `🪵 장작 넣기 (${fireN()}/5)`; }, 400); })();
+
 /* 성탄 축복 카드 (별 12개 · 성탄 선물) — 말씀 카드 창을 그대로 써서 '간직하기'까지 */
 const BLESS = [{ text: '오늘 당신 마음에도 아기 예수님 누우실 작은 구유 하나가 마련되기를.', ref: '루카 2,7 묵상', when: '성탄 축복' }, { text: '하늘에는 영광, 땅에서는 당신에게 평화가 머물기를.', ref: '루카 2,14 묵상', when: '성탄 축복' },
   { text: '어둠 속을 걷던 당신 위로 큰 빛이 비추기를.', ref: '이사 9,1 묵상', when: '성탄 축복' }, { text: '별을 따라 길을 나선 동방박사처럼, 당신의 길에도 늘 빛이 앞서 가기를.', ref: '마태 2,9 묵상', when: '성탄 축복' }, { text: '임마누엘, 하느님께서 오늘도 당신과 함께 계시기를.', ref: '마태 1,23 묵상', when: '성탄 축복' }];
@@ -2837,8 +2844,8 @@ function paradeJoin() { const P = me(); if (!P || !S.room) return; if (PAR.wait)
 function paradeGo(a, b) { const P = me(); PAR.wait = false; clearTimeout(PAR.tm); $('paradeBtn').classList.remove('on'); if (!P) return; const mine = a === S.meId || b === S.meId; if (!mine) return;
   let partner = people.get(a === S.meId ? b : a); if (!partner) { addPerson({ id: 'angel', x: .5, y: .5, nick: '천사', pose: 'stand' }); partner = people.get('angel'); applyLook(partner, { c: 0, h: 1, o: 5, f: 0, e: 0 }); partner.angel = 1; }
   const side = a === S.meId ? -1 : 1; closeSheets(); endActivity(true); stopWalk(P); toast('💒 축복 행진을 시작해요 · 레드카펫을 따라 제단까지', 3000);
-  const f = $('fade'); f.classList.remove('hide'); animIn(f, { o: 0 }, { o: 1 }, .3).then(() => { P.x = P.tx = side * .55; P.z = P.tz = 8.8; P.ry = Math.PI; CAM.tx = P.x; CAM.tz = P.z; CAM.yaw = 0; CAM.snap = true; CAM.dist = 7; sendPos(P, P.x, P.z);
-    if (partner.angel) { partner.x = partner.tx = -side * .55; partner.z = partner.tz = 8.8; partner.ry = Math.PI; partner.path = []; } animIn(f, { o: 1 }, { o: 0 }, .45, 'out', .1).then(() => f.classList.add('hide'));
+  const f = $('fade'); f.classList.remove('hide'); animIn(f, { o: 0 }, { o: 1 }, .15).then(() => { P.x = P.tx = side * .55; P.z = P.tz = 8.8; P.ry = Math.PI; CAM.tx = P.x; CAM.tz = P.z; CAM.yaw = 0; CAM.snap = true; CAM.dist = 7; sendPos(P, P.x, P.z);
+    if (partner.angel) { partner.x = partner.tx = -side * .55; partner.z = partner.tz = 8.8; partner.ry = Math.PI; partner.path = []; } animIn(f, { o: 1 }, { o: 0 }, .225, 'out', .1).then(() => f.classList.add('hide'));
     SND.bell(523, .2, .2); SND.bell(659, .16, .9); SND.bell(784, .16, 1.6); PAR.walk = setInterval(() => burst([P.x - side * .55, 2.6, P.z], 8, [1, .72 + Math.random() * .2, .8]), 500);
     const end = () => { clearInterval(PAR.walk); turnTo(P, Math.PI); burst([0, 2.2, ALTAR_Z + 3.5], 70, [1, .86, .5]); SND.bell(784, .25, 0); SND.bell(1046, .2, .5); SND.bell(1318, .16, 1); toast('🕊️ 두 분의 길에 평화를', 4200);
       if (partner.angel) setTimeout(() => { tween(partner, { appear: 0 }, 1.2).then(() => removePerson('angel')); }, 4000); };
@@ -2967,8 +2974,8 @@ function turnTo(P, ry, dur = .4) { let dr = ry - P.ry; while (dr > Math.PI) dr -
 function goThen(x, z, msg, face, then) { const P = me(); if (!P) return; endActivity(true); closeSheets();
   const tk = bumpGo(), arrive = () => { if (face != null) turnTo(P, face); ACT.key = ''; if (then) setTimeout(() => { if (S.goTk === tk && !ovUp()) then(); }, 250); };   // v23: 그사이 다른 걸 눌렀거나 창이 열려 있으면 도착 동작 생략
   if (Math.hypot(P.x - x, P.z - z) > 16) { const f = $('fade'); f.classList.remove('hide');
-    animIn(f, { o: 0 }, { o: 1 }, .3).then(() => { if (S.goTk !== tk) { animIn(f, { o: 1 }, { o: 0 }, .3).then(() => f.classList.add('hide')); return; } P.x = P.tx = x; P.z = P.tz = z; P.path = []; P.slide = null; P.walkCb = null; P.speed = 0; CAM.tx = x; CAM.tz = z; CAM.snap = true; CAM.ds = null; CAM.ty = .8 + ground(x, z); sendPos(P, x, z);
-      if (face != null) { P.ry = face; CAM.yaw = face + Math.PI; } animIn(f, { o: 1 }, { o: 0 }, .45, 'out', .1).then(() => f.classList.add('hide')); arrive(); }); return; }
+    animIn(f, { o: 0 }, { o: 1 }, .15).then(() => { if (S.goTk !== tk) { animIn(f, { o: 1 }, { o: 0 }, .15).then(() => f.classList.add('hide')); return; } P.x = P.tx = x; P.z = P.tz = z; P.path = []; P.slide = null; P.walkCb = null; P.speed = 0; CAM.tx = x; CAM.tz = z; CAM.snap = true; CAM.ds = null; CAM.ty = .8 + ground(x, z); sendPos(P, x, z);
+      if (face != null) { P.ry = face; CAM.yaw = face + Math.PI; } animIn(f, { o: 1 }, { o: 0 }, .225, 'out', .1).then(() => f.classList.add('hide')); arrive(); }); return; }
   if (msg) toast(msg); walk(P, x, z, arrive); sendPos(P); }
 const plainSeat = st => st.q != null ? { ...st, q: null } : st;   // v23: 고백소 대기석도 직접 앉으면 그냥 의자
 function sitGo(st) { st = plainSeat(st); const P = me(); if (!P) return; endActivity(true); closeSheets(); if (Math.hypot(P.x - st.ax, P.z - st.az) > 16) return goThen(st.ax, st.az, null, null, () => sitAt(st));   // 멀면 자리 옆으로 순간 이동 → 앉기 (가까우면 걸어가서 앉기)
@@ -3316,9 +3323,9 @@ function ringBell() { const now = performance.now(); if (now - bellT < 6000) ret
 function travelTo(k) { const P = me(); if (!P) return; let d = TRAVEL[k]; closeSheets(); endActivity(true); bumpGo();
   const st = d.st && STATIONS[d.st - 1]; if (st) d = { ...d, x: st.ax, z: st.az };   // 십자가의 길은 제1처 바로 앞으로
   if (Math.hypot(P.x - d.x, P.z - d.z) < 30) { toast(`${d.i} ${d.n}(으)로 걸어가요`); walk(P, d.x, d.z, st ? () => turnTo(P, Math.atan2(st.x - P.x, st.z - P.z)) : d.f != null ? () => turnTo(P, d.f) : null); sendPos(P); return; }
-  const f = $('fade'); f.classList.remove('hide'); animIn(f, { o: 0 }, { o: 1 }, .35).then(() => { P.x = P.tx = d.x; P.z = P.tz = d.z; P.path = []; P.slide = null; P.walkCb = null; P.speed = 0; CAM.tx = d.x; CAM.tz = d.z; CAM.snap = true; CAM.ds = null; CAM.ty = .8 + ground(d.x, d.z); sendPos(P, d.x, d.z);
+  const f = $('fade'); f.classList.remove('hide'); animIn(f, { o: 0 }, { o: 1 }, .175).then(() => { P.x = P.tx = d.x; P.z = P.tz = d.z; P.path = []; P.slide = null; P.walkCb = null; P.speed = 0; CAM.tx = d.x; CAM.tz = d.z; CAM.snap = true; CAM.ds = null; CAM.ty = .8 + ground(d.x, d.z); sendPos(P, d.x, d.z);
     if (st) { P.ry = Math.atan2(st.x - P.x, st.z - P.z); CAM.yaw = P.ry + Math.PI; } else if (d.f != null) { P.ry = d.f; CAM.yaw = d.f + Math.PI; }
-    toast(`${d.i} ${d.n}에 왔어요`); animIn(f, { o: 1 }, { o: 0 }, .5, 'out', .15).then(() => f.classList.add('hide')); }); }
+    toast(`${d.i} ${d.n}에 왔어요`); animIn(f, { o: 1 }, { o: 0 }, .25, 'out', .15).then(() => f.classList.add('hide')); }); }
 /* ============ 성수 찍고 성호 긋기 — 손끝 적시기 · 이마→가슴→왼쪽 어깨→오른쪽 어깨 · 제대 향해 절 ============ */
 const HO = { step: 0, dip: 0, rip: [], pts: 0, hold: 0, down: false, mx: 0, my: 0, word: '', wordA: 0, bow: 0, done: 0 };
 const hoc = $('hoc'), hox = hoc.getContext('2d');
