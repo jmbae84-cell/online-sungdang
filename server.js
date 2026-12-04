@@ -472,55 +472,55 @@ const npcNY = wz => q((wz - MAP.z0) / (MAP.z1 - MAP.z0));
 const npcRand = (a, b) => a + crypto.randomInt(Math.max(1, b - a + 1));
 
 // 좌표는 index.html의 실제 자리(world m): 장의자 좌석 · 앞 장궤틀 · 촛불대 · 광장
-// 장의자 좌석: x ∈ {-5.3, -3.9, -2.5, 2.5, 3.9, 5.3} × z ∈ {-5, -2.7, -0.4, 1.9, 4.2, 6.5}  ·  장궤틀: 의자 z-0.6
+// 장의자 좌석(5줄): x ∈ {-5.7, -4.3, -2.9, 2.9, 4.3, 5.7} × z ∈ {-4.6, -2.0, .6, 3.2, 5.8}  ·  장궤틀: 의자 z-0.6  ·  앞 방석: x ∈ {±1.8, ±3.0, ±4.2} z = -8.2  ·  촛불대: (6.7, -9.3)
 const NPC_ROSTER = [
   /* ───── 성당 안 12명 ───── */
   { id: 'np1', nick: '안젤라', look: { c: 18, h: 1, o: 4, f: 0, e: 2 },   // 앞 장궤틀에 오래 무릎 꿇는 분
-    plan: [{ pose: 'kneel', at: [-3.0, -8.1], wait: [200, 330] },
-           { pose: 'pray',  at: [-3.0, -8.1], wait: [30, 60] }] },
+    plan: [{ pose: 'kneel', at: [-3.0, -8.2], wait: [200, 330] },
+           { pose: 'pray',  at: [-3.0, -8.2], wait: [30, 60] }] },
   { id: 'np2', nick: '요셉', look: { c: 3, h: 0, o: 0, f: 1, e: 0 }, flame: true,   // 장의자에 앉아 있다가 촛불 앞에 다녀오는 분
-    plan: [{ pose: 'bench', at: [-5.3, -0.4], wait: [240, 400] },
-           { pose: 'stand', at: [5.5, -7.0], wait: [30, 55] },
-           { pose: 'bench', at: [-5.3, -0.4], wait: [240, 400] }] },
+    plan: [{ pose: 'bench', at: [-5.7, .6], wait: [240, 400] },
+           { pose: 'stand', at: [6.2, -7.6], wait: [30, 55] },
+           { pose: 'bench', at: [-5.7, .6], wait: [240, 400] }] },
   { id: 'np3', nick: '마리아', look: { c: 24, h: 2, o: 2, f: 2, e: 4 },   // 앉았다가 문 밖 광장까지 나왔다 들어오는 분
-    plan: [{ pose: 'bench', at: [5.3, 1.9], wait: [180, 300] },
+    plan: [{ pose: 'bench', at: [5.7, 3.2], wait: [180, 300] },
            { pose: 'stand', at: [0, 9.0], wait: [8, 16] },
            { pose: 'stand', at: [0, 13.4], wait: [25, 50] },
            { pose: 'stand', at: [0, 9.0], wait: [8, 16] },
-           { pose: 'bench', at: [5.3, 1.9], wait: [180, 300] }] },
+           { pose: 'bench', at: [5.7, 3.2], wait: [180, 300] }] },
   { id: 'np4', nick: '바오로', look: { c: 8, h: 3, o: 1, f: 3, e: 1 },   // 촛불 곁에 서 있다가 장궤틀에 무릎 꿇는 분
-    plan: [{ pose: 'stand', at: [5.5, -7.0], wait: [50, 90] },
-           { pose: 'kneel', at: [1.8, -8.1], wait: [100, 170] },
+    plan: [{ pose: 'stand', at: [6.2, -7.6], wait: [50, 90] },
+           { pose: 'kneel', at: [1.8, -8.2], wait: [100, 170] },
            { pose: 'stand', at: [2.0, -6.4], wait: [10, 20] }] },
   { id: 'np5', nick: '글라라', look: { c: 12, h: 4, o: 5, f: 1, e: 3 },   // 가운데 통로를 천천히 걷는 분
-    plan: [{ pose: 'stand', at: [0, 7.5], wait: [10, 20] },
-           { pose: 'stand', at: [0, -5.6], wait: [15, 30] },
-           { pose: 'stand', at: [0, 7.5], wait: [10, 20] }] },
+    plan: [{ pose: 'stand', at: [0, 7.6], wait: [10, 20] },
+           { pose: 'stand', at: [0, -6.2], wait: [15, 30] },
+           { pose: 'stand', at: [0, 7.6], wait: [10, 20] }] },
   { id: 'np6', nick: '베네딕토', look: { c: 27, h: 1, o: 3, f: 0, e: 5 },   // 장의자에 앉아 장궤틀에 무릎 꿇었다 오는 분
-    plan: [{ pose: 'bench', at: [-3.9, 4.2], wait: [170, 280] },
-           { pose: 'kneel', at: [-3.9, 3.6], wait: [80, 140] },
-           { pose: 'bench', at: [-3.9, 4.2], wait: [170, 280] }] },
+    plan: [{ pose: 'bench', at: [-4.3, 5.8], wait: [170, 280] },
+           { pose: 'kneel', at: [-4.3, 5.2], wait: [80, 140] },
+           { pose: 'bench', at: [-4.3, 5.8], wait: [170, 280] }] },
   { id: 'np7', nick: '스콜라스티카', look: { c: 21, h: 2, o: 5, f: 2, e: 0 },   // 조용히 앉아 있다가 통로 끝까지 걷는 분
-    plan: [{ pose: 'bench', at: [3.9, -2.7], wait: [200, 320] },
+    plan: [{ pose: 'bench', at: [4.3, -2.0], wait: [200, 320] },
            { pose: 'stand', at: [0, 2.0], wait: [20, 40] },
-           { pose: 'bench', at: [3.9, -2.7], wait: [200, 320] }] },
+           { pose: 'bench', at: [4.3, -2.0], wait: [200, 320] }] },
   { id: 'np8', nick: '프란치스코', look: { c: 5, h: 3, o: 1, f: 1, e: 2 },   // 앞 장궤틀 오른쪽에 무릎 꿇는 분
-    plan: [{ pose: 'kneel', at: [3.0, -8.1], wait: [180, 300] },
-           { pose: 'pray',  at: [3.0, -8.1], wait: [30, 60] }] },
+    plan: [{ pose: 'kneel', at: [3.0, -8.2], wait: [180, 300] },
+           { pose: 'pray',  at: [3.0, -8.2], wait: [30, 60] }] },
   { id: 'np9', nick: '데레사', look: { c: 15, h: 5, o: 0, f: 3, e: 4 },   // 왼쪽 장의자에 혼자 오래 앉아 계신 분
-    plan: [{ pose: 'bench', at: [-5.3, 1.9], wait: [500, 900] }] },
+    plan: [{ pose: 'bench', at: [-5.7, -2.0], wait: [500, 900] }] },
   { id: 'np10', nick: '리타', look: { c: 29, h: 0, o: 2, f: 0, e: 1 },   // 뒤쪽 장의자에서 촛불대까지 다녀오는 분
-    plan: [{ pose: 'bench', at: [5.3, -5.0], wait: [150, 260] },
-           { pose: 'stand', at: [5.5, -7.0], wait: [40, 70] },
-           { pose: 'bench', at: [5.3, -5.0], wait: [150, 260] }] },
+    plan: [{ pose: 'bench', at: [5.7, -4.6], wait: [150, 260] },
+           { pose: 'stand', at: [6.2, -7.6], wait: [40, 70] },
+           { pose: 'bench', at: [5.7, -4.6], wait: [150, 260] }] },
   { id: 'np11', nick: '도미니코', look: { c: 10, h: 4, o: 4, f: 2, e: 5 },   // 제대 앞에서 뒤쪽까지 천천히 걷는 분
-    plan: [{ pose: 'stand', at: [0, -10.5], wait: [15, 25] },
+    plan: [{ pose: 'stand', at: [0, -9.2], wait: [15, 25] },
            { pose: 'stand', at: [0, 4.5], wait: [20, 35] },
-           { pose: 'stand', at: [0, -10.5], wait: [15, 25] }] },
+           { pose: 'stand', at: [0, -9.2], wait: [15, 25] }] },
   { id: 'np12', nick: '체칠리아', look: { c: 26, h: 2, o: 3, f: 1, e: 3 },   // 뒤쪽 장의자에 앉아 장궤틀에 잠깐 무릎 꿇는 분
-    plan: [{ pose: 'bench', at: [-2.5, 6.5], wait: [200, 340] },
-           { pose: 'kneel', at: [-2.5, 5.9], wait: [70, 120] },
-           { pose: 'bench', at: [-2.5, 6.5], wait: [200, 340] }] },
+    plan: [{ pose: 'bench', at: [-2.9, 5.8], wait: [200, 340] },
+           { pose: 'kneel', at: [-2.9, 5.2], wait: [70, 120] },
+           { pose: 'bench', at: [-2.9, 5.8], wait: [200, 340] }] },
 
   /* ───── 바깥 11명 (광장·카페·꽃밭·회랑·동굴·연못·사이프러스 길·모닥불) ───── */
   { id: 'np13', nick: '아녜스', look: { c: 14, h: 1, o: 5, f: 0, e: 4 }, cup: true,   // 카페에서 커피 한 잔
@@ -561,7 +561,7 @@ const NPC_ROSTER = [
 ];
 const NPC_DEF = new Map(NPC_ROSTER.map(d => [d.id, d]));
 
-const inPewArea = (x, z) => z > -6 && z < 7.4 && Math.abs(x) > 1.15 && Math.abs(x) < 6.45;
+const inPewArea = (x, z) => z > -5.4 && z < 6.4 && Math.abs(x) > 1.9 && Math.abs(x) < 6.7;
 // 장의자는 뚫고 걷지 않게: 가운데 통로(x=0)와 의자 줄을 따라 돌아간다 (index.html의 pewRoute와 같은 규칙)
 function npcPath(sx, sz, tx, tz) {
   const pts = []; let cx = sx, cz = sz;
@@ -569,10 +569,10 @@ function npcPath(sx, sz, tx, tz) {
   const go = (x, z) => { if (Math.abs(x - cx) < .05 && Math.abs(z - cz) < .05) return; pts.push([x, z]); cx = x; cz = z; };
   if (inPewArea(sx, sz)) go(0, sz);                                  // 의자에서 나올 땐 발밑 통로로
   if (inPewArea(tx, tz)) {                                           // 의자로 들어갈 땐 통로에서 그 줄로
-    if (cross(cx, cz, 0, tz)) go(0, cz <= -6 ? -6.4 : 7.6);
+    if (cross(cx, cz, 0, tz)) go(0, cz <= -6 ? -6.7 : 7.2);
     go(0, tz); go(tx, tz);
   } else {
-    if (cross(cx, cz, tx, tz)) go(0, cz <= -6 || tz <= -6 ? -6.4 : 7.6);   // 통로 끝을 돌아서
+    if (cross(cx, cz, tx, tz)) go(0, cz <= -6 || tz <= -6 ? -6.7 : 7.2);   // 통로 끝을 돌아서
     go(tx, tz);
   }
   return pts;
