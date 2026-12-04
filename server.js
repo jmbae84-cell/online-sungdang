@@ -524,8 +524,8 @@ const NPC_ROSTER = [
 
   /* ───── 바깥 11명 (광장·카페·꽃밭·회랑·동굴·연못·사이프러스 길·모닥불) ───── */
   { id: 'np13', nick: '아녜스', look: { c: 14, h: 1, o: 5, f: 0, e: 4 }, cup: true,   // 카페에서 커피 한 잔
-    plan: [{ pose: 'stand', at: [17, 16.6], wait: [150, 260] },
-           { pose: 'stand', at: [17.6, 17.2], wait: [60, 110] }] },
+    plan: [{ pose: 'stand', at: [17, 16.2], wait: [150, 260] },
+           { pose: 'stand', at: [17.7, 17.0], wait: [60, 110] }] },
   { id: 'np14', nick: '루치아', look: { c: 22, h: 0, o: 2, f: 2, e: 1 },   // 피크닉 자리에 앉아 쉬는 분
     plan: [{ pose: 'sit', at: [-17, 22], wait: [240, 420] },
            { pose: 'stand', at: [-16, 21], wait: [40, 80] }] },
@@ -534,17 +534,17 @@ const NPC_ROSTER = [
            { pose: 'stand', at: [0, 27], wait: [25, 50] },
            { pose: 'stand', at: [-4, 24], wait: [15, 30] }] },
   { id: 'np16', nick: '마르코', look: { c: 2, h: 4, o: 3, f: 1, e: 5 },   // 꽃밭 사이를 거니는 분
-    plan: [{ pose: 'stand', at: [-14, 7.6], wait: [25, 45] },
-           { pose: 'stand', at: [-16.5, 6.2], wait: [30, 60] }] },
+    plan: [{ pose: 'stand', at: [-14, 5.2], wait: [25, 45] },
+           { pose: 'stand', at: [-17.5, 1.5], wait: [30, 60] }] },
   { id: 'np17', nick: '안나', look: { c: 31, h: 5, o: 1, f: 0, e: 0 },   // 회랑 정원을 천천히 걷는 분
-    plan: [{ pose: 'stand', at: [0, -27], wait: [20, 40] },
-           { pose: 'stand', at: [-6, -27], wait: [30, 55] }] },
+    plan: [{ pose: 'stand', at: [0, -37], wait: [20, 40] },
+           { pose: 'stand', at: [-6, -37], wait: [30, 55] }] },
   { id: 'np18', nick: '엘리사벳', look: { c: 9, h: 2, o: 4, f: 2, e: 3 },   // 성모 동굴 앞에 무릎 꿇는 분
-    plan: [{ pose: 'kneel', at: [-64, 4], wait: [220, 380] },
-           { pose: 'pray',  at: [-64, 4], wait: [40, 80] }] },
+    plan: [{ pose: 'kneel', at: [-71, 4], wait: [220, 380] },
+           { pose: 'pray',  at: [-71, 4], wait: [40, 80] }] },
   { id: 'np19', nick: '세바스티아노', look: { c: 17, h: 1, o: 2, f: 3, e: 1 },   // 연못가를 거니는 분
-    plan: [{ pose: 'stand', at: [-30, 56], wait: [25, 45] },
-           { pose: 'stand', at: [-26, 52], wait: [25, 50] }] },
+    plan: [{ pose: 'stand', at: [-33, 56], wait: [25, 45] },
+           { pose: 'stand', at: [-36, 50], wait: [25, 50] }] },
   { id: 'np20', nick: '크리스토포로', look: { c: 4, h: 0, o: 5, f: 1, e: 4 },   // 사이프러스 길을 오래 걷는 분
     plan: [{ pose: 'stand', at: [0, 100], wait: [15, 30] },
            { pose: 'stand', at: [0, 92], wait: [20, 40] }] },
@@ -556,8 +556,8 @@ const NPC_ROSTER = [
            { pose: 'stand', at: [-8, 18], wait: [25, 45] },
            { pose: 'stand', at: [8, 16], wait: [25, 45] }] },
   { id: 'np23', nick: '마르타', look: { c: 1, h: 5, o: 3, f: 3, e: 0 }, cup: true,   // 카페에서 조용히 커피를 나누는 분
-    plan: [{ pose: 'stand', at: [18, 16.2], wait: [180, 300] },
-           { pose: 'stand', at: [17.2, 15.8], wait: [50, 90] }] },
+    plan: [{ pose: 'stand', at: [18, 15.8], wait: [180, 300] },
+           { pose: 'stand', at: [17.2, 15.2], wait: [50, 90] }] },
 ];
 const NPC_DEF = new Map(NPC_ROSTER.map(d => [d.id, d]));
 
