@@ -39,6 +39,7 @@ const CONFIG = {
   maxRooms: num(env.MAX_ROOMS, 20),   // 꽉 차면 자동으로 늘어나는 성당 수 상한 (산사의 '청연당 여러 서버'처럼)
   autoCap: num(env.AUTO_CAP, 300),    // 자동으로 연 성당 하나의 정원
   pingMs: 30000,
+  npcTotal: num(env.NPC_TOTAL, 5),    // 빛의 성당에 머무는 NPC 순례자 수 (사람+NPC 합쳐 이 수까지)
 };
 
 
@@ -141,7 +142,7 @@ function frame(opcode, payload) {
 
 function rawSend(c, buf) {
   const s = c.socket;
-  if (!s.writable || s.destroyed) return;
+  if (!s || !s.writable || s.destroyed) return;   // NPC(소켓 없음)에게는 조용히 넘어감
   if (s.writableLength > 64 * 1024) return kill(c);   // 느린 연결이 서버 메모리를 먹지 않게
   s.write(buf);
 }
@@ -282,6 +283,7 @@ function doJoin(c, m) {
     traces: (room.traces || []).filter(e => Date.now() - e.at < CONFIG.traceMs).map(e => [e.id, Date.now() - e.at]),
     embers: (room.embers || []).filter(e => e.until > Date.now()).map(e => [e.id, e.until - Date.now()]) });
   broadcast(room, { t: 'join', id: c.id, x: c.x, y: c.y, lit: false, nick: c.nick, pose: c.pose, look: c.look, count: room.members.size }, c);
+  syncNpcs(room);   // 사람이 들어온 만큼 NPC는 비켜 준다
   if (room.parade && room.parade.length) send(c, { t: 'parade_q', n: room.parade.length });
   if (c.ember) { for (const o of room.members.values()) if (o !== c) send(o, { t: 'ember_back', id: c.ember, to: c.id }); c.ember = null; }
 }
@@ -349,6 +351,13 @@ function doGift(c, m) {
   if (now - c.lastGift < CONFIG.giftCooldownMs) return send(c, { t: 'gift_wait' });
   c.lastGift = now;
   broadcast(c.room, { t: 'gift', from: c.id, to: to.id, k: m.k });
+  if (to.isNpc) {   // NPC도 받은 것을 조용히 받아 든다 (커피는 잔을, 그 밖엔 성호)
+    const room = c.room, npc = to;
+    setTimeout(() => { if (room.members.get(npc.id) !== npc) return;
+      const k = m.k === 'coffee' ? 'cup' : 'cross'; broadcast(room, { t: 'act', id: npc.id, k });
+      if (k === 'cup') setTimeout(() => { if (room.members.get(npc.id) === npc) broadcast(room, { t: 'act', id: npc.id, k: 'nocup' }); }, 45000).unref();
+    }, 700 + crypto.randomInt(600)).unref();
+  }
 }
 
 // 인사 나누기: '찬미 예수님' · '평화를 빕니다' 등. 받은 사람은 같은 인사로 답례(r=1)
@@ -361,6 +370,10 @@ function doGreet(c, m) {
   if (now - (c.lastGreet || 0) < CONFIG.greetCooldownMs) return send(c, { t: 'greet_wait' });
   c.lastGreet = now;
   broadcast(c.room, { t: 'greet', from: c.id, to: to.id, k: m.k, r: m.r ? 1 : 0 });
+  if (to.isNpc) {   // NPC는 잠깐 뒤에 같은 인사로 답례한다
+    const room = c.room;
+    setTimeout(() => { if (room.members.get(c.id) === c && room.members.get(to.id) === to) broadcast(room, { t: 'greet', from: to.id, to: c.id, k: m.k, r: 1 }); }, 900 + crypto.randomInt(900)).unref();
+  }
 }
 
 // 꽃 심기 (산사의 연등·기와처럼 마당에 남는다. 글은 받지 않음)
@@ -434,7 +447,8 @@ function leaveRoom(c) {
   if (ember) { room.embers = (room.embers || []).filter(e => e.until > now).slice(-29); room.embers.push({ id: c.id, until: c.litUntil, ip: c.ip }); }   // 떠난 사람의 촛불은 남은 시간 동안 계속 탐
   c.room = null; c.lit = false; c.cup = false;
   broadcast(room, { t: 'leave', id: c.id, count: room.members.size, ember });
-  if (room.members.size === 0) dropIfEmpty(room);
+  syncNpcs(room);   // 다 나갔으면 NPC가 다시 채운다
+  if (room.members.size === 0 && !localNpcs(room).length) dropIfEmpty(room);
   c.joinTimer = setTimeout(() => { if (!c.room) closeWs(c, 1008, 'join timeout'); }, CONFIG.joinTimeoutMs);
 }
 
@@ -447,10 +461,149 @@ function cleanup(c) {
   if (n <= 0) perIp.delete(c.ip); else perIp.set(c.ip, n);
 }
 
+/* ---------- 성당에 머무는 이들 (NPC 순례자) ----------
+   사람이 없어도 빛의 성당(peter)이 비어 보이지 않도록, 서버가 직접 걷고 앉고 기도한다.
+   - 사람이 들어오면 그 수만큼 조용히 비켜 주고(사람+NPC 합쳐 NPC_TOTAL명), 다 나가면 다시 채운다.
+   - 소켓이 없으므로 sockets·perIp·joinedTotal에는 들어가지 않는다 (사람 수는 그대로).
+   - 말풍선은 쓰지 않고, 누가 인사하면 같은 인사로 답례만 한다. */
+const NPC_ON = env.NPC !== '0';
+const NPC_LIMIT = Math.max(0, Math.min(5, Math.floor(CONFIG.npcTotal)));
+const NPC_SPEED = 1.1;   // 초당 1.1m — 천천히 걷는 사람
+const npcNX = wx => q((wx - MAP.x0) / (MAP.x1 - MAP.x0));
+const npcNY = wz => q((wz - MAP.z0) / (MAP.z1 - MAP.z0));
+const npcRand = (a, b) => a + crypto.randomInt(Math.max(1, b - a + 1));
+
+// 좌표는 index.html의 실제 자리(world m): 장의자 좌석 · 앞 장궤틀 · 촛불대 · 광장
+const NPC_ROSTER = [
+  { id: 'np1', nick: '안젤라', look: { c: 18, h: 1, o: 4, f: 0, e: 2 },   // 앞 장궤틀에 오래 무릎 꿇는 분
+    plan: [{ pose: 'kneel', at: [-3.0, -8.1], wait: [200, 330] },
+           { pose: 'pray',  at: [-3.0, -8.1], wait: [30, 60] }] },
+  { id: 'np2', nick: '요셉', look: { c: 3, h: 0, o: 0, f: 1, e: 0 }, flame: true,   // 장의자에 앉아 있다가 촛불 앞에 다녀오는 분
+    plan: [{ pose: 'bench', at: [-5.3, -0.4], wait: [240, 400] },
+           { pose: 'stand', at: [5.5, -7.0], wait: [30, 55] },
+           { pose: 'bench', at: [-5.3, -0.4], wait: [240, 400] }] },
+  { id: 'np3', nick: '마리아', look: { c: 24, h: 2, o: 2, f: 2, e: 4 },   // 앉았다가 광장까지 나왔다 들어오는 분
+    plan: [{ pose: 'bench', at: [5.3, 1.9], wait: [180, 300] },
+           { pose: 'stand', at: [0, 9.0], wait: [8, 16] },
+           { pose: 'stand', at: [0, 13.4], wait: [25, 50] },
+           { pose: 'stand', at: [0, 9.0], wait: [8, 16] },
+           { pose: 'bench', at: [5.3, 1.9], wait: [180, 300] }] },
+  { id: 'np4', nick: '바오로', look: { c: 8, h: 3, o: 1, f: 3, e: 1 },   // 촛불 곁에 서 있다가 장궤틀에 무릎 꿇는 분
+    plan: [{ pose: 'stand', at: [5.5, -7.0], wait: [50, 90] },
+           { pose: 'kneel', at: [1.8, -8.1], wait: [100, 170] },
+           { pose: 'stand', at: [2.0, -6.4], wait: [10, 20] }] },
+  { id: 'np5', nick: '글라라', look: { c: 12, h: 4, o: 5, f: 1, e: 3 },   // 성당과 광장 사이를 천천히 걷는 분
+    plan: [{ pose: 'stand', at: [0, 13.4], wait: [15, 30] },
+           { pose: 'stand', at: [-2.2, 16.6], wait: [20, 40] },
+           { pose: 'stand', at: [0, 12.0], wait: [10, 20] },
+           { pose: 'stand', at: [0, 7.5], wait: [12, 24] },
+           { pose: 'stand', at: [0, -5.6], wait: [20, 40] },
+           { pose: 'stand', at: [0, 7.5], wait: [12, 24] }] },
+];
+const NPC_DEF = new Map(NPC_ROSTER.map(d => [d.id, d]));
+
+const inPewArea = (x, z) => z > -6 && z < 7.4 && Math.abs(x) > 1.15 && Math.abs(x) < 6.45;
+// 장의자는 뚫고 걷지 않게: 가운데 통로(x=0)와 의자 줄을 따라 돌아간다 (index.html의 pewRoute와 같은 규칙)
+function npcPath(sx, sz, tx, tz) {
+  const pts = []; let cx = sx, cz = sz;
+  const cross = (ax, az, bx, bz) => { for (let k = 0; k <= 12; k++) if (inPewArea(ax + (bx - ax) * k / 12, az + (bz - az) * k / 12)) return true; return false; };
+  const go = (x, z) => { if (Math.abs(x - cx) < .05 && Math.abs(z - cz) < .05) return; pts.push([x, z]); cx = x; cz = z; };
+  if (inPewArea(sx, sz)) go(0, sz);                                  // 의자에서 나올 땐 발밑 통로로
+  if (inPewArea(tx, tz)) {                                           // 의자로 들어갈 땐 통로에서 그 줄로
+    if (cross(cx, cz, 0, tz)) go(0, cz <= -6 ? -6.4 : 7.6);
+    go(0, tz); go(tx, tz);
+  } else {
+    if (cross(cx, cz, tx, tz)) go(0, cz <= -6 || tz <= -6 ? -6.4 : 7.6);   // 통로 끝을 돌아서
+    go(tx, tz);
+  }
+  return pts;
+}
+
+function npcAdd(def, room) {
+  const st = def.plan[0], now = Date.now();
+  const npc = { id: def.id, isNpc: true, socket: null, ip: 'npc', nick: def.nick, look: def.look,
+    wx: st.at[0], wz: st.at[1], pose: st.pose, cup: false, plan: 0, path: [], lastAct: 0,
+    lit: !!def.flame, litUntil: def.flame ? now + CONFIG.candleLifeMs : 0,
+    nextT: now + npcRand(5000, 18000) };
+  npc.x = npcNX(npc.wx); npc.y = npcNY(npc.wz);
+  room.members.set(npc.id, npc);
+  broadcast(room, { t: 'join', id: npc.id, x: npc.x, y: npc.y, lit: npc.lit, nick: npc.nick, pose: npc.pose, look: npc.look, count: room.members.size });
+}
+function npcRemove(npc, room) {
+  room.members.delete(npc.id); room.dirty.delete(npc.id);
+  broadcast(room, { t: 'leave', id: npc.id, count: room.members.size, ember: 0 });
+}
+function realIn(room) { let n = 0; for (const m of room.members.values()) if (!m.isNpc) n++; return n; }
+function localNpcs(room) { const a = []; for (const m of room.members.values()) if (m.isNpc) a.push(m); return a; }
+
+// 사람이 드나들 때: 잠깐 뒤에 사람 수에 맞춰 NPC를 채우거나 비켜 준다 (한 번에 하나씩, 몰아 바뀌지 않게)
+function syncNpcs(room) {
+  if (room.id !== 'peter' || !NPC_ON || room.npcTimer) return;
+  room.npcTimer = setTimeout(() => { room.npcTimer = null; fillNpcs(room); }, 2500);
+  if (room.npcTimer.unref) room.npcTimer.unref();
+}
+function fillNpcs(room) {
+  if (!NPC_ON || room.id !== 'peter') return;
+  const want = Math.max(0, NPC_LIMIT - realIn(room));
+  const have = localNpcs(room);
+  while (have.length > want) npcRemove(have.pop(), room);
+  for (const def of NPC_ROSTER) {
+    if (localNpcs(room).length >= want) break;
+    if (room.members.has(def.id)) continue;
+    npcAdd(def, room);
+  }
+}
+
+// 그 자리에 사람이 앉아 있으면 NPC는 그 자리를 비켜 다음 자리로 간다
+function npcSpotBusy(room, st) {
+  for (const o of room.members.values()) { if (o.isNpc) continue; const p = wpos(o); if (Math.hypot(p[0] - st.at[0], p[1] - st.at[1]) < .6) return true; }
+  return false;
+}
+function npcPose(m, room, pose) {
+  if (m.pose === pose) return;
+  m.pose = pose;
+  broadcast(room, { t: 'act', id: m.id, k: pose });
+}
+function npcWait(m, st, now) { m.nextT = now + npcRand(st.wait[0], st.wait[1]) * 1000; }
+function npcNext(m, room, now) {
+  const def = NPC_DEF.get(m.id); if (!def) return;
+  const n = def.plan.length;
+  for (let i = 1; i <= n; i++) {
+    const idx = (m.plan + i) % n, st = def.plan[idx];
+    if (st.pose !== 'stand' && npcSpotBusy(room, st)) continue;   // 누가 앉아 있으면 다음 자리
+    m.plan = idx;
+    const path = npcPath(m.wx, m.wz, st.at[0], st.at[1]);
+    if (!path.length) { npcPose(m, room, st.pose); npcWait(m, st, now); return; }
+    npcPose(m, room, 'stand');                                    // 일어나서 천천히 걷는다
+    m.path = path; m.nextT = now + 120000;                        // 걷는 동안의 안전장치
+    return;
+  }
+  m.nextT = now + 30000;   // 갈 자리가 다 찼으면 잠시 뒤 다시
+}
+// 0.5초마다: 걷고, 도착하면 앉거나 기도하고, 시간이 되면 다음 자리로
+function npcTick(room, now) {
+  if (!NPC_ON || room.id !== 'peter') return;
+  const dt = CONFIG.tickMs / 1000;
+  for (const m of room.members.values()) {
+    if (!m.isNpc) continue;
+    if (m.path.length) {
+      let move = NPC_SPEED * dt;
+      while (move > 0 && m.path.length) {
+        const [tx, tz] = m.path[0], dx = tx - m.wx, dz = tz - m.wz, d = Math.hypot(dx, dz);
+        if (d <= move) { m.wx = tx; m.wz = tz; m.path.shift(); move -= d; }
+        else { m.wx += dx / d * move; m.wz += dz / d * move; move = 0; }
+      }
+      m.x = npcNX(m.wx); m.y = npcNY(m.wz); room.dirty.add(m.id);   // 서버가 옮긴 자리를 사람 화면에도
+      if (!m.path.length) { const st = NPC_DEF.get(m.id).plan[m.plan]; npcPose(m, room, st.pose); npcWait(m, st, now); }
+    } else if (now >= m.nextT) npcNext(m, room, now);
+  }
+}
+
 // 위치는 변한 사람만 모아서 0.5초마다 한 번 전송. 촛불은 시간이 지나면 꺼짐.
 setInterval(() => {
   const now = Date.now();
   for (const room of ROOMS) {
+    npcTick(room, now);
     if (room.dirty.size) {
       const u = [];
       for (const id of room.dirty) { const m = room.members.get(id); if (m) u.push([m.id, m.x, m.y]); }
@@ -473,4 +626,5 @@ setInterval(() => {
 
 server.listen(CONFIG.port, () => {
   console.log(`온라인 성당 서버 시작: http://localhost:${CONFIG.port}  (전체 ${CONFIG.maxTotal}명, 주소당 ${CONFIG.maxPerIp}연결)`);
+  if (NPC_ON) { const r = ROOM_BY_ID.get('peter'); if (r) fillNpcs(r); console.log(`빛의 성당에 머무는 순례자 ${NPC_LIMIT}명 (사람이 들어오면 비켜 줍니다)`); }
 });
