@@ -68,7 +68,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 
 #hud>.top,#hud>.dock{display:none!important}
 /* v29: 가상 조이스틱은 기본이 오른쪽 아래 · 화면을 거의 가리지 않게 작게(72px) — 메뉴에서 왼쪽으로 바꿀 수 있어요. 조이스틱 밖은 그대로 끌어서 둘러보기 */
-#joy{position:absolute;right:16px;bottom:calc(170px + var(--sb));width:72px;height:72px;border-radius:50%;z-index:11;touch-action:none;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.14),rgba(30,22,50,.30) 72%);border:1px solid rgba(255,255,255,.24);box-shadow:0 4px 14px rgba(8,6,18,.22),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.9}
+#joy{position:absolute;right:14px;bottom:calc(78px + var(--sb));width:72px;height:72px;border-radius:50%;z-index:11;touch-action:none;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.14),rgba(30,22,50,.30) 72%);border:1px solid rgba(255,255,255,.24);box-shadow:0 4px 14px rgba(8,6,18,.22),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.9}
 #joy::after{content:'';position:absolute;inset:16px;border-radius:50%;border:1px dashed rgba(255,255,255,.16);pointer-events:none}
 #joyKnob{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.8),rgba(232,199,122,.5));box-shadow:0 1px 6px rgba(0,0,0,.3);pointer-events:none}
 @media (pointer:fine){#joy{opacity:.6}}
