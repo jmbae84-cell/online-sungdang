@@ -67,13 +67,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #hud.sled .actBtn,#hud.sled #actAlt,#hud.sled #chatFab,#hud.sled #h2L,#hud.sled #h2Cap,#hud.sled #ckChip{display:none!important}
 
 #hud>.top,#hud>.dock{display:none!important}
-/* v28: 왼쪽 아래 가상 조이스틱 (엷은 유리) — 오른쪽 드래그는 그대로 둘러보기 */
-#joy{position:absolute;left:14px;bottom:calc(86px + var(--sb));width:112px;height:112px;border-radius:50%;z-index:11;touch-action:none;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.14),rgba(30,22,50,.30) 72%);border:1px solid rgba(255,255,255,.24);box-shadow:0 6px 20px rgba(8,6,18,.24),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.92}
-#joy::after{content:'';position:absolute;inset:25px;border-radius:50%;border:1px dashed rgba(255,255,255,.16);pointer-events:none}
-#joyKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.8),rgba(232,199,122,.5));box-shadow:0 2px 10px rgba(0,0,0,.3);pointer-events:none}
+/* v29: 가상 조이스틱은 기본이 오른쪽 아래 · 화면을 거의 가리지 않게 작게(72px) — 메뉴에서 왼쪽으로 바꿀 수 있어요. 조이스틱 밖은 그대로 끌어서 둘러보기 */
+#joy{position:absolute;right:16px;bottom:calc(170px + var(--sb));width:72px;height:72px;border-radius:50%;z-index:11;touch-action:none;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.14),rgba(30,22,50,.30) 72%);border:1px solid rgba(255,255,255,.24);box-shadow:0 4px 14px rgba(8,6,18,.22),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.9}
+#joy::after{content:'';position:absolute;inset:16px;border-radius:50%;border:1px dashed rgba(255,255,255,.16);pointer-events:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.8),rgba(232,199,122,.5));box-shadow:0 1px 6px rgba(0,0,0,.3);pointer-events:none}
 @media (pointer:fine){#joy{opacity:.6}}
 #hud.sled #joy,#hud.ward #joy{display:none!important}
-@media (min-width:760px){#joy{left:calc(50% - 330px);bottom:calc(80px + var(--sb))}}
+body.joyL #joy{left:14px;right:auto}   /* 메뉴에서 왼손 모드 */
+@media (min-width:760px){#joy{right:calc(50% - 330px)}body.joyL #joy{left:calc(50% - 330px);right:auto}}
 #hud.inn #h2Dock{grid-template-columns:repeat(4,1fr)}
 #hud.inn #dkTrash{display:none}
 #h2L{position:absolute;left:12px;top:calc(10px + var(--st));display:flex;flex-direction:column;gap:6px;z-index:9;pointer-events:none}#h2L>*{pointer-events:auto}
@@ -111,6 +112,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #hud .sheet{bottom:calc(116px + var(--sb))!important;max-height:calc(100% - 252px - var(--sb) - var(--st))!important;overflow:auto;overscroll-behavior:contain}
 #hud.sheetUp #h2Pills{opacity:.0;pointer-events:none}
 #chatFab{top:auto!important;bottom:calc(214px + var(--sb))!important;left:12px;right:auto!important}   /* v28: 조이스틱 위로 */
+body.joyL #chatFab{bottom:calc(248px + var(--sb))!important}   /* v29: 조이스틱이 왼쪽으로 오면 대화 버튼은 그 위로 */
 
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
@@ -474,7 +476,7 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
     <div class="wp hide" data-p="1"><p class="wl">머리</p><div class="wopts" id="wdHead"></div><p class="wl">옷</p><div class="wopts" id="wdOut"></div></div>
     <div class="wp hide" data-p="2"><p class="wl">얼굴</p><div class="wopts" id="wdFace"></div><p class="wl">귀 색</p><div class="wpal small" id="wdEar"></div></div></div>
   <div id="menuSheet" class="sheet glass hide"><h3>메뉴 <button class="shX">닫기</button></h3>
-    <div class="mrow"><button id="mAsk"><i>✉️</i><span><b>문의·소식</b><small>스레드 @online_sungdang</small></span></button><button id="mSnd"><i>🔊</i><span><b>소리 켜기/끄기</b><small id="mSndS">켜져 있어요</small></span></button>
+    <div class="mrow"><button id="mAsk"><i>✉️</i><span><b>문의·소식</b><small>스레드 @online_sungdang</small></span></button><button id="mSnd"><i>🔊</i><span><b>소리 켜기/끄기</b><small id="mSndS">켜져 있어요</small></span></button><button id="mJoy" aria-pressed="false"><i>🕹️</i><span><b>조이스틱 위치</b><small id="mJoyS">오른쪽 (오른손)</small></span></button>
     <button id="mSet"><i>⚙️</i><span><b>설정</b><small>소리 크기·대화·시간대·보는 방식</small></span></button><button id="mRoom"><i>⛪</i><span><b>다른 성당</b><small>방 고르기로 가요</small></span></button><button id="mLeave" class="warn"><i>🚪</i><span><b>나가기</b><small>한 번 더 누르면 나가요</small></span></button></div></div>
   <div id="praySheet" class="sheet glass hide"><h3>기도 <button class="shX">닫기</button></h3>
     <div class="tiles"><button class="tile" data-p="hands"><i>🙏</i>손 모으기</button><button class="tile" data-p="rosary"><i>📿</i>묵주</button><button class="tile" data-p="sit"><i>🪑</i>앉아서 쉬기</button><button class="tile" data-p="kneel"><i>✝️</i>무릎 꿇기</button><button class="tile" data-p="together"><i>🕊️</i>함께 바치기</button><button class="tile" data-p="confess"><i>💜</i>마음 고백소</button><button class="tile" data-p="quiet"><i>🌙</i>고요히 쉬기</button></div></div>
@@ -1227,7 +1229,7 @@ const S3 = { objs: [], dyn: [], glows: [], rays: [], lamps: [], rose: [], ups: [
 const aoAt = (x, z, rx, rz, k = .5, ry = 0, rect = 0, y = null) => S3.ao.push([x, z, rx, rz, k, ry, rect, y]);
 const BOOTHS = [], KNEEL_SPOTS = [], RACK = { x: 9.7, z: -11.6, slots: [] }, PICNIC = [], CAFE = { x: 17, z: 15.4 };
 const TRASH = { x: 6.5, z: 15.5 };
-const RINK = { x: 60, z: 38, r: 17 };   // v28: 원형 얼음 썰매장 (광장 동쪽 · 열주 회랑 바깥 평지 · 언덕·나무와 겹치지 않는 자리)
+const RINK = { x: 60, z: 38, r: 17, clear: 19.5 };   // v28: 원형 얼음 썰매장 (광장 동쪽 · 열주 회랑 바깥 평지 · 언덕·나무와 겹치지 않는 자리) / v29: clear 안쪽에는 나무를 두지 않음
 const HOLY = [];   // 성당 문 안쪽 양옆 성수대
 const GARDEN = { x0: -22, x1: -12, z0: -8, z1: 6 };
 const LOOP = [[-17.6, -20.5], [-27, -9], [-28, 10], [-24, 30], [-8, 37], [8, 37], [24, 30], [28, 10], [27, -9], [17.6, -20.5], [0, -31.2]];   // 마지막은 성당 뒤 반원 앱스를 돌아감 (v28: 넓어진 성당에 맞춰 바깥으로)
@@ -1282,7 +1284,9 @@ function mountainObj() { const P = [], N = [], U = [], I = [], C = [], seg = 160
   const o = obj(customGeo(P, N, U, I), [0, 0, 0], [1, 1, 1], [1, 1, 1], { tex: T.rock, big: true, noCull: true }); o.vcol = new Float32Array(C); return o; }
 // 나무: 우산소나무(로마) · 사이프러스 · 활엽수 · 꽃나무 · 버드나무
 const leafC = (p, sc, tint, r, uv = [2, 2]) => { const g = G.clumps[Math.floor(r() * 4)], o = obj(g, p, sc, tint, { tex: T.leaves, uvS: uv, r: [0, r() * 6.28, 0] }); o.vcol = g.C; return o; };
-function tree(x, z, s, kind) { const y = ground(x, z), r = rnd(hash(x + ',' + z)); aoAt(x, z, s * (kind === 'cypress' ? .75 : kind === 'pine' ? 1.25 : 1.05), s * (kind === 'cypress' ? .75 : kind === 'pine' ? 1.25 : 1.05), .5);
+function tree(x, z, s, kind) {
+  if (WINTER.on && Math.hypot(x - RINK.x, z - RINK.z) < RINK.clear) return;   // v29: 얼음 썰매장 둘레(반경 19.5m) 안에는 나무·사이프러스를 두지 않음 — 얼음판이 100% 비도록
+  const y = ground(x, z), r = rnd(hash(x + ',' + z)); aoAt(x, z, s * (kind === 'cypress' ? .75 : kind === 'pine' ? 1.25 : 1.05), s * (kind === 'cypress' ? .75 : kind === 'pine' ? 1.25 : 1.05), .5);
   if (kind === 'pine') { obj(G.cyl, [x, y + 3.2 * s, z], [.5 * s, 6.4 * s, .5 * s], [1, 1, 1], { tex: T.bark, uvS: [1, 3], r: [(r() - .5) * .12, 0, (r() - .5) * .12] });
     for (let i = 0; i < 8; i++) { const a = i * .9 + r(), d = i ? (1.3 + r() * 1.1) * s : 0; leafC([x + Math.cos(a) * d, y + (6.5 + r() * .7) * s, z + Math.sin(a) * d], [3.2 * s, 1.35 * s, 3.2 * s].map(v => v * (i ? .7 + r() * .25 : 1.05)), [.9, .95, .85], r, [2, 1]); } return; }
   if (kind === 'cypress') { obj(G.cyl, [x, y + .6 * s, z], [.3 * s, 1.2 * s, .3 * s], [1, 1, 1], { tex: T.bark });
@@ -2528,7 +2532,7 @@ function rtSend(o) {
 
 /* ============ 5. 조작 ============ */
 let KEYS = () => {};
-const JOY = { x: 0, y: 0, on: false };   // 화면 왼쪽 아래 가상 조이스틱 + PC 키보드(WASD·화살표)
+const JOY = { x: 0, y: 0, on: false };   // 화면 아래(기본 오른쪽) 가상 조이스틱 + PC 키보드(WASD·화살표)
 (() => {
   /* 화면 조작 (휴대폰·PC 같음): 끌면 둘러보기 · 두 손가락은 확대·축소 · 톡 누르면 그곳까지 걸어감 (걷기는 누르기로만)
      "톡"은 10px 안에서 0.8초 안에 뗀 것만 → 끌거나, 길게 누르거나, 두 손가락을 썼다면 걷지 않음 */
@@ -2569,9 +2573,10 @@ const JOY = { x: 0, y: 0, on: false };   // 화면 왼쪽 아래 가상 조이�
     if (Math.hypot(jx - P.x, jz - P.z) > .02) { P.path = []; P.walkCb = null; P.slide = null; P.tx = jx; P.tz = jz; P._joyWas = 1; }
     if (performance.now() - lastSend > 450) { lastSend = performance.now(); sendPos(P); } };
 })();
-/* v28: 가상 조이스틱 — 왼쪽 아래 유리 원판. 끌면 그 방향으로 걸어가고, 톡 누르면 그 자리로 걸어가는 기존 조작도 그대로 */
-(() => { const el = $('joy'), knob = $('joyKnob'); let pid = null; const R = 36;
-  const set = (dx, dy) => { const d = Math.hypot(dx, dy) || 1e-6, k = Math.min(1, R / d); JOY.x = dx * k / R; JOY.y = dy * k / R; knob.style.transform = `translate(${dx * k}px,${dy * k}px)`; };
+/* v29: 가상 조이스틱 — 오른쪽 아래 유리 원판(왼손 모드면 왼쪽 아래). 끌면 그 방향으로 걸어가고, 조이스틱 밖을 탭하면 그 자리로 걸어가는 기존 조작도 그대로 */
+(() => { const el = $('joy'), knob = $('joyKnob'); let pid = null; const R = 22, SENS = 36;   // R: 작은 원판(72px)에서 손잡이가 움직이는 반경 · SENS: 걷기 감도(예전 112px 때와 같게)
+  const set = (dx, dy) => { const d = Math.hypot(dx, dy) || 1e-6, k = Math.min(1, R / d), s = Math.min(1, d / SENS) / d;
+    JOY.x = dx * s; JOY.y = dy * s; knob.style.transform = `translate(${dx * k}px,${dy * k}px)`; };
   const pos = e => { const r = el.getBoundingClientRect(); return [e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)]; };
   el.addEventListener('pointerdown', e => { if (SLED.on) return; e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (x) {} SND.init(); pid = e.pointerId; JOY.on = true; const [dx, dy] = pos(e); set(dx, dy); });
   el.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; e.preventDefault(); const [dx, dy] = pos(e); set(dx, dy); });
@@ -2781,12 +2786,19 @@ function placeTidy() { const vis = PLACES.filter(p => p.el && p._d != null && +p
   setInterval(() => { const o = S.room && top(); if (o && !pushed) { try { history.pushState({ sd: 1 }, ''); pushed = true; } catch (e) {} } else if (!o && pushed) back(); }, 250);
   addEventListener('popstate', () => { if (skip) { skip--; return; } if (!pushed) return; pushed = false; const o = top(); if (o) { SND.click(800); o[1](); } }); })();
 setInterval(() => $('chatFab').classList.toggle('alone', people.size < 2 && !CHAT.unread), 1000);   // v23: 혼자일 땐 '대화' 버튼을 숨겨 화면을 가리지 않게
+/* v29: 조이스틱 손 위치 — 오른쪽(기본) / 왼쪽, 고른 값은 이 기기에 기억 */
+const joySide = () => store.get('joySide', 'right') === 'left' ? 'left' : 'right';
+function joySideUI() { const l = joySide() === 'left'; document.body.classList.toggle('joyL', l);
+  const s = $('mJoyS'); if (s) s.textContent = l ? '왼쪽 (왼손)' : '오른쪽 (오른손)'; const b = $('mJoy'); if (b) b.setAttribute('aria-pressed', l ? 'true' : 'false'); }
+joySideUI();
 /* ===== v24 HUD 동작 ===== */
 (() => { const on = (id, f) => { const e = $(id); if (e) e.onclick = ev => { ev.stopPropagation(); SND.init(); SND.click(1100); f(ev); }; };
   on('askBtn', () => openSheet('menuSheet')); on('locB', () => openSheet('restSheet'));
   document.querySelectorAll('.sheet .shX').forEach(b => b.onclick = () => closeSheets());
   on('mAsk', () => { closeSheets(); toast('스레드 @online_sungdang 으로 편하게 남겨 주세요 🙏', 3600); });
   on('mSnd', () => { $('soundBtn').click(); $('mSndS').textContent = SND.on ? '켜져 있어요' : '꺼져 있어요'; });
+  on('mJoy', () => { const n = joySide() === 'left' ? 'right' : 'left'; store.set('joySide', n); joySideUI();
+    toast(n === 'left' ? '🕹️ 조이스틱을 왼쪽 아래로 옮겼어요' : '🕹️ 조이스틱을 오른쪽 아래로 옮겼어요', 2000); });
   on('mSet', () => { closeSheets(); setTimeout(() => $('setBtn').click(), 60); });
   on('mRoom', () => armTwice($('mRoom'), '한 번 더 누르면 다른 성당을 골라요', () => { closeSheets(); send({ t: 'leave' }); leave(); }));
   on('mLeave', () => armTwice($('mLeave'), '한 번 더 누르면 성당을 나가요', () => { closeSheets(); send({ t: 'leave' }); leave(); }));
