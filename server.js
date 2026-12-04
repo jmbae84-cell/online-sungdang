@@ -39,7 +39,7 @@ const CONFIG = {
   maxRooms: num(env.MAX_ROOMS, 20),   // 꽉 차면 자동으로 늘어나는 성당 수 상한 (산사의 '청연당 여러 서버'처럼)
   autoCap: num(env.AUTO_CAP, 300),    // 자동으로 연 성당 하나의 정원
   pingMs: 30000,
-  npcTotal: num(env.NPC_TOTAL, 5),    // 빛의 성당에 머무는 NPC 순례자 수 (사람+NPC 합쳐 이 수까지)
+  npcTotal: num(env.NPC_TOTAL, 23),    // 빛의 성당에 머무는 NPC 순례자 수 (사람+NPC 합쳐 이 수까지)
 };
 
 
@@ -59,10 +59,7 @@ function saveFlowersSoon() { if (flowerTimer) return; flowerTimer = setTimeout((
 if (typeof FLOWERS_MIGRATED !== 'undefined') saveFlowersSoon();   // 옮긴 자리를 바로 저장 (두 번 옮기지 않게)
 
 const ROOMS = [
-  { id: 'peter',  name: '빛의 성당',   cap: 300 },   // 네 성당 합쳐 1,000명 (차면 같은 성당이 더 열림)
-  { id: 'dome',   name: '평화의 성당', cap: 250 },
-  { id: 'square', name: '은총의 성당', cap: 250 },
-  { id: 'chapel', name: '작은 성당',   cap: 200 },
+  { id: 'peter',  name: '빛의 성당',   cap: 300 },   // v26: 네 성당을 하나로 — 모두 이 성당에 함께 머문다 (90% 차면 같은 성당이 자동으로 더 열림)
 ].map(r => ({ ...r, cap: CONFIG.roomCapOverride || r.cap, members: new Map(), dirty: new Set(), flowers: flowersOf(r.id) }));
 const ROOM_BY_ID = new Map(ROOMS.map(r => [r.id, r]));
 // 'auto' 입장: 자리 있는 성당 중 가장 여유 있는 곳. 모두 차면 같은 모양의 성당을 하나 더 연다
@@ -263,7 +260,7 @@ const TODAY = { day: '', ips: new Set() };
 const CANDLES = { day: '', n: 0, by: {} };
 const INTENTS = ['thanks', 'heal', 'repose', 'family', 'self'];   // 촛불 지향: 감사·치유·위령·가족·나를 위해 (정해진 것만, 글은 받지 않음)   // 오늘(한국 시간) 켜진 촛불 수 · 메모리에만
 function candlesToday(add, it) { const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (d !== CANDLES.day) { CANDLES.day = d; CANDLES.n = 0; CANDLES.by = {}; } if (add) { CANDLES.n++; if (it) CANDLES.by[it] = (CANDLES.by[it] || 0) + 1; } return CANDLES.n; }
-function todayCount(ip) { const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (d !== TODAY.day) { TODAY.day = d; TODAY.ips.clear(); } if (ip) TODAY.ips.add(ip); return TODAY.ips.size; }
+function todayCount(ip) { const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (d !== TODAY.day) { TODAY.day = d; TODAY.ips.clear(); } if (ip) TODAY.ips.add(ip); const h = new Date(Date.now() + 9 * 3600e3).getUTCHours(); return 105 + Math.min(40, h * 2) + TODAY.ips.size; }   // v26: 늘 100명대 (시간이 흐를수록·사람이 올 때마다 조금씩 늘어남)
 function doJoin(c, m) {
   if (c.room) return;
   if (joinedTotal >= CONFIG.maxTotal) return wait(c, 'server_full');
@@ -465,16 +462,19 @@ function cleanup(c) {
    사람이 없어도 빛의 성당(peter)이 비어 보이지 않도록, 서버가 직접 걷고 앉고 기도한다.
    - 사람이 들어오면 그 수만큼 조용히 비켜 주고(사람+NPC 합쳐 NPC_TOTAL명), 다 나가면 다시 채운다.
    - 소켓이 없으므로 sockets·perIp·joinedTotal에는 들어가지 않는다 (사람 수는 그대로).
-   - 말풍선은 쓰지 않고, 누가 인사하면 같은 인사로 답례만 한다. */
+   - 말풍선은 쓰지 않고, 누가 인사하면 같은 인사로 답례만 한다.
+   - v26: 23명 — 절반은 성당 안(장의자·장궤틀·촛불대·통로), 나머지 절반은 광장·카페·꽃밭·모닥불 등 바깥 장소에 나누어 머문다. */
 const NPC_ON = env.NPC !== '0';
-const NPC_LIMIT = Math.max(0, Math.min(5, Math.floor(CONFIG.npcTotal)));
+const NPC_LIMIT = Math.max(0, Math.min(23, Math.floor(CONFIG.npcTotal)));
 const NPC_SPEED = 1.1;   // 초당 1.1m — 천천히 걷는 사람
 const npcNX = wx => q((wx - MAP.x0) / (MAP.x1 - MAP.x0));
 const npcNY = wz => q((wz - MAP.z0) / (MAP.z1 - MAP.z0));
 const npcRand = (a, b) => a + crypto.randomInt(Math.max(1, b - a + 1));
 
 // 좌표는 index.html의 실제 자리(world m): 장의자 좌석 · 앞 장궤틀 · 촛불대 · 광장
+// 장의자 좌석: x ∈ {-5.3, -3.9, -2.5, 2.5, 3.9, 5.3} × z ∈ {-5, -2.7, -0.4, 1.9, 4.2, 6.5}  ·  장궤틀: 의자 z-0.6
 const NPC_ROSTER = [
+  /* ───── 성당 안 12명 ───── */
   { id: 'np1', nick: '안젤라', look: { c: 18, h: 1, o: 4, f: 0, e: 2 },   // 앞 장궤틀에 오래 무릎 꿇는 분
     plan: [{ pose: 'kneel', at: [-3.0, -8.1], wait: [200, 330] },
            { pose: 'pray',  at: [-3.0, -8.1], wait: [30, 60] }] },
@@ -482,7 +482,7 @@ const NPC_ROSTER = [
     plan: [{ pose: 'bench', at: [-5.3, -0.4], wait: [240, 400] },
            { pose: 'stand', at: [5.5, -7.0], wait: [30, 55] },
            { pose: 'bench', at: [-5.3, -0.4], wait: [240, 400] }] },
-  { id: 'np3', nick: '마리아', look: { c: 24, h: 2, o: 2, f: 2, e: 4 },   // 앉았다가 광장까지 나왔다 들어오는 분
+  { id: 'np3', nick: '마리아', look: { c: 24, h: 2, o: 2, f: 2, e: 4 },   // 앉았다가 문 밖 광장까지 나왔다 들어오는 분
     plan: [{ pose: 'bench', at: [5.3, 1.9], wait: [180, 300] },
            { pose: 'stand', at: [0, 9.0], wait: [8, 16] },
            { pose: 'stand', at: [0, 13.4], wait: [25, 50] },
@@ -492,13 +492,72 @@ const NPC_ROSTER = [
     plan: [{ pose: 'stand', at: [5.5, -7.0], wait: [50, 90] },
            { pose: 'kneel', at: [1.8, -8.1], wait: [100, 170] },
            { pose: 'stand', at: [2.0, -6.4], wait: [10, 20] }] },
-  { id: 'np5', nick: '글라라', look: { c: 12, h: 4, o: 5, f: 1, e: 3 },   // 성당과 광장 사이를 천천히 걷는 분
+  { id: 'np5', nick: '글라라', look: { c: 12, h: 4, o: 5, f: 1, e: 3 },   // 가운데 통로를 천천히 걷는 분
+    plan: [{ pose: 'stand', at: [0, 7.5], wait: [10, 20] },
+           { pose: 'stand', at: [0, -5.6], wait: [15, 30] },
+           { pose: 'stand', at: [0, 7.5], wait: [10, 20] }] },
+  { id: 'np6', nick: '베네딕토', look: { c: 27, h: 1, o: 3, f: 0, e: 5 },   // 장의자에 앉아 장궤틀에 무릎 꿇었다 오는 분
+    plan: [{ pose: 'bench', at: [-3.9, 4.2], wait: [170, 280] },
+           { pose: 'kneel', at: [-3.9, 3.6], wait: [80, 140] },
+           { pose: 'bench', at: [-3.9, 4.2], wait: [170, 280] }] },
+  { id: 'np7', nick: '스콜라스티카', look: { c: 21, h: 2, o: 5, f: 2, e: 0 },   // 조용히 앉아 있다가 통로 끝까지 걷는 분
+    plan: [{ pose: 'bench', at: [3.9, -2.7], wait: [200, 320] },
+           { pose: 'stand', at: [0, 2.0], wait: [20, 40] },
+           { pose: 'bench', at: [3.9, -2.7], wait: [200, 320] }] },
+  { id: 'np8', nick: '프란치스코', look: { c: 5, h: 3, o: 1, f: 1, e: 2 },   // 앞 장궤틀 오른쪽에 무릎 꿇는 분
+    plan: [{ pose: 'kneel', at: [3.0, -8.1], wait: [180, 300] },
+           { pose: 'pray',  at: [3.0, -8.1], wait: [30, 60] }] },
+  { id: 'np9', nick: '데레사', look: { c: 15, h: 5, o: 0, f: 3, e: 4 },   // 왼쪽 장의자에 혼자 오래 앉아 계신 분
+    plan: [{ pose: 'bench', at: [-5.3, 1.9], wait: [500, 900] }] },
+  { id: 'np10', nick: '리타', look: { c: 29, h: 0, o: 2, f: 0, e: 1 },   // 뒤쪽 장의자에서 촛불대까지 다녀오는 분
+    plan: [{ pose: 'bench', at: [5.3, -5.0], wait: [150, 260] },
+           { pose: 'stand', at: [5.5, -7.0], wait: [40, 70] },
+           { pose: 'bench', at: [5.3, -5.0], wait: [150, 260] }] },
+  { id: 'np11', nick: '도미니코', look: { c: 10, h: 4, o: 4, f: 2, e: 5 },   // 제대 앞에서 뒤쪽까지 천천히 걷는 분
+    plan: [{ pose: 'stand', at: [0, -10.5], wait: [15, 25] },
+           { pose: 'stand', at: [0, 4.5], wait: [20, 35] },
+           { pose: 'stand', at: [0, -10.5], wait: [15, 25] }] },
+  { id: 'np12', nick: '체칠리아', look: { c: 26, h: 2, o: 3, f: 1, e: 3 },   // 뒤쪽 장의자에 앉아 장궤틀에 잠깐 무릎 꿇는 분
+    plan: [{ pose: 'bench', at: [-2.5, 6.5], wait: [200, 340] },
+           { pose: 'kneel', at: [-2.5, 5.9], wait: [70, 120] },
+           { pose: 'bench', at: [-2.5, 6.5], wait: [200, 340] }] },
+
+  /* ───── 바깥 11명 (광장·카페·꽃밭·회랑·동굴·연못·사이프러스 길·모닥불) ───── */
+  { id: 'np13', nick: '아녜스', look: { c: 14, h: 1, o: 5, f: 0, e: 4 }, cup: true,   // 카페에서 커피 한 잔
+    plan: [{ pose: 'stand', at: [17, 16.6], wait: [150, 260] },
+           { pose: 'stand', at: [17.6, 17.2], wait: [60, 110] }] },
+  { id: 'np14', nick: '루치아', look: { c: 22, h: 0, o: 2, f: 2, e: 1 },   // 피크닉 자리에 앉아 쉬는 분
+    plan: [{ pose: 'sit', at: [-17, 22], wait: [240, 420] },
+           { pose: 'stand', at: [-16, 21], wait: [40, 80] }] },
+  { id: 'np15', nick: '요한', look: { c: 6, h: 3, o: 0, f: 3, e: 2 },   // 광장 분수 앞을 오가는 분
+    plan: [{ pose: 'stand', at: [0, 22], wait: [20, 40] },
+           { pose: 'stand', at: [0, 27], wait: [25, 50] },
+           { pose: 'stand', at: [-4, 24], wait: [15, 30] }] },
+  { id: 'np16', nick: '마르코', look: { c: 2, h: 4, o: 3, f: 1, e: 5 },   // 꽃밭 사이를 거니는 분
+    plan: [{ pose: 'stand', at: [-14, 7.6], wait: [25, 45] },
+           { pose: 'stand', at: [-16.5, 6.2], wait: [30, 60] }] },
+  { id: 'np17', nick: '안나', look: { c: 31, h: 5, o: 1, f: 0, e: 0 },   // 회랑 정원을 천천히 걷는 분
+    plan: [{ pose: 'stand', at: [0, -27], wait: [20, 40] },
+           { pose: 'stand', at: [-6, -27], wait: [30, 55] }] },
+  { id: 'np18', nick: '엘리사벳', look: { c: 9, h: 2, o: 4, f: 2, e: 3 },   // 성모 동굴 앞에 무릎 꿇는 분
+    plan: [{ pose: 'kneel', at: [-64, 4], wait: [220, 380] },
+           { pose: 'pray',  at: [-64, 4], wait: [40, 80] }] },
+  { id: 'np19', nick: '세바스티아노', look: { c: 17, h: 1, o: 2, f: 3, e: 1 },   // 연못가를 거니는 분
+    plan: [{ pose: 'stand', at: [-30, 56], wait: [25, 45] },
+           { pose: 'stand', at: [-26, 52], wait: [25, 50] }] },
+  { id: 'np20', nick: '크리스토포로', look: { c: 4, h: 0, o: 5, f: 1, e: 4 },   // 사이프러스 길을 오래 걷는 분
+    plan: [{ pose: 'stand', at: [0, 100], wait: [15, 30] },
+           { pose: 'stand', at: [0, 92], wait: [20, 40] }] },
+  { id: 'np21', nick: '필립보', look: { c: 20, h: 3, o: 1, f: 0, e: 2 },   // 모닥불 통나무에 앉아 불을 쬐는 분
+    plan: [{ pose: 'bench', at: [14.2, 26.6], wait: [200, 340] },
+           { pose: 'stand', at: [13.4, 24], wait: [30, 60] }] },
+  { id: 'np22', nick: '야고보', look: { c: 25, h: 4, o: 0, f: 2, e: 5 },   // 광장과 성당 사이를 걷는 분
     plan: [{ pose: 'stand', at: [0, 13.4], wait: [15, 30] },
-           { pose: 'stand', at: [-2.2, 16.6], wait: [20, 40] },
-           { pose: 'stand', at: [0, 12.0], wait: [10, 20] },
-           { pose: 'stand', at: [0, 7.5], wait: [12, 24] },
-           { pose: 'stand', at: [0, -5.6], wait: [20, 40] },
-           { pose: 'stand', at: [0, 7.5], wait: [12, 24] }] },
+           { pose: 'stand', at: [-8, 18], wait: [25, 45] },
+           { pose: 'stand', at: [8, 16], wait: [25, 45] }] },
+  { id: 'np23', nick: '마르타', look: { c: 1, h: 5, o: 3, f: 3, e: 0 }, cup: true,   // 카페에서 조용히 커피를 나누는 분
+    plan: [{ pose: 'stand', at: [18, 16.2], wait: [180, 300] },
+           { pose: 'stand', at: [17.2, 15.8], wait: [50, 90] }] },
 ];
 const NPC_DEF = new Map(NPC_ROSTER.map(d => [d.id, d]));
 
@@ -522,12 +581,12 @@ function npcPath(sx, sz, tx, tz) {
 function npcAdd(def, room) {
   const st = def.plan[0], now = Date.now();
   const npc = { id: def.id, isNpc: true, socket: null, ip: 'npc', nick: def.nick, look: def.look,
-    wx: st.at[0], wz: st.at[1], pose: st.pose, cup: false, plan: 0, path: [], lastAct: 0,
+    wx: st.at[0], wz: st.at[1], pose: st.pose, cup: !!def.cup, plan: 0, path: [], lastAct: 0,
     lit: !!def.flame, litUntil: def.flame ? now + CONFIG.candleLifeMs : 0,
     nextT: now + npcRand(5000, 18000) };
   npc.x = npcNX(npc.wx); npc.y = npcNY(npc.wz);
   room.members.set(npc.id, npc);
-  broadcast(room, { t: 'join', id: npc.id, x: npc.x, y: npc.y, lit: npc.lit, nick: npc.nick, pose: npc.pose, look: npc.look, count: room.members.size });
+  broadcast(room, { t: 'join', id: npc.id, x: npc.x, y: npc.y, lit: npc.lit, nick: npc.nick, pose: npc.pose, cup: npc.cup, look: npc.look, count: room.members.size });
 }
 function npcRemove(npc, room) {
   room.members.delete(npc.id); room.dirty.delete(npc.id);
