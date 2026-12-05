@@ -2321,7 +2321,7 @@ const CROWD = { t: 0 };
 function crowdLod() { // 0.25초마다: 가까운 순으로 정밀/단순/점, 이름표는 가까운 28명만
   const arr = []; const e = CAM.eye; for (const P of people.values()) { P._d = Math.hypot(P.x - e[0], .6 - e[1], P.z - e[2]); arr.push(P); }
   arr.sort((a, b) => a._d - b._d); const n = arr.length;
-  arr.forEach((P, i) => { P._lod = P.me ? 0 : i < (n > 300 ? 30 : 60) && P._d < 18 ? 0 : i < (n > 300 ? 160 : 260) && P._d < 40 ? 1 : 2; P._lv = P.me || (i < 8 && P._d < 16); }); }   // v26: 이름표는 아주 가까운 몇 명만 (가운데를 가리지 않게)
+  arr.forEach((P, i) => { P._lod = P.me ? 0 : i < (n > 300 ? 30 : 60) && P._d < 18 ? 0 : i < (n > 300 ? 160 : 260) && P._d < 40 ? 1 : 2; P._lv = P.me || (i < 12 && P._d < 18); }); }   // v31: 이름표는 18m 안의 가까운 12명까지만 (55명이 글자로 화면을 덮지 않게) — 먼 사람은 모습과 움직임만
 function updatePeople(dt, t) {
   CROWD.t -= dt; if (CROWD.t <= 0) { CROWD.t = .25; crowdLod(); }
   for (const P of people.values()) {

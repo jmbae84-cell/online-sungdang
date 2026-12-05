@@ -39,7 +39,7 @@ const CONFIG = {
   maxRooms: num(env.MAX_ROOMS, 20),   // 꽉 차면 자동으로 늘어나는 성당 수 상한 (산사의 '청연당 여러 서버'처럼)
   autoCap: num(env.AUTO_CAP, 300),    // 자동으로 연 성당 하나의 정원
   pingMs: 30000,
-  npcTotal: num(env.NPC_TOTAL, 23),    // 빛의 성당에 머무는 NPC 순례자 수 (사람+NPC 합쳐 이 수까지)
+  npcTotal: num(env.NPC_TOTAL, 55),    // 빛의 성당에 머무는 NPC 순례자 수 (사람+NPC 합쳐 이 수까지)
 };
 
 
@@ -259,6 +259,13 @@ function wait(c, reason) {
 const TODAY = { day: '', ips: new Set() };
 const CANDLES = { day: '', n: 0, by: {} };
 const INTENTS = ['thanks', 'heal', 'repose', 'family', 'self'];   // 촛불 지향: 감사·치유·위령·가족·나를 위해 (정해진 것만, 글은 받지 않음)   // 오늘(한국 시간) 켜진 촛불 수 · 메모리에만
+/* 봉헌초는 늘 5개 이상 타고 있다 — 사람이 하나도 초를 켜지 않아도 받침대가 어둡지 않게,
+   먼저 다녀간 이들이 남기고 간 초 7개를 새로 들어온 화면마다 다시 채워 준다(꺼지면 자동 보충).
+   실제로 사람이 켠 초(1시간)와 섞여 화면의 '지금 N개 타는 중'에 함께 세어진다.
+   id는 화면의 초 받침(30칸)에서 서로 겹치지 않는 자리에 놓이도록 고른 것. */
+const KEEPER_IDS = ['candle-a', 'candle-c', 'candle-e', 'candle-j', 'candle-o', 'candle-t', 'candle-x'];
+const KEEPER_MS = 25 * 60 * 60 * 1000;   // 한 번 들어온 화면에서는 하루가 지나도 꺼지지 않게
+function keeperEmbers() { return KEEPER_IDS.map(id => [id, KEEPER_MS]); }
 function candlesToday(add, it) { const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (d !== CANDLES.day) { CANDLES.day = d; CANDLES.n = 0; CANDLES.by = {}; } if (add) { CANDLES.n++; if (it) CANDLES.by[it] = (CANDLES.by[it] || 0) + 1; } return CANDLES.n; }
 function todayCount(ip) { const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (d !== TODAY.day) { TODAY.day = d; TODAY.ips.clear(); } if (ip) TODAY.ips.add(ip); const h = new Date(Date.now() + 9 * 3600e3).getUTCHours(); return 105 + Math.min(40, h * 2) + TODAY.ips.size; }   // v26: 늘 100명대 (시간이 흐를수록·사람이 올 때마다 조금씩 늘어남)
 function doJoin(c, m) {
@@ -278,7 +285,8 @@ function doJoin(c, m) {
     nick: c.nick,
     users: [...room.members.values()].map(u => ({ id: u.id, x: u.x, y: u.y, lit: u.lit, nick: u.nick, pose: u.pose, cup: u.cup, look: u.look })), flowers: room.flowers, total: joinedTotal, today, candles: candlesToday(), candlesBy: CANDLES.by,
     traces: (room.traces || []).filter(e => Date.now() - e.at < CONFIG.traceMs).map(e => [e.id, Date.now() - e.at]),
-    embers: (room.embers || []).filter(e => e.until > Date.now()).map(e => [e.id, e.until - Date.now()]) });
+    // 먼저 다녀간 이들이 남긴 초(늘 타는 초) + 이 성당에서 얼마 전에 나간 사람의 남은 초
+    embers: [...keeperEmbers(), ...(room.embers || []).filter(e => e.until > Date.now()).map(e => [e.id, e.until - Date.now()])] });
   broadcast(room, { t: 'join', id: c.id, x: c.x, y: c.y, lit: false, nick: c.nick, pose: c.pose, look: c.look, count: room.members.size }, c);
   syncNpcs(room);   // 사람이 들어온 만큼 NPC는 비켜 준다
   if (room.parade && room.parade.length) send(c, { t: 'parade_q', n: room.parade.length });
@@ -463,69 +471,139 @@ function cleanup(c) {
    - 사람이 들어오면 그 수만큼 조용히 비켜 주고(사람+NPC 합쳐 NPC_TOTAL명), 다 나가면 다시 채운다.
    - 소켓이 없으므로 sockets·perIp·joinedTotal에는 들어가지 않는다 (사람 수는 그대로).
    - 말풍선은 쓰지 않고, 누가 인사하면 같은 인사로 답례만 한다.
-   - v26: 23명 — 절반은 성당 안(장의자·장궤틀·촛불대·통로), 나머지 절반은 광장·카페·꽃밭·모닥불 등 바깥 장소에 나누어 머문다. */
+   - v31: 55명 — 대부분이 성당 안 ↔ 정문 ↔ 마켓 거리 ↔ 광장/트리 ↔ 카페 ↔ 모닥불 ↔ 호수 부두 ↔ 꽃밭·연못·회랑을
+     넘나드는 6~9곳의 웨이포인트를 가진다. 도착하면 장의자·통나무·벤치·담요·장궤틀에 앉아 길게 쉰다. */
 const NPC_ON = env.NPC !== '0';
-const NPC_LIMIT = Math.max(0, Math.min(23, Math.floor(CONFIG.npcTotal)));
-const NPC_SPEED = 1.1;   // 초당 1.1m — 천천히 걷는 사람
+const NPC_LIMIT = Math.max(0, Math.min(55, Math.floor(CONFIG.npcTotal)));
+const NPC_SPEED = 1.0;   // 초당 1.0m — 천천히 걷는 사람 (인피스처럼 차분한 걸음)
 const npcNX = wx => q((wx - MAP.x0) / (MAP.x1 - MAP.x0));
 const npcNY = wz => q((wz - MAP.z0) / (MAP.z1 - MAP.z0));
 const npcRand = (a, b) => a + crypto.randomInt(Math.max(1, b - a + 1));
 
-// 좌표는 index.html의 실제 자리(world m): 장의자 좌석 · 앞 장궤틀 · 촛불대 · 광장 · 마켓 거리 · 호수
-// v30: 사람마다 6~9곳의 웨이포인트(성당 안·광장·카페·모닥불·마켓·호수)를 가진다 — 매번 무작위로 다음 곳을 골라 걷는다
+// 좌표는 index.html의 실제 가구 자리(world m). 앉는 자리는 실제 의자·통나무·담요·장궤틀 위에 맞춘다.
+const pewSeats = sx => { const out = []; for (let r = 0; r < 6; r++) for (const k of [-1.4, 0, 1.4]) out.push({ pose: 'bench', at: [sx * (6.2 + k), -8.4 + r * 2.75] }); return out; };
+const benchSeats = list => { const out = []; for (const [x, z, tx, tz] of list) { const f = Math.atan2(tx - x, tz - z), px = Math.cos(f), pz = -Math.sin(f);
+  out.push({ pose: 'bench', at: [x + px * .5, z + pz * .5] }, { pose: 'bench', at: [x - px * .5, z - pz * .5] }); } return out; };
+const picnicSeats = () => { const out = []; for (const [cx, cz] of [[-20, 17], [-15.5, 28], [-21, 25.5]]) for (const [dx, dz] of [[.9, .65], [-.9, .65], [.9, -.65], [-.9, -.65]]) out.push({ pose: 'sit', at: [cx + dx, cz + dz] }); return out; };
 const NPC_SPOTS = {
-  pewL: [{ pose: 'bench', at: [-7.6, -.15] }, { pose: 'bench', at: [-7.6, 5.35] }, { pose: 'bench', at: [-6.2, 2.6] }, { pose: 'bench', at: [-4.8, 5.35] }, { pose: 'bench', at: [-7.6, -2.9] }],
-  pewR: [{ pose: 'bench', at: [7.6, 2.6] }, { pose: 'bench', at: [6.2, -2.9] }, { pose: 'bench', at: [7.6, -5.65] }, { pose: 'bench', at: [4.8, -.15] }],
-  kneelL: [{ pose: 'kneel', at: [-4.8, 4.75] }, { pose: 'kneel', at: [-7.6, 4.75] }, { pose: 'pray', at: [-4.0, -12.0] }, { pose: 'kneel', at: [-2.4, -12.0] }],
-  kneelR: [{ pose: 'kneel', at: [4.0, -12.0] }, { pose: 'kneel', at: [2.4, -12.0] }, { pose: 'pray', at: [5.6, -12.0] }, { pose: 'kneel', at: [4.8, 4.75] }],
-  aisle: [{ pose: 'stand', at: [0, 7.6] }, { pose: 'stand', at: [0, 1.6] }, { pose: 'stand', at: [0, -9.9] }, { pose: 'stand', at: [0, 4.2] }, { pose: 'stand', at: [2.6, -10.4] }, { pose: 'stand', at: [-2.6, -10.4] }],
-  candle: [{ pose: 'stand', at: [10.6, -9.2] }, { pose: 'stand', at: [9.4, -8.2] }, { pose: 'stand', at: [-10.6, -9.2] }],
-  door: [{ pose: 'stand', at: [3.4, 8.6] }, { pose: 'stand', at: [3.4, 13.6] }, { pose: 'stand', at: [6.5, 13.8] }, { pose: 'stand', at: [-8, 18] }, { pose: 'stand', at: [8, 16] }, { pose: 'stand', at: [-3.4, 8.6] }],
-  square: [{ pose: 'stand', at: [0, 23] }, { pose: 'stand', at: [-4, 24] }, { pose: 'stand', at: [10, 24] }, { pose: 'stand', at: [0, 33] }, { pose: 'stand', at: [-9, 29] }, { pose: 'stand', at: [8, 34] }],
-  cafe: [{ pose: 'stand', at: [17, 16.2] }, { pose: 'stand', at: [17.7, 17.0] }, { pose: 'stand', at: [18, 15.8] }, { pose: 'stand', at: [17.2, 15.2] }],
-  fire: [{ pose: 'bench', at: [14.2, 26.6] }, { pose: 'bench', at: [16.9, 25.1] }, { pose: 'bench', at: [11.9, 25.7] }, { pose: 'bench', at: [13.9, 21.1] }, { pose: 'stand', at: [16.5, 22.5] }, { pose: 'stand', at: [11.5, 22.5] }],
-  market: [{ pose: 'stand', at: [-6.4, 51.5] }, { pose: 'stand', at: [6.4, 51.5] }, { pose: 'stand', at: [-7.2, 45.8] }, { pose: 'stand', at: [7.2, 45.8] }, { pose: 'stand', at: [-10.3, 37.5] }, { pose: 'stand', at: [10.3, 37.5] }, { pose: 'stand', at: [0, 48] }],
+  /* ── 성당 안 ── */
+  pewL: pewSeats(-1),   // 왼쪽 장의자 18석
+  pewR: pewSeats(1),    // 오른쪽 장의자 18석
+  kneel: [{ pose: 'kneel', at: [-2.4, -12] }, { pose: 'kneel', at: [-4, -12] }, { pose: 'kneel', at: [-5.6, -12] },
+          { pose: 'kneel', at: [2.4, -12] }, { pose: 'kneel', at: [4, -12] }, { pose: 'kneel', at: [5.6, -12] }],   // 제대 앞 장궤틀 6석
+  aisle: [{ pose: 'stand', at: [0, 7.6] }, { pose: 'stand', at: [0, 4.2] }, { pose: 'stand', at: [0, 1.6] }, { pose: 'stand', at: [0, -6.4] },
+          { pose: 'stand', at: [-2.6, -10.4] }, { pose: 'stand', at: [2.6, -10.4] }],
+  candle: [{ pose: 'stand', at: [10.6, -9.2] }, { pose: 'stand', at: [9.7, -8.2] }, { pose: 'stand', at: [10.2, -10.4] },
+           { pose: 'stand', at: [-10.6, -9.2] }, { pose: 'stand', at: [-9.7, -8.2] }],
+  /* ── 정문 ── */
+  door: [{ pose: 'stand', at: [3.4, 8.6] }, { pose: 'stand', at: [-3.4, 8.6] }, { pose: 'stand', at: [3.4, 13.6] }, { pose: 'stand', at: [-3, 14] },
+         { pose: 'stand', at: [6.5, 13.8] }, { pose: 'stand', at: [-8, 17] }, { pose: 'stand', at: [8, 16] }],
+  /* ── 광장 · 성탄 트리 ── */
+  square: [{ pose: 'stand', at: [0, 23] }, { pose: 'stand', at: [-4, 24] }, { pose: 'stand', at: [10, 24] }, { pose: 'stand', at: [0, 33] },
+           { pose: 'stand', at: [-9, 29] }, { pose: 'stand', at: [8, 34] }, { pose: 'stand', at: [-8.6, 27] }, { pose: 'stand', at: [12, 30] }],
+  plazaBench: benchSeats([[-9.5, 19, 0, 27], [9.5, 19, 0, 27], [-11.5, 33.5, 0, 27], [11.5, 33.5, 0, 27], [27.6, 26, 0, 27]]),   // 광장 벤치 5개 = 10석
+  /* ── 카페 ── */
+  cafe: [{ pose: 'stand', at: [17, 16.2] }, { pose: 'stand', at: [17.7, 17] }, { pose: 'stand', at: [18, 15.8] }, { pose: 'stand', at: [17.2, 15.2] }],
+  cafeBench: benchSeats([[21.6, 9.2, 17, 13], [23.6, 18.5, 17, 13]]),
+  /* ── 모닥불 (통나무 3개 = 6석) ── */
+  fire: [{ pose: 'bench', at: [16.68, 25.59] }, { pose: 'bench', at: [17.07, 24.67] }, { pose: 'bench', at: [11.58, 25.33] },
+         { pose: 'bench', at: [12.18, 26.14] }, { pose: 'bench', at: [14.37, 21.06] }, { pose: 'bench', at: [13.38, 21.17] },
+         { pose: 'stand', at: [16.9, 22.2] }, { pose: 'stand', at: [11.4, 22.4] }, { pose: 'stand', at: [14.2, 27.4] }],
+  /* ── 크리스마스 마켓 거리 ── */
+  market: [{ pose: 'stand', at: [-6.4, 51.5] }, { pose: 'stand', at: [6.4, 51.5] }, { pose: 'stand', at: [-7.2, 45.8] }, { pose: 'stand', at: [7.2, 45.8] },
+           { pose: 'stand', at: [-10.3, 37.5] }, { pose: 'stand', at: [10.3, 37.5] }, { pose: 'stand', at: [0, 48] }, { pose: 'stand', at: [2.6, 42] }, { pose: 'stand', at: [-2.6, 55] }],
+  /* ── 꽃밭 · 정원 ── */
   garden: [{ pose: 'stand', at: [-14, 5.2] }, { pose: 'stand', at: [-17.5, 1.5] }, { pose: 'stand', at: [-12.5, -2] }],
-  grotto: [{ pose: 'kneel', at: [-71, 4] }, { pose: 'pray', at: [-71, 4] }, { pose: 'stand', at: [-67, 6] }],
-  pond: [{ pose: 'stand', at: [-33, 56] }, { pose: 'stand', at: [-36, 50] }, { pose: 'stand', at: [-44, 62] }],
+  gardenBench: benchSeats([[-15.6, 8.6, -17, -1], [-26.4, 2, -17, -1]]),
+  /* ── 피크닉 담요 ── */
+  picnic: [...picnicSeats(), ...benchSeats([[-25.2, 28.5, -17, 22]])],
+  /* ── 성모 동굴 ── */
+  grotto: [{ pose: 'kneel', at: [-71.2, .25] }, { pose: 'kneel', at: [-71.2, 1.75] }, { pose: 'kneel', at: [-71.2, 3.25] },
+           { pose: 'kneel', at: [-71.2, 4.75] }, { pose: 'kneel', at: [-71.2, 6.25] }, { pose: 'kneel', at: [-71.2, 7.75] }, { pose: 'stand', at: [-67, 6] }],
+  grottoBench: benchSeats([[-64.5, -2.5, -78, 4], [-64, 4, -78, 4], [-64.5, 10.5, -78, 4]]),
+  /* ── 연못 (물가 둔덕에만 선다) ── */
+  pond: [{ pose: 'stand', at: [-33, 48] }, { pose: 'stand', at: [-38, 69] }, { pose: 'stand', at: [-58, 48] }, { pose: 'stand', at: [-28, 57] }],
+  pondBench: benchSeats([[-48, 45.5, -48, 58], [-29.5, 60, -48, 58], [-66.5, 55, -48, 58]]),
+  /* ── 열주 회랑 ── */
+  cloister: [{ pose: 'stand', at: [0, -37] }, { pose: 'stand', at: [-6, -34] }, { pose: 'stand', at: [6, -34] }],
+  cloisterBench: benchSeats([[-6.5, -37.5, 0, -42], [6.5, -37.5, 0, -42], [-6.5, -46.5, 0, -42], [6.5, -46.5, 0, -42], [-19.5, -22.5, 0, -30]]),
+  /* ── 사이프러스 길 ── */
   cypress: [{ pose: 'stand', at: [0, 100] }, { pose: 'stand', at: [0, 92] }, { pose: 'stand', at: [0, 108] }],
-  cloister: [{ pose: 'stand', at: [0, -37] }, { pose: 'stand', at: [-6, -37] }, { pose: 'stand', at: [6, -34] }],
-  picnic: [{ pose: 'sit', at: [-20, 17] }, { pose: 'sit', at: [-15.5, 28] }, { pose: 'sit', at: [-21, 25.5] }],
-  lake: [{ pose: 'stand', at: [17.2, 86] }, { pose: 'bench', at: [17.2, 81.4] }, { pose: 'bench', at: [17.2, 90.6] }],
+  cypressBench: benchSeats([[-5.9, 86, 0, 86], [5.9, 86, 0, 86], [-5.9, 110, 0, 110], [5.9, 110, 0, 110]]),
+  /* ── 호수 부두 (부두 옆 벤치 2개) ── */
+  lake: [{ pose: 'stand', at: [17.2, 86] }, { pose: 'bench', at: [17.2, 81.4] }, { pose: 'bench', at: [17.2, 90.6] }, { pose: 'stand', at: [15.4, 84.2] }, { pose: 'stand', at: [15.8, 92.4] }],
 };
-const NPC_ROSTER = [
-  /* ───── 성당 안을 주로 머무는 12명 ───── */
-  { id: 'np1', nick: '조용한 햇살', look: { c: 18, h: 1, o: 4, f: 0, e: 2 }, zones: ['kneelL', 'pewL', 'aisle', 'candle', 'door', 'market'] },
-  { id: 'np2', nick: '요셉', look: { c: 3, h: 0, o: 0, f: 1, e: 0 }, flame: true, zones: ['pewL', 'candle', 'aisle', 'door', 'square', 'lake'] },
-  { id: 'np3', nick: '새벽 공기', look: { c: 24, h: 2, o: 2, f: 2, e: 4 }, zones: ['pewR', 'kneelR', 'door', 'square', 'market', 'cafe'] },
-  { id: 'np4', nick: '하늘', look: { c: 8, h: 3, o: 1, f: 3, e: 1 }, zones: ['candle', 'kneelR', 'aisle', 'fire', 'market', 'grotto'] },
-  { id: 'np5', nick: '느린 발걸음', look: { c: 12, h: 4, o: 5, f: 1, e: 3 }, zones: ['aisle', 'pewL', 'door', 'market', 'fire', 'cypress'] },
-  { id: 'np6', nick: '따뜻한 라떼', look: { c: 27, h: 1, o: 3, f: 0, e: 5 }, zones: ['pewL', 'kneelL', 'cafe', 'door', 'market', 'fire'] },
-  { id: 'np7', nick: '겨울 산책', look: { c: 21, h: 2, o: 5, f: 2, e: 0 }, zones: ['pewR', 'aisle', 'cypress', 'lake', 'market', 'garden'] },
-  { id: 'np8', nick: '작은 촛불', look: { c: 5, h: 3, o: 1, f: 1, e: 2 }, zones: ['kneelR', 'candle', 'pewR', 'grotto', 'cloister', 'market'] },
-  { id: 'np9', nick: '데레사', look: { c: 15, h: 5, o: 0, f: 3, e: 4 }, zones: ['pewL', 'kneelL', 'cloister', 'garden', 'picnic', 'market'] },
-  { id: 'np10', nick: '리타', look: { c: 29, h: 0, o: 2, f: 0, e: 1 }, zones: ['pewR', 'candle', 'square', 'picnic', 'cafe', 'lake'] },
-  { id: 'np11', nick: '도토리', look: { c: 10, h: 4, o: 4, f: 2, e: 5 }, zones: ['aisle', 'door', 'market', 'fire', 'pond', 'cypress'] },
-  { id: 'np12', nick: '체칠리아', look: { c: 26, h: 2, o: 3, f: 1, e: 3 }, zones: ['pewL', 'kneelL', 'garden', 'market', 'cafe', 'lake'] },
 
-  /* ───── 광장·마켓·바깥을 주로 걷는 11명 ───── */
-  { id: 'np13', nick: '아녜스', look: { c: 14, h: 1, o: 5, f: 0, e: 4 }, cup: true, zones: ['cafe', 'square', 'market', 'door', 'fire', 'picnic'] },
-  { id: 'np14', nick: '구름', look: { c: 22, h: 0, o: 2, f: 2, e: 1 }, zones: ['picnic', 'garden', 'market', 'square', 'pond', 'cloister'] },
-  { id: 'np15', nick: '요한', look: { c: 6, h: 3, o: 0, f: 3, e: 2 }, zones: ['square', 'door', 'market', 'fire', 'cypress', 'cafe'] },
-  { id: 'np16', nick: '마르코', look: { c: 2, h: 4, o: 3, f: 1, e: 5 }, zones: ['garden', 'market', 'square', 'pond', 'cypress', 'lake'] },
-  { id: 'np17', nick: '고요한 물결', look: { c: 31, h: 5, o: 1, f: 0, e: 0 }, zones: ['cloister', 'grotto', 'market', 'garden', 'picnic', 'square'] },
-  { id: 'np18', nick: '몽글이', look: { c: 9, h: 2, o: 4, f: 2, e: 3 }, zones: ['grotto', 'cloister', 'market', 'pond', 'garden', 'cafe'] },
-  { id: 'np19', nick: '노란 우산', look: { c: 17, h: 1, o: 2, f: 3, e: 1 }, zones: ['pond', 'garden', 'cypress', 'market', 'lake', 'square'] },
-  { id: 'np20', nick: '크리스토포로', look: { c: 4, h: 0, o: 5, f: 1, e: 4 }, zones: ['cypress', 'pond', 'market', 'lake', 'cloister', 'square'] },
-  { id: 'np21', nick: '필립보', look: { c: 20, h: 3, o: 1, f: 0, e: 2 }, zones: ['fire', 'cafe', 'market', 'square', 'candle', 'picnic'] },
-  { id: 'np22', nick: '포근한 담요', look: { c: 25, h: 4, o: 0, f: 2, e: 5 }, zones: ['square', 'door', 'market', 'fire', 'cafe', 'lake'] },
-  { id: 'np23', nick: '오후세시', look: { c: 1, h: 5, o: 3, f: 3, e: 0 }, cup: true, zones: ['cafe', 'fire', 'market', 'square', 'picnic', 'door'] },
-];
+/* 닉네임은 실제 순례자처럼 섞는다 — 형용사+명사 · 흔한 이름 · 세례명.
+   칸: [id, 닉네임, 색, 머리, 옷, 얼굴, 귀색, '거점들', '깃발'] (깃발: flame=촛불을 든 사람, cup=커피를 든 사람) */
+const NPC_ROSTER = [
+  ['np1', '조용한 햇살', 18, 1, 4, 0, 2, 'pewL pewR kneel aisle candle door square plazaBench'],
+  ['np2', '요셉', 3, 0, 0, 1, 0, 'pewL kneel candle aisle door square plazaBench market', 'flame'],
+  ['np3', '새벽 공기', 24, 2, 2, 2, 4, 'pewR kneel aisle door square cafe cafeBench market'],
+  ['np4', '하늘', 8, 3, 1, 3, 1, 'pewL pewR kneel aisle door square fire plazaBench'],
+  ['np5', '느린 발걸음', 12, 4, 5, 1, 3, 'aisle pewL door market square fire cypressBench lake'],
+  ['np6', '따뜻한 라떼', 27, 1, 3, 0, 5, 'cafe cafeBench square market fire plazaBench door'],
+  ['np7', '겨울 산책', 21, 2, 5, 2, 0, 'cypressBench lake market plazaBench square door pewR'],
+  ['np8', '작은 촛불', 5, 3, 1, 1, 2, 'candle kneel pewR aisle door square plazaBench market', 'flame'],
+  ['np9', '데레사', 15, 5, 0, 3, 4, 'pewL kneel grotto grottoBench gardenBench cloisterBench market'],
+  ['np10', '리타', 29, 0, 2, 0, 1, 'pewR kneel square picnic plazaBench cafeBench door'],
+  ['np11', '도토리', 10, 4, 4, 2, 5, 'aisle door market fire picnic plazaBench pondBench'],
+  ['np12', '체칠리아', 26, 2, 3, 1, 3, 'pewL kneel gardenBench picnic pondBench cloisterBench market'],
+  ['np13', '아녜스', 14, 1, 5, 0, 4, 'cafe cafeBench square market door fire plazaBench', 'cup'],
+  ['np14', '구름', 22, 0, 2, 2, 1, 'picnic gardenBench market square pondBench cloisterBench door'],
+  ['np15', '요한', 6, 3, 0, 3, 2, 'kneel pewL candle aisle door square plazaBench market'],
+  ['np16', '마르코', 2, 4, 3, 1, 5, 'gardenBench grottoBench pondBench cloisterBench market door pewR'],
+  ['np17', '고요한 물결', 31, 5, 1, 0, 0, 'cloisterBench grottoBench gardenBench pondBench market pewL door'],
+  ['np18', '몽글이', 9, 2, 4, 2, 3, 'fire picnic plazaBench market square cafe cafeBench'],
+  ['np19', '노란 우산', 17, 1, 2, 3, 1, 'pondBench pond gardenBench market square lake cypressBench'],
+  ['np20', '크리스토포로', 4, 0, 5, 1, 4, 'grotto grottoBench cloisterBench market pondBench door pewL'],
+  ['np21', '필립보', 20, 3, 1, 0, 2, 'fire cafe cafeBench square market plazaBench door'],
+  ['np22', '포근한 담요', 25, 4, 0, 2, 5, 'cafeBench cafe fire square market door plazaBench pewR', 'flame'],
+  ['np23', '오후세시', 1, 5, 3, 3, 0, 'cafe cafeBench fire market square door plazaBench', 'flame cup'],
+  ['np24', '민지', 28, 0, 4, 1, 2, 'pewR pewL kneel aisle door square plazaBench market'],
+  ['np25', '서준', 11, 3, 2, 0, 3, 'market square fire plazaBench cafe cafeBench door'],
+  ['np26', '지우', 19, 1, 0, 2, 4, 'pewL kneel candle door square plazaBench market fire'],
+  ['np27', '예린', 30, 2, 5, 1, 1, 'gardenBench picnic plazaBench square market door pewR'],
+  ['np28', '현우', 7, 4, 3, 3, 5, 'lake cypressBench market square fire plazaBench door'],
+  ['np29', '수빈', 23, 5, 1, 0, 0, 'pewR kneel aisle candle door square plazaBench picnic'],
+  ['np30', '준호', 13, 0, 2, 2, 3, 'fire market square plazaBench cafe cafeBench door'],
+  ['np31', '다온', 16, 3, 4, 1, 2, 'cloisterBench cloister gardenBench market door pewL square'],
+  ['np32', '하람', 3, 2, 0, 3, 4, 'pondBench gardenBench picnic market square door pewR'],
+  ['np33', '은우', 25, 4, 5, 0, 1, 'pewL pewR kneel door square market fire plazaBench'],
+  ['np34', '세아', 9, 1, 3, 2, 5, 'picnic plazaBench square cafeBench market door pewR kneel'],
+  ['np35', '로운', 21, 5, 2, 1, 0, 'cypressBench lake market fire square plazaBench door'],
+  ['np36', '아린', 27, 0, 1, 3, 3, 'pewR kneel candle aisle door square plazaBench cafe'],
+  ['np37', '시온', 14, 3, 5, 2, 2, 'grottoBench gardenBench pondBench cloisterBench market square'],
+  ['np38', '한결', 6, 2, 0, 0, 4, 'market fire cafe cafeBench square plazaBench door pewL'],
+  ['np39', '보람', 18, 4, 3, 1, 1, 'pewL pewR kneel aisle candle door cloister cloisterBench'],
+  ['np40', '가온', 31, 1, 2, 3, 5, 'picnic gardenBench pondBench market door square plazaBench'],
+  ['np41', '나린', 12, 5, 4, 0, 2, 'cafeBench cafe square market fire plazaBench pewR kneel'],
+  ['np42', '마리아', 5, 0, 5, 2, 3, 'pewL kneel candle aisle door square plazaBench grotto'],
+  ['np43', '안나', 22, 3, 1, 1, 0, 'pewR kneel gardenBench cloisterBench market door square'],
+  ['np44', '엘리사벳', 29, 2, 4, 3, 4, 'pewL pewR kneel aisle candle door square plazaBench'],
+  ['np45', '프란치스코', 2, 4, 2, 0, 5, 'cloisterBench grotto grottoBench market pondBench door pewL'],
+  ['np46', '클라라', 26, 1, 0, 2, 1, 'picnic plazaBench square cafe cafeBench market door'],
+  ['np47', '루카', 17, 5, 3, 1, 3, 'lake cypressBench market square fire plazaBench door pewR'],
+  ['np48', '마태오', 7, 0, 1, 3, 2, 'kneel pewL aisle candle door market square plazaBench'],
+  ['np49', '도미니코', 20, 3, 5, 0, 0, 'grotto grottoBench gardenBench pondBench cloisterBench market'],
+  ['np50', '카타리나', 28, 2, 2, 2, 4, 'pewR kneel candle aisle door square cafeBench market'],
+  ['np51', '모니카', 15, 4, 0, 1, 5, 'pewL pewR kneel picnic plazaBench square door'],
+  ['np52', '바오로', 10, 1, 4, 3, 1, 'fire market square plazaBench cafe cafeBench door'],
+  ['np53', '세실리아', 23, 5, 1, 0, 3, 'gardenBench picnic pondBench cloisterBench market pewR door'],
+  ['np54', '따뜻한 머그', 4, 2, 3, 1, 2, 'cafe cafeBench fire square market plazaBench door', 'cup'],
+  ['np55', '겨울 오후', 24, 3, 4, 2, 0, 'lake cypressBench fire market square plazaBench door'],
+].map(([id, nick, c, h, o, f, e, zones, flag]) => ({ id, nick, look: { c, h, o, f, e },
+  zones: zones.split(' '), flame: !!(flag && flag.includes('flame')), cup: !!(flag && flag.includes('cup')) }));
+
 // 사람마다 6~9곳: 구역마다 한 곳(넓은 구역은 가끔 두 곳)을 골라 동선을 만든다 — 서버가 다시 켜져도 사람마다 조금씩 다르게
-function npcSpots(def) { const out = [], pick = a => a[crypto.randomInt(a.length)];
-  for (const z of def.zones) { const arr = NPC_SPOTS[z]; if (!arr) continue; const a = pick(arr); out.push(a);
-    if (arr.length > 3 && Math.random() < .4) { const b = pick(arr); if (b !== a) out.push(b); } }
+function npcSpots(def) { const out = [], pick = a => a[crypto.randomInt(a.length)]; let extra = 0;
+  for (const z of def.zones) { const arr = NPC_SPOTS[z]; if (!arr) continue; const a = pick(arr); out.push(npcJitter(a));
+    if (!extra && arr.length > 4 && Math.random() < .35) { const b = pick(arr); if (b !== a) { out.push(npcJitter(b)); extra++; } } }
   return out.length ? out : [{ pose: 'stand', at: [0, 23] }]; }
+// 서 있는 자리는 조금씩 흩어 놓는다 (55명이 같은 점에 겹치지 않게). 앉는 자리는 가구 위 그대로 둔다.
+function npcJitter(st) { if (st.pose !== 'stand') return { pose: st.pose, at: [st.at[0], st.at[1]] };
+  const r = () => (Math.random() - .5) * 1.1, x = st.at[0] + r(), z = st.at[1] + r();
+  return { pose: 'stand', at: inPewArea(x, z) ? [st.at[0], st.at[1]] : [x, z] }; }   // 장의자 자리로는 흗리지 않게
 
 const NPC_DEF = new Map(NPC_ROSTER.map(d => [d.id, d]));
 
@@ -542,12 +620,24 @@ function npcLakeDetour(sx, sz, tx, tz) {
   const t = Math.sqrt(R * R - d * d) + 5, sg = perp >= 0 ? -1 : 1;   // 중심 반대쪽으로 돌아간다
   return [sx + ux * proj + -uz * t * sg, sz + uz * proj + ux * t * sg];
 }
+// 연못(중심 -48,58 · 가로 32m · 세로 18m)도 물을 가로지르지 않게: 둘레 바깥으로 한 점을 끼워 돈다
+function npcPondDetour(sx, sz, tx, tz) {
+  const cx = -48, cz = 58, rx = 16, rz = 9, m = 1.3;
+  const ax = (sx - cx) / rx, az = (sz - cz) / rz, bx = (tx - cx) / rx, bz = (tz - cz) / rz;   // 원이 되도록 늘려서
+  const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
+  if (L < 1e-6) return null;
+  const ux = dx / L, uz = dz / L, proj = -ax * ux - az * uz, perp = -ax * -uz + (-az) * ux, d = Math.abs(perp);
+  if (proj < 0 || proj > L) return null;             // 가장 가까운 점이 선분 밖이면 곧장 가도 된다
+  if (d > m) return null;                           // 연못에 닿지 않으면 곧장
+  const t = Math.sqrt(m * m - d * d) + .35, sg = perp >= 0 ? -1 : 1;
+  return [cx + (ax + ux * proj + -uz * t * sg) * rx, cz + (az + uz * proj + ux * t * sg) * rz];
+}
 // 장의자는 뚫고 걷지 않게: 가운데 통로(x=0)와 의자 줄을 따라 돌아간다 (index.html의 pewRoute와 같은 규칙)
 function npcPath(sx, sz, tx, tz) {
   const pts = []; let cx = sx, cz = sz;
   const cross = (ax, az, bx, bz) => { for (let k = 0; k <= 12; k++) if (inPewArea(ax + (bx - ax) * k / 12, az + (bz - az) * k / 12)) return true; return false; };
   const step = (x, z) => { if (Math.abs(x - cx) < .05 && Math.abs(z - cz) < .05) return;
-    const det = npcLakeDetour(cx, cz, x, z); if (det) { pts.push(det); cx = det[0]; cz = det[1]; }
+    for (const detour of [npcLakeDetour, npcPondDetour]) { const det = detour(cx, cz, x, z); if (det) { pts.push(det); cx = det[0]; cz = det[1]; } }
     pts.push([x, z]); cx = x; cz = z; };
   const go = (x, z) => {                                  // 성당 앞벽은 열린 정문으로만 지나간다
     if ((cz - WZ) * (z - WZ) < 0) { const xc = cx + (x - cx) * (WZ - cz) / ((z - cz) || 1e-6);
@@ -568,11 +658,13 @@ function npcPath(sx, sz, tx, tz) {
 
 function npcAdd(def, room) {
   if (!def.spots) def.spots = npcSpots(def);   // 이 사람의 웨이포인트(한 번 정해지면 유지)
-  const i0 = crypto.randomInt(def.spots.length), st = def.spots[i0], now = Date.now();
+  let i0 = crypto.randomInt(def.spots.length);   // 처음 자리는 비어 있는 곳으로 (몰려 들어와 겹치지 않게)
+  for (let t = 0; t < Math.min(8, def.spots.length); t++) if (!npcSpotBusy(room, def.spots[i0], null)) break; else i0 = (i0 + 1) % def.spots.length;
+  const st = def.spots[i0], now = Date.now();
   const npc = { id: def.id, isNpc: true, socket: null, ip: 'npc', nick: def.nick, look: def.look,
     wx: st.at[0], wz: st.at[1], pose: st.pose, cup: !!def.cup, plan: i0, path: [], lastAct: 0,
     lit: !!def.flame, litUntil: def.flame ? now + CONFIG.candleLifeMs : 0,
-    nextT: now + npcRand(9, 30) * 1000 };
+    nextT: now + npcRand(20, 55) * 1000 };
   npc.x = npcNX(npc.wx); npc.y = npcNY(npc.wz);
   room.members.set(npc.id, npc);
   broadcast(room, { t: 'join', id: npc.id, x: npc.x, y: npc.y, lit: npc.lit, nick: npc.nick, pose: npc.pose, cup: npc.cup, look: npc.look, count: room.members.size });
@@ -610,9 +702,16 @@ function fillNpcs(room) {
   if (localNpcs(room).length > want) syncNpcs(room);   // 사람 바로 옆이라 못 비켰으면 잠시 뒤 다시
 }
 
-// 그 자리에 사람이 앉아 있으면 NPC는 그 자리를 비켜 다음 자리로 간다
-function npcSpotBusy(room, st) {
-  for (const o of room.members.values()) { if (o.isNpc) continue; const p = wpos(o); if (Math.hypot(p[0] - st.at[0], p[1] - st.at[1]) < .6) return true; }
+// 그 자리에 사람이나 다른 NPC가 이미 있으면 비켜 다음 자리로 간다 (55명이 겹쳐 서지 않게)
+function npcSpotBusy(room, st, m) {
+  const near = st.pose === 'stand' ? .7 : 1.0;
+  for (const o of room.members.values()) {
+    if (o === m) continue;
+    if (!o.isNpc) { const p = wpos(o); if (Math.hypot(p[0] - st.at[0], p[1] - st.at[1]) < near) return true; continue; }
+    if (Math.hypot(o.wx - st.at[0], o.wz - st.at[1]) < near) return true;             // 이미 그 자리에 있거나 그 근처
+    const od = NPC_DEF.get(o.id), os = od && od.spots && od.spots[o.plan];             // 그 자리로 가고 있는 중
+    if (os && Math.hypot(os.at[0] - st.at[0], os.at[1] - st.at[1]) < near) return true;
+  }
   return false;
 }
 function npcPose(m, room, pose) {
@@ -620,26 +719,29 @@ function npcPose(m, room, pose) {
   m.pose = pose;
   broadcast(room, { t: 'act', id: m.id, k: pose });
 }
-function npcWait(m, st, now) { const s = st.pose === 'stand' ? npcRand(15, 65) : (Math.random() < .3 ? npcRand(55, 105) : npcRand(16, 62)); m.nextT = now + s * 1000; }
-// 다음 자리: 자기 웨이포인트 중에서 무작위로 (바로 발밑·방금 있던 곳은 피해) → 같은 자리 왕복하는 티가 나지 않는다
+// 대기: 앉아서 쉬는 시간은 넉넉하게(60~150초), 서 있는 시간은 차분하게(25~55초)
+function npcWait(m, st, now) { const s = st.pose === 'stand' ? npcRand(25, 55) : (Math.random() < .3 ? npcRand(115, 150) : npcRand(60, 115)); m.nextT = now + s * 1000; }
+// 다음 자리: 자기 웨이포인트 중에서 (앉는 자리를 두 배로 자주) → 성당에 앉아 쉬는 이가 많다
 function npcNext(m, room, now) {
   const def = NPC_DEF.get(m.id); if (!def || !def.spots) return;
-  const spots = def.spots, n = spots.length;
-  let pick = -1;
-  for (let t = 0; t < 8; t++) {
-    const idx = crypto.randomInt(n);
-    if (idx === m.plan || n < 2) continue;
-    const st = spots[idx];
-    if (st.pose !== 'stand' && npcSpotBusy(room, st)) continue;   // 누가 앉아 있으면 다른 곳
-    if (Math.hypot(st.at[0] - m.wx, st.at[1] - m.wz) < 3) continue; // 발밑으로 돌지 않게
-    pick = idx; break;
+  const spots = def.spots, w = spots.map(s => s.pose === 'stand' ? 1 : 4);
+  const total = w.reduce((a, b) => a + b, 0);
+  let pick = -1, st = null;
+  for (let t = 0; t < 16; t++) {
+    let r = Math.random() * total, idx = 0;
+    for (; idx < spots.length - 1; idx++) { r -= w[idx]; if (r <= 0) break; }
+    const s = spots[idx];
+    if (spots.length > 1 && idx === m.plan) continue;                       // 방금 있던 자리는 피한다
+    if (Math.hypot(s.at[0] - m.wx, s.at[1] - m.wz) < 2.5) continue;         // 발밑으로 돌지 않게
+    if (npcSpotBusy(room, s, m)) continue;                                  // 누가 앉아 있으면 다른 곳
+    pick = idx; st = s; break;
   }
-  if (pick < 0) { m.nextT = now + npcRand(12, 30) * 1000; return; }
-  m.plan = pick; const st = spots[pick];
+  if (pick < 0) { m.nextT = now + npcRand(20, 45) * 1000; return; }         // 갈 만한 자리가 없으면 잠시 더 쉰다
+  m.plan = pick;
   const path = npcPath(m.wx, m.wz, st.at[0], st.at[1]);
   if (!path.length) { npcPose(m, room, st.pose); npcWait(m, st, now); return; }
-  npcPose(m, room, 'stand');                                    // 일어나서 천천히 걷는다
-  m.path = path; m.nextT = now + 240000;                        // 걷는 동안의 안전장치 (먼 길도 있음)
+  npcPose(m, room, 'stand');                                                // 일어나서 천천히 걷는다
+  m.path = path; m.nextT = now + 300000;                                    // 걷는 동안의 안전장치 (먼 길도 있음)
 }
 // 0.5초마다: 걷고, 도착하면 앉거나 기도하고, 시간이 되면 다음 자리로
 function npcTick(room, now) {
