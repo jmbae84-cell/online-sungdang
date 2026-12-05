@@ -69,6 +69,47 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #sdL i,#sdR i{font-style:normal;font-size:24px;color:#9fe0ff;font-weight:400}
 #sdL.on,#sdR.on{background:rgba(232,199,122,.62);color:#2b1844;transform:scale(.96)}#sdL.on i,#sdR.on i{color:#2b1844}
 @media (min-width:760px){#sdL{left:calc(50% - 250px)}#sdR{right:calc(50% - 250px)}}
+/* v32: 크리스마스 마켓 풍선 다트 — 부스 놀이 · 성공하면 풍선 인형 */
+#dartUI{position:fixed;inset:0;z-index:46;overflow:hidden;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;background:radial-gradient(92% 64% at 50% -4%,rgba(96,40,58,.92),rgba(30,16,36,.96) 56%,rgba(11,7,18,.985))}
+#dartUI.hide{display:none}
+#dartUI::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(52% 34% at 50% 104%,rgba(255,186,120,.16),transparent 72%),radial-gradient(46% 30% at 16% 6%,rgba(255,120,160,.14),transparent 70%),radial-gradient(40% 26% at 88% 12%,rgba(140,180,255,.1),transparent 70%)}
+#dtTop{position:absolute;left:12px;right:12px;top:calc(10px + var(--st));z-index:4;height:40px;padding:0 5px 0 14px;border-radius:99px;display:flex;align-items:center;gap:9px;color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
+#dtTop .t{font-family:"Nanum Myeongjo","AppleMyeongjo",serif;font-size:14px;letter-spacing:-.02em}
+#dtTop b{color:#ffe08a;font-size:15px;margin-left:1px}
+#dtTop .sc{margin-left:auto;font-size:14.5px;font-weight:900;color:#ffe08a;letter-spacing:-.02em}
+#dtOff{height:30px;padding:0 12px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;background:rgba(255,255,255,.12)}
+#dtField{position:absolute;inset:0;z-index:1}
+.dtB{position:absolute;left:0;top:0;width:var(--w,52px);height:calc(var(--w,52px) * 1.12);will-change:transform}
+.dtB .bd{position:absolute;left:0;top:0;right:0;bottom:22%;border-radius:50% 50% 47% 47%/46% 46% 54% 54%;background:radial-gradient(circle at 33% 26%,rgba(255,255,255,.95) 0 8%,rgba(255,255,255,0) 26%),radial-gradient(circle at 38% 32%,var(--c1),var(--c2) 78%);box-shadow:inset -5px -7px 13px rgba(0,0,0,.24),0 8px 18px rgba(0,0,0,.32);transform-origin:50% 70%}
+.dtB .kn{position:absolute;left:50%;bottom:calc(22% - 5px);width:9px;height:8px;margin-left:-4.5px;background:var(--c2);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.dtB .st{position:absolute;left:50%;top:78%;width:1.5px;height:42px;margin-left:-.75px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.04))}
+.dtB.pop .bd{animation:dtPop .22s ease-out forwards}
+.dtB.pop .kn,.dtB.pop .st{opacity:0;transition:opacity .1s}
+@keyframes dtPop{0%{transform:scale(1)}55%{transform:scale(1.26)}100%{transform:scale(.12);opacity:0}}
+.dtP{position:absolute;width:9px;height:9px;border-radius:50%;z-index:2;pointer-events:none;animation:dtFly .64s cubic-bezier(.18,.7,.3,1) forwards}
+@keyframes dtFly{to{transform:translate(var(--dx,0),var(--dy,-40px)) scale(.12);opacity:0}}
+.dtS{position:absolute;z-index:2;font-size:17px;font-weight:900;color:#ffe08a;text-shadow:0 2px 10px rgba(0,0,0,.7);pointer-events:none;animation:dtUp .85s ease-out forwards}
+@keyframes dtUp{to{transform:translateY(-46px);opacity:0}}
+#dtAim{position:absolute;left:0;top:0;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:2px dashed rgba(255,255,255,.42);z-index:2;pointer-events:none;transition:border-color .12s,box-shadow .12s}
+#dtAim::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.75)}
+#dtAim.hot{border-color:#ffe08a;box-shadow:0 0 20px rgba(255,224,138,.45)}
+#dtDart{position:absolute;left:0;top:0;width:10px;height:46px;margin:-46px 0 0 -5px;border-radius:4px 4px 60% 60%;background:linear-gradient(#fff3c8,#ffd97a 38%,#c48a34);box-shadow:0 0 14px rgba(255,214,130,.6);opacity:0;z-index:3;pointer-events:none;transform-origin:50% 100%}
+#dtTip{position:absolute;left:50%;top:calc(58px + var(--st));transform:translateX(-50%);z-index:4;padding:7px 13px;border-radius:99px;font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap;opacity:.94;transition:opacity .8s}
+#dtThrow{position:absolute;left:50%;bottom:calc(18px + var(--sb));transform:translateX(-50%);z-index:4;width:min(320px,66vw);height:66px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#ffe9b0,#e8b45a);color:#2b1844;box-shadow:0 12px 28px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.65)}
+#dtThrow b{font-size:19px;font-weight:900;letter-spacing:-.02em}#dtThrow small{font-size:10.5px;font-weight:800;opacity:.6}
+#dtThrow:active{transform:translateX(-50%) scale(.97)}
+#dtThrow:disabled{filter:grayscale(.55) brightness(.72)}
+#dtRes{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:min(336px,88vw);padding:22px 18px 16px;border-radius:26px;text-align:center;background:rgba(30,20,44,.94)!important;box-shadow:0 26px 64px rgba(0,0,0,.55)}
+#dtRes b{display:block;font-size:19px;font-weight:900;font-family:"Nanum Myeongjo","AppleMyeongjo",serif;color:#ffe9b8}
+#dtRes p{margin:8px 0 14px;font-size:13px;line-height:1.5;color:var(--ink2)}
+#dtPick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#dtPick button{height:74px;border-radius:18px;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.16);color:var(--ink);font-size:12.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#dtPick button i{font-style:normal;font-size:24px}#dtPick button:active{background:rgba(255,224,138,.24);border-color:#e8c77a}
+#dtRes .dtRow{display:flex;gap:8px}#dtRes .dtRow button{flex:1;height:46px;border-radius:16px;font-size:14px;font-weight:800;background:rgba(255,255,255,.1);color:var(--ink)}
+#dtRes .dtRow .pri{background:linear-gradient(160deg,#ffe9b0,#e8b45a);color:#2b1844}
+#hud.dart #joy,#hud.dart #h2Pills,#hud.dart #h2Dock,#hud.dart #h2Cap,#hud.dart #h2L,#hud.dart .top,#hud.dart #actBtn,#hud.dart #actAlt,#hud.dart #paradeBtn,#hud.dart #chatFab,#hud.dart #ckChip,#hud.dart #balPill{display:none!important}
+#balPill{position:absolute;right:14px;top:calc(60px + var(--st));z-index:9;height:24px;padding:0 9px;border-radius:99px;display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:var(--ink);opacity:.94}
+#balPill .dt{width:5px;height:5px;border-radius:50%;display:inline-block}
 #logBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(176px + var(--sb));height:44px;padding:0 20px;border-radius:99px;font-size:15px;font-weight:800;color:#fff;z-index:12;pointer-events:auto;white-space:nowrap}
 #hud.sled .actBtn,#hud.sled #actAlt,#hud.sled #chatFab,#hud.sled #h2L,#hud.sled #h2Cap,#hud.sled #ckChip,#hud.sled .top{display:none!important}   /* v30: 썰매 타는 동안은 상단 바를 숨겨 점수·콤보 HUD와 겹치지 않게 */
 
@@ -477,10 +518,20 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
     <button data-k="view" aria-label="시점"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><small>시점</small></button><button data-k="snd" aria-label="소리"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><small>소리</small></button><button data-k="hd" aria-label="고화질" class="hd">HD<small>화질</small></button><button data-k="ward" aria-label="옷장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5a2 2 0 1 1 2-2"/><path d="M12 6.5v1.2L3.5 14.2a1.4 1.4 0 0 0 .9 2.5h15.2a1.4 1.4 0 0 0 .9-2.5L12 7.7"/></svg><small>옷장</small></button><button data-k="mine" aria-label="내 초"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c1.6 2 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.7-2.2 2.3-4.2z"/><rect x="9" y="10.5" width="6" height="10.5" rx="1.4"/></svg><small>내 초</small></button></div>
   <button id="paradeBtn" class="glass hide"><span>💒 축복 행진</span><i id="paradeN">0</i></button>
   <div id="joy" aria-label="걷기 조이스틱"><div id="joyKnob"></div></div>
-  <div id="h2Pills"><button id="giftPill" class="glass"><i class="dt" style="background:#e8c77a"></i>성탄 선물</button><button id="sledPill" class="glass"><i class="dt" style="background:#9fe0ff"></i>얼음 썰매</button></div>
+  <div id="h2Pills"><button id="giftPill" class="glass"><i class="dt" style="background:#e8c77a"></i>성탄 선물</button><button id="sledPill" class="glass"><i class="dt" style="background:#9fe0ff"></i>얼음 썰매</button><button id="dartPill" class="glass"><i class="dt" style="background:#ff8fa3"></i>풍선 다트</button></div>
+  <button id="balPill" class="glass hide" aria-label="풍선 인형 들기·내려놓기"><i class="dt" style="background:#ffb3c8"></i>인형 내려놓기</button>
   <div id="h2Dock" class="glass"><button id="dkCandle" class="hot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c1.6 2 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.7-2.2 2.3-4.2z"/><rect x="9" y="10.5" width="6" height="10.5" rx="1.4"/></svg><span>초 켜기</span></button><button id="dkPray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-1 1.6-2.3 4-2.3 6.6v5.2L6.4 18a1.6 1.6 0 0 0 1.2 2.7H12"/><path d="M12 3c1 1.6 2.3 4 2.3 6.6v5.2l3.3 3.2a1.6 1.6 0 0 1-1.2 2.7H12"/></svg><span>기도</span></button><button id="dkWord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4.2 9.5 4.2 12 5.8c2.5-1.6 5.5-1.6 8-.3V19c-2.5-1.3-5.5-1.3-8 .3-2.5-1.6-5.5-1.6-8-.3z"/><path d="M12 5.8V19.3"/></svg><span>말씀</span></button><button id="dkTrash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/></svg><span>걱정비움</span></button><button id="dkScene"><span class="dsw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v4M10.3 4.2h3.4"/><path d="M5 21V12l7-5.5 7 5.5v9"/><path d="M10 21v-4.5a2 2 0 0 1 4 0V21"/><path d="M3 21h18"/></svg></span><span id="dkSceneL">성당/광장</span></button></div>
   <div id="sledUI" class="hide"><div id="sdStar" class="glass"><span class="w" id="sdWaveEl">W1</span><span class="st">⭐<b id="sdN">0</b><em>/18</em></span><span class="cb hide" id="sdCombo">x2</span><span class="sc" id="sdScore">0</span><span class="bs" id="sdBest">최고 0</span></div><button id="sdOff" class="glass">내리기</button>
     <button id="sdL" aria-label="왼손 젓기"><i>⟵</i><b>왼손 젓기</b></button><button id="sdR" aria-label="오른손 젓기"><b>오른손 젓기</b><i>⟶</i></button></div>
+  <div id="dartUI" class="hide" role="dialog" aria-label="풍선 다트 놀이">
+    <div id="dtTop" class="glass"><span class="t">🎈 풍선 다트</span><span class="s">남은 <b id="dtLeft">5</b>발</span><span class="h">🎯 <b id="dtHit">0</b></span><span class="sc" id="dtScore">0</span><button id="dtOff" aria-label="나가기">나가기</button></div>
+    <div id="dtField"><div id="dtAim"></div><div id="dtDart"></div></div>
+    <div id="dtTip" class="glass">풍선을 톡 누르면 그 자리로 다트가 날아가요</div>
+    <button id="dtThrow"><b>던지기!</b><small>움직이는 조준점에 맞춰요</small></button>
+    <div id="dtRes" class="glass hide"><b id="dtResT">🎉 성공!</b><p id="dtResS"></p>
+      <div id="dtPick" class="hide"><button data-b="dog"><i>🐶</i>풍선 강아지</button><button data-b="heart"><i>💗</i>풍선 하트</button></div>
+      <div class="dtRow"><button id="dtAgain">한 번 더</button><button id="dtDone" class="pri">나가기</button></div></div>
+  </div>
   <div id="wardSheet" class="glass hide"><div class="wh"><button id="wdX" aria-label="닫기">✕</button><b>옷장</b><button id="wdOk" aria-label="저장">✓</button></div>
     <div class="wtabs"><button data-t="0" class="sel">색·세례명</button><button data-t="1">미사포·옷</button><button data-t="2">얼굴</button></div>
     <div class="wp" data-p="0"><div class="wname"><span><b id="wdNo">No.1</b> † <i id="wdName">세례명</i><small id="wdFeast"></small></span><button id="wdDice">🎲 바꾸기</button></div><div class="wpal" id="wdPal"></div></div>
@@ -732,7 +783,7 @@ function css(el, o) { if (o.o !== undefined) el.style.opacity = o.o; const tf = 
   if (tf.length) el.style.transform = (el.dataset.base || '') + ' ' + tf.join(' '); }
 function animIn(el, from, to, dur, ease, delay) { const o = { ...from }; el._tw = o; css(el, o); return tween(o, to, dur, ease, delay, v => css(el, v)); }
 let toastT;
-const OV_IDS = ['candleOv', 'verseOv', 'cardOv', 'trash', 'confess', 'rosary', 'brew', 'holyOv', 'plantOv'];
+const OV_IDS = ['candleOv', 'verseOv', 'cardOv', 'trash', 'confess', 'rosary', 'brew', 'holyOv', 'plantOv', 'dartUI'];
 const ovUp = () => OV_IDS.some(id => $(id) && !$(id).classList.contains('hide'));
 const dlgUp = () => ['firstTip', 'cookie', 'inviteDlg', 'menuSheet', 'praySheet', 'restSheet', 'giveSheet', 'plantSheet', 'settings', 'musicPanel'].some(id => $(id) && !$(id).classList.contains('hide'));
 function toast(msg, ms = 2400, soft) { if (soft && (ovUp() || dlgUp())) return;   // v22: 덜 급한 안내는 다른 창이 떠 있으면 건너뜀 (겹침 방지)
@@ -1667,6 +1718,23 @@ function drawPilgrim(P, draw) {
   for (const sx of [-1, 1]) { W(up([sx * .085, .37, .3]), [.07, .022, .03], [.36, .22, .3], { rx: bow }); W(up([sx * .13, .3, .28]), [.07, .04, .03], [1, .6, .72], { rx: bow, emis: .1 }); }
   const pr = Math.max(P.pray, P.cup);
   for (const sx of [-1, 1]) W(up([lerp(sx * .24, sx * .07, pr), lerp(0, .08, pr), lerp(.14, .3, pr)]), [.14, .13, .12], P.skin, { rx: bow });
+  if (P.balloon && P.balloon.on) {   // v32: 오른손에 쥔 풍선 인형 — 걸어다녀도 함께 따라옴
+    const tt = performance.now() / 1000, kind = P.balloon.kind === 'heart' ? 'heart' : 'dog';
+    const hd = up([lerp(.27, .1, pr), lerp(.03, .1, pr), lerp(.16, .31, pr)]), bob = Math.sin(tt * 1.6 + P.x * .8 + P.z * .6) * .035;
+    const bx = hd[0] + .11, by2 = hd[1] + .44 + bob, bz = hd[2] + .07;
+    const cA = kind === 'heart' ? [1, .46, .55] : [1, .64, .74], cB = kind === 'heart' ? [.78, .16, .28] : [.86, .38, .52];
+    W([(hd[0] + bx) / 2, (hd[1] + by2 - .2) / 2, (hd[2] + bz) / 2], [.012, .42, .012], [.95, .91, .84], { geo: G.cyl });
+    if (kind === 'dog') {
+      W([bx, by2, bz], [.13, .13, .23], cA, { emis: .05 }); W([bx, by2 + .01, bz + .17], [.14, .14, .13], cA, { emis: .05 });
+      W([bx - .05, by2 + .1, bz + .15], [.05, .1, .045], cB); W([bx + .05, by2 + .1, bz + .15], [.05, .1, .045], cB);
+      W([bx, by2 + .02, bz + .27], [.06, .05, .05], cB);
+      for (const sx of [-1, 1]) { W([bx + sx * .05, by2 - .1, bz + .07], [.045, .12, .045], cA, { geo: G.cyl }); W([bx + sx * .05, by2 - .1, bz - .07], [.045, .12, .045], cA, { geo: G.cyl }); }
+      W([bx, by2 + .03, bz - .15], [.055, .05, .055], cB);
+    } else {
+      W([bx - .06, by2 + .04, bz], [.125, .13, .1], cA, { emis: .05 }); W([bx + .06, by2 + .04, bz], [.125, .13, .1], cA, { emis: .05 });
+      W([bx, by2 - .06, bz], [.17, .15, .1], cA, { geo: G.cone, rx: Math.PI }); W([bx, by2 + .15, bz], [.05, .05, .05], cB);
+    }
+  }
   if (P.cup > .05) { W(up([0, .14, .34]), [.16 * P.cup, .18 * P.cup, .16 * P.cup], [1, .98, .95], { geo: G.cyl }); W(up([0, .235, .34]), [.13 * P.cup, .01, .13 * P.cup], [.5, .3, .2], { geo: G.cyl }); }
   drawLook(P, W, up, bow);
 }
@@ -2079,6 +2147,13 @@ const SND = (() => {
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(o0); o.start(t); o.stop(t + d + .05); }); }
   function click(f = 1800) { if (!ctx) return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .4, t + .05);
     g.gain.setValueAtTime(.22, t); g.gain.exponentialRampToValueAtTime(.001, t + .08); o.connect(g); g.connect(bus.sfx); o.start(t); o.stop(t + .1); }
+  // v32: 풍선이 터지는 소리 — 짧은 껍질 파열(노이즈) + 아래로 떨어지는 톤
+  function pop(v = 1, f = 300) { if (!ctx) return; const t = ctx.currentTime, len = Math.max(1, Math.floor(ctx.sampleRate * .12)), b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
+    const n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain(); n.buffer = b; bp.type = 'bandpass'; bp.frequency.value = 1500 + Math.random() * 700; bp.Q.value = .9; ng.gain.value = .42 * v;
+    n.connect(bp); bp.connect(ng); ng.connect(bus.sfx); n.start(t);
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * 2.4, t); o.frequency.exponentialRampToValueAtTime(Math.max(60, f * .5), t + .09);
+    g.gain.setValueAtTime(.16 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + .11); o.connect(g); g.connect(bus.sfx); o.start(t); o.stop(t + .13); }
   let pourSrc = null;
   function pour(onOff) { if (!ctx) return; if (onOff && !pourSrc) { const len = ctx.sampleRate, b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = .8; const g = ctx.createGain(); g.gain.value = .12; s.connect(f); f.connect(g); g.connect(bus.sfx); s.start(); pourSrc = s; }
@@ -2183,7 +2258,7 @@ const SND = (() => {
     area(a) { if (M.area !== a) { const was = listMode(); M.area = a; if (was !== listMode() && M.cur && ctx) M.cur.endAt = listMode() ? ctx.currentTime + 60 : 0; } },
     playAt(i) { M.pi = clamp(i, 0, PL.length - 1); store.set('musicPi', M.pi); if (M.pick !== 'list' && M.area !== 'wait') { M.pick = 'list'; store.set('musicPick', 'list'); } if (!M.on) { M.on = true; store.set('musicOn', true); init(); apply(); } stopMusic(); musicTick(); },
     next() { nextTrack(1); }, prev() { nextTrack(-1); }, toggleRep() { M.rep = M.rep === 'all' ? 'one' : 'all'; store.set('musicRep', M.rep); }, toggleShuf() { M.shuf = !M.shuf; store.set('musicShuf', M.shuf); } };
-  return { init, bell, click, pour, step, music, vol, get on() { return on; }, toggle() { on = !on; store.set('soundOn', on); init(); apply(); return on; }, set(k, v) { vol[k] = v; store.set('vol', vol); apply(); }, setOutside(v) { if (out !== v) { out = v; apply(); } } };
+  return { init, bell, click, pop, pour, step, music, vol, get on() { return on; }, toggle() { on = !on; store.set('soundOn', on); init(); apply(); return on; }, set(k, v) { vol[k] = v; store.set('vol', vol); apply(); }, setOutside(v) { if (out !== v) { out = v; apply(); } } };
 })();
 
 /* ============ 4. 사람들 · 접속 ============ */
@@ -2439,6 +2514,7 @@ function welcome(m) {
   if (!SND.music.on && !S.musHint) { S.musHint = 1; setTimeout(() => toast('🎵 위 음표를 누르면 장소마다 다른 성가가 흘러요', 3800), 40000); }
   for (const u of m.users) { const Q = addPerson(u.id === m.id ? { ...u, nick: m.nick } : u); if (u.look) applyLook(Q, u.look); }
   { const M = people.get(m.id); if (M) { if (store.get('look', null)) applyLook(M, store.get('look', null)); S.saint = store.get('saint', '') || ''; if (S.saint) { M.nick = S.saint; M.label.textContent = '나: † ' + S.saint; } } }
+  balloonApply();   // v32: 전에 받은 풍선 인형은 다시 들어오면 오른손에 그대로
   EMBERS.length = 0; for (const [id, ms] of m.embers || []) EMBERS.push({ id, slot: hash(id) % 30, until: Date.now() + ms, flame: 1 });   // 먼저 다녀간 사람이 남긴 촛불
   S.joinT = Date.now(); S.myCandles = 0; S.candlesToday = m.candles || 0; S.candlesBy = { ...(m.candlesBy || {}) };
   TRACES.length = 0; for (const [id, ago] of m.traces || []) TRACES.push({ id, slot: hash(id) % 30, at: Date.now() - ago });
@@ -2832,6 +2908,8 @@ joySideUI();
   document.querySelectorAll('#praySheet [data-p]').forEach(b => b.onclick = () => { SND.init(); SND.click(1100); closeSheets(); ({ hands: () => $('prayBtn').click(), rosary: () => $('rosaryBtn').click(), sit: () => sitNearest(insideB(me().x, me().z) ? ['bench', 'kneel'] : ['bench', 'sit']), kneel: () => sitNearest(['kneel']), together: () => restAct('together'), confess: () => restAct('confess'), quiet: () => quietStart() })[b.dataset.p](); });
   on('giftPill', () => window.openGift ? openGift() : toast('🎁 성탄 선물은 곧 열려요'));
   on('sledPill', () => window.sledStart ? sledStart() : toast('🛷 눈썰매는 곧 열려요'));
+  on('dartPill', () => window.dartStart ? dartStart() : toast('🎈 풍선 다트는 곧 열려요'));
+  on('balPill', () => window.balloonToggle ? balloonToggle() : 0);
   on('paradeBtn', () => window.paradeJoin ? paradeJoin() : toast('💒 곧 열려요'));
   hdUI(); })();
 function hdUI() { $('h2Cap').querySelector('.hd').classList.toggle('on', !!$('reflOnT').checked); }
@@ -2850,7 +2928,8 @@ const WINTER = (() => { const d = new Date(Date.now() + 9 * 3600e3), m = d.getUT
 LAKE_ON = WINTER.on;
 function xmasDays() { const d = new Date(Date.now() + 9 * 3600e3), y = d.getUTCFullYear(), x = Date.UTC(y, 11, 25), now = Date.UTC(y, d.getUTCMonth(), d.getUTCDate()); return Math.round((x - now) / 864e5); }
 if (WINTER.on) { OBST.push({ c: [WINTER.tree.x, WINTER.tree.z, 2.9] }, { c: [WINTER.cabin.x, WINTER.cabin.z, 1.7] }, { c: [RINK.x, RINK.z, RINK.r + .9] });
-  const dd = xmasDays(); PLACES.push({ n: WINTER.xmas ? '🎄 성탄 트리' : dd > 0 ? `🎄 성탄까지 D-${dd}` : '🎄 성탄 트리', p: [WINTER.tree.x, 12.4, WINTER.tree.z] }, { n: '🔥 모닥불', p: [WINTER.cabin.x, 2.6, WINTER.cabin.z] }, { n: '🛷 얼음 호수 썰매장', p: [RINK.x - RINK.r + 1.5, 4.6, RINK.z] }); }
+  const dd = xmasDays(); PLACES.push({ n: WINTER.xmas ? '🎄 성탄 트리' : dd > 0 ? `🎄 성탄까지 D-${dd}` : '🎄 성탄 트리', p: [WINTER.tree.x, 12.4, WINTER.tree.z] }, { n: '🔥 모닥불', p: [WINTER.cabin.x, 2.6, WINTER.cabin.z] }, { n: '🛷 얼음 호수 썰매장', p: [RINK.x - RINK.r + 1.5, 4.6, RINK.z] }, { n: '🎈 풍선 다트', p: [DART_STALL.stand[0], 2.8, DART_STALL.stand[1]] });
+  TRAVEL.push({ i: '🎈', n: '풍선 다트', x: DART_STALL.stand[0], z: DART_STALL.stand[1], f: DART_STALL.ry }); }
 function buildWinter(T) { if (!WINTER.on) return; const { x: TX, z: TZ } = WINTER.tree, r = rnd(24);
   // 트리: 다섯 층 + 줄기 + 눈 더미
   obj(G.cyl, [TX, .9, TZ], [.7, 1.8, .7], [.36, .24, .16], { tex: T.wood });
@@ -2915,6 +2994,24 @@ function wreathRing(x, y, z, R, ry = 0, n = 22) { const c = Math.cos(ry), s = Ma
     obj(G.sphL, [x + ox * c, y + oy, z - ox * s], [.29, .29, .23], [.62, .8, .64], { tex: T.leaves, uvS: [1, 1] });
     if (i % 5 === 1) obj(G.sphL, [x + Math.cos(a + .14) * rr * c, y + Math.sin(a + .14) * rr, z - Math.cos(a + .14) * rr * s + .06], [.1, .1, .1], [.6, .1, .13], { emis: .3, gloss: .8 }); }
   S3.glows.push({ p: [x, y + R * .1, z + .1], s: [R * 1.5, R * 1.5], c: [1, .82, .5], a: .16, k: 0 }); }
+// v32: 풍선 다트 부스 — 마켓 거리 오른쪽 부스 앞에 알록달록한 풍선을 매단 틀
+const DART_STALL = { x: 9.4, z: 45.8, ry: Math.PI / 2, stand: [6.6, 45.8] };
+function buildDartStall() {
+  const B = DART_STALL, y0 = ground(B.x, B.z), c = Math.cos(B.ry), s = Math.sin(B.ry);
+  const P = (ox, oy, oz) => [B.x + ox * c + oz * s, y0 + oy, B.z - ox * s + oz * c];
+  const box = (o, sz, col, opt = {}) => obj(G.box, P(o[0], o[1], o[2]), sz, col, { r: [0, B.ry, 0], ...opt });
+  for (const ox of [-1.62, 1.62]) { box([ox, 1.6, -1.78], [.12, 3.2, .12], [1, 1, 1], { tex: T.wood, uvS: [1, 3] }); box([ox, .1, -1.78], [.3, .2, .3], [.5, .36, .24]); }
+  box([0, 3.16, -1.78], [3.34, .1, .14], [1, 1, 1], { tex: T.wood, uvS: [3, 1] });
+  box([0, 3.02, -1.78], [2.9, .18, .05], [.84, .79, .66], { gloss: .2 });
+  const cols = [[.92, .28, .34], [.98, .6, .28], [.98, .84, .42], [.36, .7, .5], [.34, .58, .9], [.7, .44, .86], [.95, .55, .72], [.98, .9, .96]];
+  for (let i = 0; i < 8; i++) { const ox = -1.4 + i * .4, yy = 2.28 + (i % 3) * .1, top = P(ox, 3.06, -1.76), b = P(ox, yy, -1.7);
+    obj(G.cyl, [(top[0] + b[0]) / 2, (top[1] + b[1]) / 2, (top[2] + b[2]) / 2], [.011, top[1] - b[1], .011], [.9, .86, .78]);
+    obj(G.sphL, b, [.19, .235, .19], cols[i], { emis: .16, gloss: .72 });
+    obj(G.cyl32, [b[0], b[1] - .235, b[2]], [.028, .05, .028], cols[i]);
+    S3.glows.push({ p: b, s: [.6, .6], c: cols[i], a: .3, k: 0 });
+  }
+  for (let i = 0; i < 5; i++) obj(G.cyl, P(-.86 + i * .17, 1.34, -.88), [.032, .4, .032], [.88, .74, .46], { r: [.24, B.ry + .1, 0], gloss: .3 });   // 카운터 위 다트
+}
 function mktBooth(b) {
   const y0 = ground(b.x, b.z), c = Math.cos(b.ry), s = Math.sin(b.ry), r = [0, b.ry, 0];
   const P = (ox, oy, oz) => [b.x + ox * c + oz * s, y0 + oy, b.z - ox * s + oz * c];
@@ -2939,6 +3036,7 @@ function buildMarket(T) {
   if (!WINTER.on) return;
   PLACES.push({ n: '🎄 크리스마스 마켓', p: [0, 5.6, 49] });
   for (const b of MKT) mktBooth(b);
+  buildDartStall();
   const top = i => { const b = MKT[i]; return [b.x, ground(b.x, b.z) + 2.86, b.z]; };
   // 부스 사이를 잇는 알전구 스트링 (레인을 가로지르고, 같은 쪽끼리 이어짐)
   bulbLine(top(0), top(1), 1.2); bulbLine(top(2), top(3), 1.15); bulbLine(top(4), top(5), 1.05);
@@ -3048,6 +3146,105 @@ function sledStop() { const P = me(); SLED.on = false; SLED.inL = SLED.inR = 0; 
   let x = RINK.x + Math.cos(a) * rr, z = RINK.z + Math.sin(a) * rr; if (!sledFree(x, z, .8)) { x = RINK.x; z = RINK.z + rr; }
   P.x = P.tx = x; P.z = P.tz = z; P.path = []; sendPos(P, x, z); CAM.dist = CAM_D; tween(CAM, { pitch: CAM_P }, 1, 'inOut'); toast('썰매에서 내렸어요 · 또 타려면 🛷 얼음 썰매', 2600); }
 function sledPlace(P) { P.x = P.tx = SLED.x; P.z = P.tz = SLED.z; P.ry = SLED.h; P.fy = .28; P.path = []; P.speed = 0; }
+
+/* ============ v32: 크리스마스 마켓 풍선 다트 — 5발 중 3발 맞히면 풍선 인형 ============ */
+const DART_COLS = [['#ff6b74', '#c9303f'], ['#ffa04d', '#d1651f'], ['#ffd964', '#d9a01f'], ['#6fd18a', '#2f8f5c'], ['#6aa8ff', '#2f5ec9'], ['#b98aff', '#6b3fb0'], ['#ff9ac0', '#c9457c'], ['#f2f0ff', '#b8b2d6']];
+const DART_SPOTS = [[.13, .31], [.30, .23], [.47, .31], [.64, .23], [.81, .31], [.22, .57], [.44, .61], [.68, .57]];
+const DARTP = { on: false, left: 5, hits: 0, score: 0, best: +(store.get('dartBest', 0) || 0), bs: [], aimX: 0, aimY: 0, busy: false, over: false, picked: false, t0: 0, raf: 0, W: 0, H: 0, tipT: 0 };
+function dartLayout() { DARTP.W = innerWidth; DARTP.H = innerHeight; const w = Math.round(clamp(Math.min(DARTP.W, DARTP.H) * .135, 42, 74));
+  for (const b of DARTP.bs) { b.w = w; b.el.style.setProperty('--w', w + 'px'); } }
+function dartBuild() { const f = $('dtField'); for (const b of DARTP.bs) b.el.remove(); DARTP.bs = [];
+  for (let i = 0; i < DART_SPOTS.length; i++) { const el = document.createElement('div'), c = DART_COLS[i % DART_COLS.length]; el.className = 'dtB';
+    el.innerHTML = '<i class="st"></i><i class="bd"></i><i class="kn"></i>'; el.style.setProperty('--c1', c[0]); el.style.setProperty('--c2', c[1]); f.appendChild(el);
+    DARTP.bs.push({ el, nx: DART_SPOTS[i][0], ny: DART_SPOTS[i][1], ph: Math.random() * 6.28, sp: .45 + Math.random() * .55, amp: .035 + Math.random() * .05, w: 0, x: 0, y: 0, dead: false, col: c }); }
+  dartLayout(); }
+function dartHUD() { $('dtLeft').textContent = DARTP.left; $('dtHit').textContent = DARTP.hits; $('dtScore').textContent = DARTP.score; $('dtThrow').disabled = DARTP.over || DARTP.left <= 0; }
+function dtText(txt, x, y, col) { const b = document.createElement('b'); b.className = 'dtS'; b.textContent = txt; if (col) b.style.color = col;
+  b.style.left = Math.round(x - 12) + 'px'; b.style.top = Math.round(y - 26) + 'px'; $('dtField').appendChild(b); setTimeout(() => b.remove(), 900); }
+function dtPuff(x, y, c, n = 10) { for (let i = 0; i < n; i++) { const p = document.createElement('i'); p.className = 'dtP';
+  p.style.left = Math.round(x - 4) + 'px'; p.style.top = Math.round(y - 4) + 'px'; p.style.background = i % 4 ? c[0] : '#fff4c9';
+  const a = i / n * 6.283 + Math.random() * .4, d = 24 + Math.random() * 40;
+  p.style.setProperty('--dx', Math.round(Math.cos(a) * d) + 'px'); p.style.setProperty('--dy', Math.round(Math.sin(a) * d - 10) + 'px');
+  $('dtField').appendChild(p); setTimeout(() => p.remove(), 720); } }
+function dartLoop(now) { if (!DARTP.on) return; const t = (now - DARTP.t0) / 1000, W = DARTP.W, H = DARTP.H;
+  for (const b of DARTP.bs) { if (b.dead) continue; const x = (b.nx + Math.sin(t * b.sp + b.ph) * b.amp) * W, y = (b.ny + Math.sin(t * .8 + b.ph * 1.7) * .022) * H;
+    b.x = x; b.y = y; b.el.style.transform = `translate3d(${(x - b.w / 2).toFixed(1)}px,${(y - b.w * .44).toFixed(1)}px,0)`; }
+  const ax = (.5 + Math.sin(t * .68) * .33) * W, ay = (.5 + Math.sin(t * .45 + 1.1) * .17) * H, aim = $('dtAim');
+  DARTP.aimX = ax; DARTP.aimY = ay; aim.style.transform = `translate3d(${ax.toFixed(1)}px,${ay.toFixed(1)}px,0)`;
+  let hot = false; for (const b of DARTP.bs) if (!b.dead && Math.hypot(b.x - ax, b.y - ay) < b.w * .6) { hot = true; break; }
+  aim.classList.toggle('hot', hot); DARTP.raf = requestAnimationFrame(dartLoop); }
+function dartThrow(x, y) { if (!DARTP.on || DARTP.over || DARTP.busy || DARTP.left <= 0) return;
+  DARTP.busy = true; DARTP.left--; const W = DARTP.W, H = DARTP.H, sx = W / 2, sy = H * 1.04, ang = Math.atan2(y - sy, x - sx) + Math.PI / 2, d = $('dtDart');
+  d.style.transition = 'none'; d.style.opacity = '1'; d.style.transform = `translate3d(${sx.toFixed(0)}px,${sy.toFixed(0)}px,0) rotate(${ang}rad)`; void d.offsetWidth;
+  d.style.transition = 'transform .17s linear,opacity .12s linear .12s'; d.style.transform = `translate3d(${x.toFixed(0)}px,${y.toFixed(0)}px,0) rotate(${ang}rad)`; d.style.opacity = '0';
+  SND.init(); SND.click(1450); vibrate(6);
+  let hit = null, bd = 1e9; for (const b of DARTP.bs) { if (b.dead) continue; const dd = Math.hypot(b.x - x, b.y - y); if (dd < b.w * .62 && dd < bd) { bd = dd; hit = b; } }
+  dartHUD();
+  setTimeout(() => { if (hit) dartPop(hit); else { dtPuff(x, y, ['#9a8f86'], 5); SND.click(420); dtText('빗나갔어요', x, y, 'rgba(255,255,255,.55)'); }
+    DARTP.busy = false; if (DARTP.hits >= 3) dartWin(); else if (DARTP.left <= 0) dartLose(); }, 190); }
+function dartPop(b) { b.dead = true; b.el.classList.add('pop'); dtPuff(b.x, b.y, b.col, 12); dtText('+10', b.x, b.y);
+  DARTP.hits++; DARTP.score += 10; dartHUD(); SND.pop(); vibrate(10);
+  setTimeout(() => { if (DARTP.on && !DARTP.over) dartRespawn(b); }, 620); }
+function dartRespawn(b) { let nx = .3, ny = .35;
+  for (let k = 0; k < 16; k++) { nx = .12 + Math.random() * .76; ny = .2 + Math.random() * .42;
+    if (DARTP.bs.every(o => o === b || o.dead || Math.hypot(o.nx - nx, o.ny - ny) > .17)) break; }
+  b.nx = nx; b.ny = ny; b.ph = Math.random() * 6.28; b.sp = .45 + Math.random() * .55; b.amp = .035 + Math.random() * .05;
+  const c = DART_COLS[Math.floor(Math.random() * DART_COLS.length)]; b.col = c; b.el.style.setProperty('--c1', c[0]); b.el.style.setProperty('--c2', c[1]);
+  b.el.classList.remove('pop'); b.dead = false; }
+function dartRound() { Object.assign(DARTP, { left: 5, hits: 0, score: 0, busy: false, over: false, picked: false });
+  $('dtRes').classList.add('hide'); $('dtThrow').disabled = false; dartBuild(); dartHUD();
+  DARTP.t0 = performance.now(); cancelAnimationFrame(DARTP.raf); DARTP.raf = requestAnimationFrame(dartLoop); }
+function dartWin() { DARTP.over = true; cancelAnimationFrame(DARTP.raf); $('dtThrow').disabled = true;
+  if (DARTP.score > DARTP.best) { DARTP.best = DARTP.score; store.set('dartBest', DARTP.best); }
+  $('dtResT').textContent = '🎉 성공!'; $('dtResS').textContent = `풍선 ${DARTP.hits}개를 맞혔어요 · 부스 아저씨가 인형을 만들어 줄 거예요`;
+  $('dtPick').classList.remove('hide'); $('dtAgain').classList.add('hide'); $('dtDone').classList.add('hide'); $('dtRes').classList.remove('hide');
+  SND.bell(784, .13); SND.bell(988, .11, .16); SND.bell(1319, .1, .34); vibrate([12, 50, 20]); }
+function dartLose() { DARTP.over = true; cancelAnimationFrame(DARTP.raf); $('dtThrow').disabled = true;
+  if (DARTP.score > DARTP.best) { DARTP.best = DARTP.score; store.set('dartBest', DARTP.best); }
+  $('dtResT').textContent = '😅 아쉬워요'; $('dtResS').textContent = `5발 중 ${DARTP.hits}발 · 3발을 맞히면 인형을 받아요`;
+  $('dtPick').classList.add('hide'); $('dtAgain').classList.remove('hide'); $('dtDone').classList.remove('hide'); $('dtRes').classList.remove('hide');
+  SND.click(560); }
+function dartGive(kind) { const kk = kind === 'heart' ? 'heart' : 'dog'; DARTP.picked = true;
+  store.set('balloon', kk); store.set('balloonOff', 0); balloonApply();
+  if (DARTP.score > DARTP.best) { DARTP.best = DARTP.score; store.set('dartBest', DARTP.best); }
+  $('dtPick').classList.add('hide'); $('dtResT').textContent = kk === 'heart' ? '💗 풍선 하트를 받았어요!' : '🐶 풍선 강아지를 받았어요!';
+  $('dtResS').textContent = '오른손에 쥐고 광장을 걸어 보세요 · 내려놓기는 아래 🎈 버튼';
+  $('dtDone').classList.remove('hide'); const P = me(); if (P) burst([P.x, 1.7, P.z], 36, kk === 'heart' ? [1, .6, .7] : [1, .78, .86]);
+  SND.bell(1046, .1); SND.bell(1319, .09, .18); vibrate(20);
+  setTimeout(() => { if (DARTP.on) { dartEnd(); toast('🎈 풍선 인형을 들고 다녀요 · 광장을 걸어 보세요', 3200); } }, 1700); }
+function dartEnd() { DARTP.on = false; DARTP.over = true; cancelAnimationFrame(DARTP.raf); clearTimeout(DARTP.tipT);
+  $('hud').classList.remove('dart'); $('dartUI').classList.add('hide'); $('dtRes').classList.add('hide'); $('dtTip').style.opacity = '';
+  for (const b of DARTP.bs) b.el.remove(); DARTP.bs = []; const P = me(); if (P) { CAM.yaw = P.ry + Math.PI; CAM.snap = true; } }
+function dartOpen() { const P = me(); if (!P || !S.room) return;
+  if (!WINTER.on) return toast('🎈 풍선 다트는 크리스마스 마켓 시즌에 열려요', 2600);
+  closeSheets(); endActivity(true); stopWalk(P);
+  ['candleOv', 'trash', 'confess', 'brew', 'holyOv', 'plantOv', 'rosary', 'verseOv', 'cardOv'].forEach(id => { const e = $(id); if (e) e.classList.add('hide'); });
+  DARTP.on = true; $('hud').classList.add('dart'); $('dartUI').classList.remove('hide'); $('dtTip').style.opacity = '';
+  $('dtTip').textContent = '풍선을 톡 누르면 그 자리로 다트가 날아가요 · 3개 맞히면 인형 선물!';
+  dartRound(); SND.init(); SND.bell(784, .1, 0); SND.bell(1046, .08, .16); vibrate(8);
+  clearTimeout(DARTP.tipT); DARTP.tipT = setTimeout(() => { const e = $('dtTip'); if (e && DARTP.on) e.style.opacity = 0; }, 5200); }
+function dartStart() { const P = me(); if (!P || !S.room) return;
+  if (!WINTER.on) return toast('🎈 풍선 다트는 크리스마스 마켓 시즌에 열려요', 2800);
+  if (SLED.on) sledStop();
+  goThen(DART_STALL.stand[0], DART_STALL.stand[1], '🎈 풍선 다트 부스로 가요', DART_STALL.ry, () => dartOpen()); }
+function balloonPillUI() { const k = store.get('balloon', ''), on = !!k && !store.get('balloonOff', 0), el = $('balPill'); if (!el) return;
+  el.classList.toggle('hide', !k); el.innerHTML = `<i class="dt" style="background:${on ? '#ffb3c8' : '#8f8496'}"></i>${on ? '인형 내려놓기' : '풍선 인형 들기'}`; }
+function balloonApply() { const P = me(), k = store.get('balloon', ''); if (P) P.balloon = k && !store.get('balloonOff', 0) ? { on: 1, kind: k } : null; balloonPillUI(); }
+function balloonToggle() { const k = store.get('balloon', ''); if (!k) return toast('🎈 풍선 인형은 마켓 다트 부스에서 받아요', 2600);
+  const off = !!store.get('balloonOff', 0); store.set('balloonOff', off ? 0 : 1); balloonApply(); SND.init(); SND.click(900); vibrate(6);
+  toast(off ? '🎈 풍선 인형을 다시 들었어요' : '풍선 인형을 내려놓았어요 · 🎈 버튼으로 다시 들 수 있어요', 2600); }
+(() => { const el = $('dartUI'); if (!el) return;
+  $('dtField').addEventListener('pointerdown', e => { e.preventDefault(); dartThrow(e.clientX, e.clientY); });
+  $('dtThrow').addEventListener('click', () => { if (DARTP.on && !DARTP.over) dartThrow(DARTP.aimX, DARTP.aimY); });
+  $('dtOff').onclick = () => { SND.click(700); dartEnd(); };
+  $('dtDone').onclick = () => { SND.click(900); dartEnd(); };
+  $('dtAgain').onclick = () => { SND.click(1100); dartRound(); };
+  document.querySelectorAll('#dtPick button').forEach(b => b.onclick = () => { SND.bell(1046, .1); dartGive(b.dataset.b); });
+  addEventListener('resize', () => { if (DARTP.on) dartLayout(); });
+  addEventListener('keydown', e => { if (!DARTP.on) return;
+    if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!DARTP.over) dartThrow(DARTP.aimX, DARTP.aimY); } else if (e.code === 'Escape') dartEnd(); });
+  balloonPillUI(); })();
+window.dartStart = dartStart; window.balloonToggle = balloonToggle;
 // 젓기: 한 번 누를 때마다 노를 젓고(손잡이가 앞으로), 누르고 있으면 그쪽으로 돈다. 좌우를 번갈아 리듬에 맞춰 젓으면 콤보가 쌓여 더 빨라진다
 function sledStroke(side) { if (!SLED.on) return; const now = performance.now(), gap = now - SLED.strokeT;
   const alt = !!SLED.lastSide && SLED.lastSide !== side && gap < 820;
@@ -3563,6 +3760,8 @@ function ctxNow() {
     else if (inn && Math.abs(P.x) < 5.5 && P.z > z1 - 6 && Math.cos(P.ry) > .3) cand(1.25, { key: 'exit', i: '🚪', l: '밖으로 나가기', s: '정문으로 나가 광장으로', run: exitChurch }); }
   for (const f of HOLY) { const d = Math.hypot(P.x - f.x, P.z - f.z); if (d < 1.5) cand(d - .5, { key: 'holy' + f.x, i: '💧', l: '성수 찍고 성호 긋기', s: S.holyDone ? '나갈 때도 성호를 그어요' : '들어서며 세례를 기억해요', run: () => openHoly(f) }); }
   { const d = Math.hypot(P.x - CAFE.x, P.z - CAFE.z); if (d < 2.5) cand(d - .3, { key: 'coffee', i: '☕', l: '커피 내리기', s: '원두를 갈고 물을 부어요', run: () => { turnTo(P, Math.PI); openBrew(); } }); }
+  if (WINTER.on) { const d = Math.hypot(P.x - DART_STALL.stand[0], P.z - DART_STALL.stand[1]);
+    if (d < 3.8) cand(d - .1, { key: 'dart', i: '🎈', l: '풍선 다트 놀이', s: '5발 중 3발 맞히면 풍선 인형을 받아요', run: dartStart }); }
   for (const b of BOOTHS) { const d = Math.hypot(P.x - b.x, P.z - b.z); if (d >= 1.4) continue;
     if (!boothBusy(b) && !othersQueued()) cand(d, { key: 'booth' + b.z + b.x, i: '🕊️', l: '고백소 들어가기', s: '마음을 잠시 내려놓아요', run: () => enterBooth(b) });
     else { const q = queueFirstFree(); if (q) cand(d, { key: 'queue' + b.z + b.x, i: '⏳', l: '줄 서기', s: boothBusy(b) ? '사용 중이에요 · 뒤쪽 대기석에서 기다려요' : '기다리는 분이 있어요 · 대기석으로', run: () => { toast('뒤쪽 고백소 대기석으로 가요'); sitAt(q); } }); } }
