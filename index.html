@@ -1301,6 +1301,8 @@ const MKT = [ { x: -8.6, z: 51.5, ry: -Math.PI / 2, tex: 'mktA' }, { x: 8.6, z: 
   { x: -9.4, z: 45.8, ry: -Math.PI / 2, tex: 'mktB' }, { x: 9.4, z: 45.8, ry: Math.PI / 2, tex: 'mktA' },
   { x: -12.5, z: 37.5, ry: -Math.PI / 2, tex: 'mktA' }, { x: 12.5, z: 37.5, ry: Math.PI / 2, tex: 'mktB' } ];
 const MKT_START = { x: 4.8, z: 55.0 };   // 입장 위치: 마켓 거리 초입, 성당 정문을 바라보는 자리
+// v32: 풍선 다트 부스 자리 (마켓 거리 오른쪽 부스 앞) — 성탄 시즌에만 지어짐
+const DART_STALL = { x: 9.4, z: 45.8, ry: Math.PI / 2, stand: [6.6, 45.8] };
 const LAKE = { flat: 39.5, edge: 52 };   // 호수 바닥은 완전히 평평, 둘레로 부드럽게 제 높이로
 let LAKE_ON = false;   // 겨울(WINTER) 초기화 때 켜짐 — 그 전에는 지형 그대로
 const HOLY = [];   // 성당 문 안쪽 양옆 성수대
@@ -2994,8 +2996,6 @@ function wreathRing(x, y, z, R, ry = 0, n = 22) { const c = Math.cos(ry), s = Ma
     obj(G.sphL, [x + ox * c, y + oy, z - ox * s], [.29, .29, .23], [.62, .8, .64], { tex: T.leaves, uvS: [1, 1] });
     if (i % 5 === 1) obj(G.sphL, [x + Math.cos(a + .14) * rr * c, y + Math.sin(a + .14) * rr, z - Math.cos(a + .14) * rr * s + .06], [.1, .1, .1], [.6, .1, .13], { emis: .3, gloss: .8 }); }
   S3.glows.push({ p: [x, y + R * .1, z + .1], s: [R * 1.5, R * 1.5], c: [1, .82, .5], a: .16, k: 0 }); }
-// v32: 풍선 다트 부스 — 마켓 거리 오른쪽 부스 앞에 알록달록한 풍선을 매단 틀
-const DART_STALL = { x: 9.4, z: 45.8, ry: Math.PI / 2, stand: [6.6, 45.8] };
 function buildDartStall() {
   const B = DART_STALL, y0 = ground(B.x, B.z), c = Math.cos(B.ry), s = Math.sin(B.ry);
   const P = (ox, oy, oz) => [B.x + ox * c + oz * s, y0 + oy, B.z - ox * s + oz * c];
