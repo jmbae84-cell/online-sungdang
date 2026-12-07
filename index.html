@@ -631,7 +631,7 @@ body.joyL #h2Pills{left:auto;right:14px;justify-content:flex-end}
   box-shadow:0 12px 26px rgba(198,148,68,.36),inset 0 1px 0 rgba(255,255,255,.75)}
 #nameGate #nameSkip{width:100%;margin:0;padding:9px;font-size:13px;font-weight:800;color:#7d7088!important}
 #nameGate .ng small{color:#a093ab;font-size:10.5px;line-height:1.5}
-.vcCredit{position:relative;z-index:2;margin:9px 0 0;font-size:8.5px;letter-spacing:.03em;color:rgba(255,248,236,.42);text-align:center}
+.vcCredit{position:relative;z-index:2;margin:9px 0 2px;font-size:8.5px;letter-spacing:.03em;color:rgba(255,248,236,.42);text-align:center}
 @media (min-width:760px){#nameGate .ng{max-width:470px}#nameGate{padding-bottom:calc(22px + var(--sb))}}
 /* ---- 로딩: 성 베드로 대성당 돔 천장 실제 사진 ---- */
 #loading{background:radial-gradient(90% 60% at 50% 30%,#2a2140,#0e0a18 70%)!important;overflow:hidden}
@@ -4649,7 +4649,7 @@ async function boot() {
   const best = [...list].filter(r => r.count < r.cap).sort((a, b) => a.count / a.cap - b.count / b.cap)[0] || list[0];
   $('pick').classList.add('hide'); const gate = $('nameGate'); gate.classList.remove('hide'); $('nameIn').value = store.get('name', '');
   startVaticanFx();
-  if (gsapOn()) { try { gsap.from(gate.querySelectorAll('.ngBadge, .ng h2, .ng p, .ng #nameIn, .ng #nameGo, .ng #nameSkip, .ng small'), { opacity: 0, y: 16, duration: .6, stagger: .055, delay: .35, ease: 'power3.out', clearProps: 'opacity,transform' }); } catch (e) {} }
+  if (gsapOn()) { try { gsap.from(gate.querySelectorAll('.ngBadge, .ng h2, .ng p, .ng #nameIn, .ng #nameGo, .ng #nameSkip, .ng small'), { y: 18, duration: .6, stagger: .055, delay: .3, ease: 'power3.out', clearProps: 'transform' }); } catch (e) {} }
   const go = name => { S.name = cleanName(name); store.set('name', S.name); gate.classList.add('hide'); stopVaticanFx(); SND.init(); enter('auto'); };
   $('nameGo').onclick = () => { const v = $('nameIn').value; if (v.trim() && !cleanName(v)) return toast('한글·영문·숫자 12자까지 쓸 수 있어요'); go(v); };
   $('nameIn').onkeydown = e => { if (e.key === 'Enter') $('nameGo').click(); }; $('nameSkip').onclick = () => go('');

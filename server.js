@@ -102,7 +102,7 @@ const server = http.createServer((req, res) => {
       if (err) { res.writeHead(500, headers); return res.end('index.html not found'); }
       res.writeHead(200, { ...headers, 'Content-Type': 'text/html; charset=utf-8',
         // v35: GSAP·Three.js만 cdn.jsdelivr.net 에서 받고, 사진·나머지는 이 서버에서만 받는다
-        'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; connect-src 'self' https://cdn.jsdelivr.net ws: wss:; img-src 'self' data: blob:; media-src 'self' blob:" });
+        'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; connect-src 'self' https://cdn.jsdelivr.net ws: wss:; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self'" });
       res.end(buf);
     });
   } else if (url === '/api/rooms') {
