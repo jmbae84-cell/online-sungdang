@@ -1399,7 +1399,7 @@ const TRAVEL = [
   { i: '🌿', n: '대림환', g: 'church', adv: 1, x: -7.4, z: -8.6, f: Math.PI },
   { i: '✝️', n: '제대 앞', g: 'church', x: 0, z: -7.0, f: Math.PI },
   { i: '⛪', n: '성당 정문', g: 'market', x: 0, z: 13.2, f: Math.PI }, { i: '⛲', n: '광장', g: 'market', x: 0, z: 22 },
-  { i: '🎄', n: '마켓 거리', g: 'market', x: 0, z: 46.5, f: 0 }, { i: '🎈', n: '풍선 다트', g: 'market', x: DART_STALL.stand[0], z: DART_STALL.stand[1] - 1.4, f: Math.PI / 2 },
+  { i: '🎄', n: '마켓 거리', g: 'market', x: 0, z: 46.5, f: 0 },
   { i: '⛸️', n: '얼음 호수', g: 'market', x: RINK.x - RINK.r - 2.5, z: RINK.z, f: Math.PI / 2 }, { i: '☕', n: '카페', g: 'market', x: 17, z: 16.6, f: Math.PI },
   { i: '🌷', n: '꽃밭', g: 'garden', x: -14, z: 7.6 }, { i: '🌿', n: '회랑 정원', g: 'garden', x: 0, z: -27 },
   { i: '🔔', n: '종탑', g: 'garden', x: TOWER.x, z: TOWER.z + 5.5 }, { i: '🌹', n: '성모 동굴', g: 'garden', x: -64, z: 4 }, { i: '✝️', n: '십자가의 길', g: 'garden', x: 25, z: 4, st: 1 },
@@ -1649,8 +1649,7 @@ function buildScene() {
   { const d = [-SUN[0], -SUN[1], -SUN[2]]; for (const zc of WIN) { const top = [-13.4, 12.2, zc], t = 12.2 / -d[1], bot = top.map((v, k) => v + d[k] * t); if (bot[2] < Z0) continue;
     S3.rays.push({ p: top.map((v, k) => (v + bot[k]) / 2), R: [0, 0, 1], U: d, s: [.9, t / 2], c: [1, .9, .74], ph: zc });
     S3.rays.push({ p: top.map((v, k) => (v + bot[k]) / 2 + (k === 0 ? 1.1 : 0)), R: [0, 0, 1], U: d, s: [1.8, t / 2], c: [1, .82, .6], ph: zc + 1, k: .45 }); } }   // v24: 넓고 은은한 바깥 빛줄기
-  // v34: 빛줄기가 바닥에 내려앉는 자리 (은은한 빛무리)
-  for (const [p, r] of [[[-9.6, .06, -8.6], 1.5], [[-7.4, .06, 2.2], 1.6], [[-9.2, .06, 12.8], 1.2]]) S3.pools.push({ p, s: r, ph: p[2] * .3 });
+
   // 정문 양옆 벽등 · 현관 아래 매달린 등 · 성당 안 매달린 등 (밤에 켜짐)
   for (const sx of [-1, 1]) { obj(G.box, [sx * 3.0, 4.0, 10.36], [.06, .06, .26], IRON); lantern(sx * 3.0, 3.7, 10.5, .7, false, .9); }
   obj(G.cyl, [0, 11.0, 11.3], [.03, 7.2, .03], IRON); lantern(0, 7.4, 11.3, .9, false, 1);
@@ -1764,6 +1763,9 @@ function buildScene() {
   { const G = [], q = rnd(13); for (const ray of S3.rays) { if (ray.k) continue; for (let i = 0; i < 18; i++) { const u = (q() - .5) * 1.9 * ray.s[1], v = (q() - .25) * 1.5 * ray.s[0];
       G.push(ray.p[0] + ray.R[0] * v + ray.U[0] * u, Math.max(.4, Math.min(11.6, ray.p[1] + ray.U[1] * u)), ray.p[2] + ray.R[2] * v + ray.U[2] * u, .6 + q() * .4); } }
     S3.gold = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, S3.gold); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(G), gl.STATIC_DRAW); S3.goldN = G.length / 4; }
+  // v34: 빛줄기가 바닥에 내려앉는 자리 — 줄기마다 바닥에 은은한 빛무리
+  for (const ray of S3.rays) { if (ray.k) continue; const b = ray.p.map((v, i) => v + ray.U[i] * ray.s[1]);
+    if (insideB(b[0], b[2])) S3.pools.push({ p: [b[0], .06, b[2]], s: 1.35, ph: b[2] * .3 }); }
   // 광장 공중의 따뜻한 빛방울 (아주 작고 느리게)
   { const M = 220, b = new Float32Array(M * 4), q = rnd(12); for (let i = 0; i < M; i++) { b[i * 4] = (q() - .5) * 64; b[i * 4 + 1] = q() * 12; b[i * 4 + 2] = -2 + q() * 64; b[i * 4 + 3] = q() * .7; }
     S3.motes = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, S3.motes); gl.bufferData(gl.ARRAY_BUFFER, b, gl.STATIC_DRAW); S3.motesN = M; }
@@ -3088,7 +3090,7 @@ LAKE_ON = WINTER.on;
 function xmasDays() { const d = new Date(Date.now() + 9 * 3600e3), y = d.getUTCFullYear(), x = Date.UTC(y, 11, 25), now = Date.UTC(y, d.getUTCMonth(), d.getUTCDate()); return Math.round((x - now) / 864e5); }
 if (WINTER.on) { OBST.push({ c: [WINTER.tree.x, WINTER.tree.z, 2.9] }, { c: [WINTER.cabin.x, WINTER.cabin.z, 1.7] }, { c: [RINK.x, RINK.z, RINK.r + .9] });
   const dd = xmasDays(); PLACES.push({ n: WINTER.xmas ? '🎄 성탄 트리' : dd > 0 ? `🎄 성탄까지 D-${dd}` : '🎄 성탄 트리', p: [WINTER.tree.x, 12.4, WINTER.tree.z] }, { n: '🔥 모닥불', p: [WINTER.cabin.x, 2.6, WINTER.cabin.z] }, { n: '🛷 얼음 호수 썰매장', p: [RINK.x - RINK.r + 1.5, 4.6, RINK.z] }, { n: '🎈 풍선 다트', p: [DART_STALL.stand[0], 2.8, DART_STALL.stand[1]] });
-  TRAVEL.push({ i: '🎈', n: '풍선 다트', x: DART_STALL.stand[0], z: DART_STALL.stand[1], f: DART_STALL.ry }); }
+  TRAVEL.push({ i: '🎈', n: '풍선 다트', g: 'market', x: DART_STALL.stand[0], z: DART_STALL.stand[1] - 1.4, f: Math.PI / 2 }); }
 function buildWinter(T) { if (!WINTER.on) return; const { x: TX, z: TZ } = WINTER.tree, r = rnd(24);
   // 트리: 다섯 층 + 줄기 + 눈 더미
   obj(G.cyl, [TX, .9, TZ], [.7, 1.8, .7], [.36, .24, .16], { tex: T.wood });
@@ -3918,7 +3920,7 @@ function pilDraw() { const box = $('pilStamps'); if (!box) return; const st = pi
   const left = S2.filter(x => !st.s[x[0]]).map(x => x[2]);
   $('pilLine').innerHTML = !n ? '아직 조용해요 · 마음이 가는 곳부터 들러 보세요.'
     : n >= S2.length ? '<b>오늘 들를 곳을 모두 지나왔어요.</b> 성당에서의 하루가 마음에 오래 남기를.'
-    : `오늘 <b>${n}곳</b>에 마음이 머물렀어요${left.length ? ` · ${left.slice(0, 2).join(' · ')}${left.length > 2 ? ' …' : ''}도 기다리고 있어요` : ''}.`; }
+    : `오늘 <b>${n}곳</b>에 마음이 머물렀어요${left.length ? ` · 아직 ${left.slice(0, 2).join(', ')} 같은 곳이 남아 있어요` : ''}.`; }
 const MARK = { x: 0, z: 0, a: 0 };
 function tapMove(P, x, z) { bumpGo();
   // v27: 누른 곳으로 그대로 간다 (예전엔 가장 가까운 '디딤 타일·의자·고백소 앞'으로 끌어당겨 엉뚱한 곳으로 걸었다)
@@ -3987,7 +3989,7 @@ function ctxNow() {
   for (const st of SEATS) { const d = Math.min(Math.hypot(P.x - st.ax, P.z - st.az), Math.hypot(P.x - st.x, P.z - st.z)); if (d < 1.15 && !seatBusy(st)) { const t = st.t || SEAT_TEXT[st.kind];
     const twin = SEATS.find(o => o !== st && o.kind !== st.kind && Math.hypot(o.ax - st.ax, o.az - st.az) < .3 && !seatBusy(o));
     cand(d + (st.kind === 'bench' && twin ? .001 : 0), { key: 'seat' + st.x + st.z, i: t[0], l: t[1], s: t[2], run: () => sitAt(plainSeat(st)), alt: twin ? { l: SEAT_TEXT[twin.kind][0] + ' ' + SEAT_TEXT[twin.kind][1], run: () => sitAt(twin) } : null }); } }
-  if (ADV.on) { const d = Math.hypot(P.x - ADV.x, P.z - ADV.z); if (d < 2.9) cand(d - .5, { key: 'adv' + ADV.week, i: '🕯️', l: '대림환 기도', s: `${ADV.week}주 · 이번 주 초 ${ADV.week}개가 타고 있어요`, run: openAdvent }); }   // v34: 대림환 근처에서만 조용히 뜨는 기도
+  if (ADV.on) { const d = Math.hypot(P.x - ADV.x, P.z - ADV.z); if (d < 2.9) cand(d - 2.4, { key: 'adv' + ADV.week, i: '🕯️', l: '대림환 기도', s: `${ADV.week}주 · 이번 주 초 ${ADV.week}개가 타고 있어요`, run: openAdvent }); }   // v34: 대림환 앞에서는 앉기보다 기도가 먼저 보이게
   { const d = Math.hypot(P.x - RACK.x, P.z - (RACK.z + 1.1)); if (d < 1.9) cand(d - .3, { key: 'candle' + P.lit + candleShort(), i: '🕯️', l: P.lit ? '촛불이 타고 있어요' : '촛불 켜기', s: P.lit ? '1시간 동안 이 성당을 비춰요' : (candleShort() ? `함께 타는 촛불 · ${candleShort()}` : '초를 골라 불을 켜요'), run: () => P.lit ? toast('내 촛불이 이미 타고 있어요 · 잠시 머물러 보세요') : openCandle() }); }
   for (const st of STATIONS) { const d = Math.min(Math.hypot(P.x - st.x, P.z - st.z), Math.hypot(P.x - st.ax, P.z - st.az)); if (d < 2.3) cand(d - .2, { key: 'st' + st.n, i: '✝️', l: `제${st.n}처 · 기도하기`, s: STATION_TITLES[st.n - 1], run: () => stationPray(st) }); }
   { const d = Math.hypot(P.x - TOWER.x, P.z - (TOWER.z + 4.4)); if (d < 2.6) cand(d - .2, { key: 'bell', i: '🔔', l: '종 치기', s: '종소리가 멀리 퍼져요', run: ringBell }); }
