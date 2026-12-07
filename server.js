@@ -39,7 +39,7 @@ const CONFIG = {
   maxRooms: num(env.MAX_ROOMS, 20),   // 꽉 차면 자동으로 늘어나는 성당 수 상한 (산사의 '청연당 여러 서버'처럼)
   autoCap: num(env.AUTO_CAP, 300),    // 자동으로 연 성당 하나의 정원
   pingMs: 30000,
-  npcTotal: num(env.NPC_TOTAL, 55),    // 빛의 성당에 머무는 NPC 순례자 수 (사람+NPC 합쳐 이 수까지)
+  npcTotal: num(env.NPC_TOTAL, 80),    // 빛의 성당에 머무는 NPC 순례자 수 (사람+NPC 합쳐 이 수까지)
 };
 
 
@@ -471,10 +471,10 @@ function cleanup(c) {
    - 사람이 들어오면 그 수만큼 조용히 비켜 주고(사람+NPC 합쳐 NPC_TOTAL명), 다 나가면 다시 채운다.
    - 소켓이 없으므로 sockets·perIp·joinedTotal에는 들어가지 않는다 (사람 수는 그대로).
    - 말풍선은 쓰지 않고, 누가 인사하면 같은 인사로 답례만 한다.
-   - v31: 55명 — 대부분이 성당 안 ↔ 정문 ↔ 마켓 거리 ↔ 광장/트리 ↔ 카페 ↔ 모닥불 ↔ 호수 부두 ↔ 꽃밭·연못·회랑을
-     넘나드는 6~9곳의 웨이포인트를 가진다. 도착하면 장의자·통나무·벤치·담요·장궤틀에 앉아 길게 쉰다. */
+   - v33: 80명 — 성당 안 장의자·제대 앞 장궤틀과 광장 벤치·모닥불·카페·마켓 거리 중심으로 모여
+     대부분 앉아서(또는 무릎 꿇고) 오래 머문다. 연못·동굴·회랑 같은 먼 외곽으로 도는 이는 네 명뿐. */
 const NPC_ON = env.NPC !== '0';
-const NPC_LIMIT = Math.max(0, Math.min(55, Math.floor(CONFIG.npcTotal)));
+const NPC_LIMIT = Math.max(0, Math.min(80, Math.floor(CONFIG.npcTotal)));
 const NPC_SPEED = 1.0;   // 초당 1.0m — 천천히 걷는 사람 (인피스처럼 차분한 걸음)
 const npcNX = wx => q((wx - MAP.x0) / (MAP.x1 - MAP.x0));
 const npcNY = wz => q((wz - MAP.z0) / (MAP.z1 - MAP.z0));
@@ -497,13 +497,14 @@ const NPC_SPOTS = {
            { pose: 'stand', at: [-10.6, -9.2] }, { pose: 'stand', at: [-9.7, -8.2] }],
   /* ── 정문 ── */
   door: [{ pose: 'stand', at: [3.4, 8.6] }, { pose: 'stand', at: [-3.4, 8.6] }, { pose: 'stand', at: [3.4, 13.6] }, { pose: 'stand', at: [-3, 14] },
-         { pose: 'stand', at: [6.5, 13.8] }, { pose: 'stand', at: [-8, 17] }, { pose: 'stand', at: [8, 16] }],
+         { pose: 'stand', at: [6.5, 13.8] }, { pose: 'stand', at: [-8, 17] }, { pose: 'stand', at: [8, 16] }, { pose: 'stand', at: [5.2, 11.2] }, { pose: 'stand', at: [-5.2, 11.2] }],
   /* ── 광장 · 성탄 트리 ── */
   square: [{ pose: 'stand', at: [0, 23] }, { pose: 'stand', at: [-4, 24] }, { pose: 'stand', at: [10, 24] }, { pose: 'stand', at: [0, 33] },
-           { pose: 'stand', at: [-9, 29] }, { pose: 'stand', at: [8, 34] }, { pose: 'stand', at: [-8.6, 27] }, { pose: 'stand', at: [12, 30] }],
+           { pose: 'stand', at: [-9, 29] }, { pose: 'stand', at: [8, 34] }, { pose: 'stand', at: [-8.6, 27] }, { pose: 'stand', at: [12, 30] },
+           { pose: 'stand', at: [5.5, 29.5] }, { pose: 'stand', at: [-5.5, 31] }, { pose: 'stand', at: [14, 27] }, { pose: 'stand', at: [-2, 36.5] }, { pose: 'stand', at: [3.5, 25.5] }],
   plazaBench: benchSeats([[-9.5, 19, 0, 27], [9.5, 19, 0, 27], [-11.5, 33.5, 0, 27], [11.5, 33.5, 0, 27], [27.6, 26, 0, 27]]),   // 광장 벤치 5개 = 10석
   /* ── 카페 ── */
-  cafe: [{ pose: 'stand', at: [17, 16.2] }, { pose: 'stand', at: [17.7, 17] }, { pose: 'stand', at: [18, 15.8] }, { pose: 'stand', at: [17.2, 15.2] }],
+  cafe: [{ pose: 'stand', at: [17, 16.2] }, { pose: 'stand', at: [17.7, 17] }, { pose: 'stand', at: [18, 15.8] }, { pose: 'stand', at: [17.2, 15.2] }, { pose: 'stand', at: [16.3, 16.9] }],
   cafeBench: benchSeats([[21.6, 9.2, 17, 13], [23.6, 18.5, 17, 13]]),
   /* ── 모닥불 (통나무 3개 = 6석) ── */
   fire: [{ pose: 'bench', at: [16.68, 25.59] }, { pose: 'bench', at: [17.07, 24.67] }, { pose: 'bench', at: [11.58, 25.33] },
@@ -511,7 +512,8 @@ const NPC_SPOTS = {
          { pose: 'stand', at: [16.9, 22.2] }, { pose: 'stand', at: [11.4, 22.4] }, { pose: 'stand', at: [14.2, 27.4] }],
   /* ── 크리스마스 마켓 거리 ── */
   market: [{ pose: 'stand', at: [-6.4, 51.5] }, { pose: 'stand', at: [6.4, 51.5] }, { pose: 'stand', at: [-7.2, 45.8] }, { pose: 'stand', at: [7.2, 45.8] },
-           { pose: 'stand', at: [-10.3, 37.5] }, { pose: 'stand', at: [10.3, 37.5] }, { pose: 'stand', at: [0, 48] }, { pose: 'stand', at: [2.6, 42] }, { pose: 'stand', at: [-2.6, 55] }],
+           { pose: 'stand', at: [-10.3, 37.5] }, { pose: 'stand', at: [10.3, 37.5] }, { pose: 'stand', at: [0, 48] }, { pose: 'stand', at: [2.6, 42] }, { pose: 'stand', at: [-2.6, 55] },
+           { pose: 'stand', at: [-6.4, 48.6] }, { pose: 'stand', at: [6.4, 48.6] }, { pose: 'stand', at: [-8.6, 41.6] }, { pose: 'stand', at: [8.6, 41.6] }, { pose: 'stand', at: [-3.6, 52.8] }, { pose: 'stand', at: [3.6, 52.8] }],
   /* ── 꽃밭 · 정원 ── */
   garden: [{ pose: 'stand', at: [-14, 5.2] }, { pose: 'stand', at: [-17.5, 1.5] }, { pose: 'stand', at: [-12.5, -2] }],
   gardenBench: benchSeats([[-15.6, 8.6, -17, -1], [-26.4, 2, -17, -1]]),
@@ -537,61 +539,86 @@ const NPC_SPOTS = {
 /* 닉네임은 실제 순례자처럼 섞는다 — 형용사+명사 · 흔한 이름 · 세례명.
    칸: [id, 닉네임, 색, 머리, 옷, 얼굴, 귀색, '거점들', '깃발'] (깃발: flame=촛불을 든 사람, cup=커피를 든 사람) */
 const NPC_ROSTER = [
-  ['np1', '조용한 햇살', 18, 1, 4, 0, 2, 'pewL pewR kneel aisle candle door square plazaBench'],
-  ['np2', '요셉', 3, 0, 0, 1, 0, 'pewL kneel candle aisle door square plazaBench market', 'flame'],
-  ['np3', '새벽 공기', 24, 2, 2, 2, 4, 'pewR kneel aisle door square cafe cafeBench market'],
-  ['np4', '하늘', 8, 3, 1, 3, 1, 'pewL pewR kneel aisle door square fire plazaBench'],
-  ['np5', '느린 발걸음', 12, 4, 5, 1, 3, 'aisle pewL door market square fire cypressBench lake'],
-  ['np6', '따뜻한 라떼', 27, 1, 3, 0, 5, 'cafe cafeBench square market fire plazaBench door'],
-  ['np7', '겨울 산책', 21, 2, 5, 2, 0, 'cypressBench lake market plazaBench square door pewR'],
-  ['np8', '작은 촛불', 5, 3, 1, 1, 2, 'candle kneel pewR aisle door square plazaBench market', 'flame'],
-  ['np9', '데레사', 15, 5, 0, 3, 4, 'pewL kneel grotto grottoBench gardenBench cloisterBench market'],
-  ['np10', '리타', 29, 0, 2, 0, 1, 'pewR kneel square picnic plazaBench cafeBench door'],
-  ['np11', '도토리', 10, 4, 4, 2, 5, 'aisle door market fire picnic plazaBench pondBench'],
-  ['np12', '체칠리아', 26, 2, 3, 1, 3, 'pewL kneel gardenBench picnic pondBench cloisterBench market'],
-  ['np13', '아녜스', 14, 1, 5, 0, 4, 'cafe cafeBench square market door fire plazaBench', 'cup'],
-  ['np14', '구름', 22, 0, 2, 2, 1, 'picnic gardenBench market square pondBench cloisterBench door'],
-  ['np15', '요한', 6, 3, 0, 3, 2, 'kneel pewL candle aisle door square plazaBench market'],
-  ['np16', '마르코', 2, 4, 3, 1, 5, 'gardenBench grottoBench pondBench cloisterBench market door pewR'],
-  ['np17', '고요한 물결', 31, 5, 1, 0, 0, 'cloisterBench grottoBench gardenBench pondBench market pewL door'],
-  ['np18', '몽글이', 9, 2, 4, 2, 3, 'fire picnic plazaBench market square cafe cafeBench'],
-  ['np19', '노란 우산', 17, 1, 2, 3, 1, 'pondBench pond gardenBench market square lake cypressBench'],
-  ['np20', '크리스토포로', 4, 0, 5, 1, 4, 'grotto grottoBench cloisterBench market pondBench door pewL'],
-  ['np21', '필립보', 20, 3, 1, 0, 2, 'fire cafe cafeBench square market plazaBench door'],
-  ['np22', '포근한 담요', 25, 4, 0, 2, 5, 'cafeBench cafe fire square market door plazaBench pewR', 'flame'],
-  ['np23', '오후세시', 1, 5, 3, 3, 0, 'cafe cafeBench fire market square door plazaBench', 'flame cup'],
-  ['np24', '민지', 28, 0, 4, 1, 2, 'pewR pewL kneel aisle door square plazaBench market'],
-  ['np25', '서준', 11, 3, 2, 0, 3, 'market square fire plazaBench cafe cafeBench door'],
-  ['np26', '지우', 19, 1, 0, 2, 4, 'pewL kneel candle door square plazaBench market fire'],
-  ['np27', '예린', 30, 2, 5, 1, 1, 'gardenBench picnic plazaBench square market door pewR'],
-  ['np28', '현우', 7, 4, 3, 3, 5, 'lake cypressBench market square fire plazaBench door'],
-  ['np29', '수빈', 23, 5, 1, 0, 0, 'pewR kneel aisle candle door square plazaBench picnic'],
-  ['np30', '준호', 13, 0, 2, 2, 3, 'fire market square plazaBench cafe cafeBench door'],
-  ['np31', '다온', 16, 3, 4, 1, 2, 'cloisterBench cloister gardenBench market door pewL square'],
-  ['np32', '하람', 3, 2, 0, 3, 4, 'pondBench gardenBench picnic market square door pewR'],
-  ['np33', '은우', 25, 4, 5, 0, 1, 'pewL pewR kneel door square market fire plazaBench'],
-  ['np34', '세아', 9, 1, 3, 2, 5, 'picnic plazaBench square cafeBench market door pewR kneel'],
-  ['np35', '로운', 21, 5, 2, 1, 0, 'cypressBench lake market fire square plazaBench door'],
-  ['np36', '아린', 27, 0, 1, 3, 3, 'pewR kneel candle aisle door square plazaBench cafe'],
-  ['np37', '시온', 14, 3, 5, 2, 2, 'grottoBench gardenBench pondBench cloisterBench market square'],
-  ['np38', '한결', 6, 2, 0, 0, 4, 'market fire cafe cafeBench square plazaBench door pewL'],
-  ['np39', '보람', 18, 4, 3, 1, 1, 'pewL pewR kneel aisle candle door cloister cloisterBench'],
-  ['np40', '가온', 31, 1, 2, 3, 5, 'picnic gardenBench pondBench market door square plazaBench'],
-  ['np41', '나린', 12, 5, 4, 0, 2, 'cafeBench cafe square market fire plazaBench pewR kneel'],
-  ['np42', '마리아', 5, 0, 5, 2, 3, 'pewL kneel candle aisle door square plazaBench grotto'],
-  ['np43', '안나', 22, 3, 1, 1, 0, 'pewR kneel gardenBench cloisterBench market door square'],
-  ['np44', '엘리사벳', 29, 2, 4, 3, 4, 'pewL pewR kneel aisle candle door square plazaBench'],
-  ['np45', '프란치스코', 2, 4, 2, 0, 5, 'cloisterBench grotto grottoBench market pondBench door pewL'],
-  ['np46', '클라라', 26, 1, 0, 2, 1, 'picnic plazaBench square cafe cafeBench market door'],
-  ['np47', '루카', 17, 5, 3, 1, 3, 'lake cypressBench market square fire plazaBench door pewR'],
-  ['np48', '마태오', 7, 0, 1, 3, 2, 'kneel pewL aisle candle door market square plazaBench'],
-  ['np49', '도미니코', 20, 3, 5, 0, 0, 'grotto grottoBench gardenBench pondBench cloisterBench market'],
-  ['np50', '카타리나', 28, 2, 2, 2, 4, 'pewR kneel candle aisle door square cafeBench market'],
-  ['np51', '모니카', 15, 4, 0, 1, 5, 'pewL pewR kneel picnic plazaBench square door'],
-  ['np52', '바오로', 10, 1, 4, 3, 1, 'fire market square plazaBench cafe cafeBench door'],
-  ['np53', '세실리아', 23, 5, 1, 0, 3, 'gardenBench picnic pondBench cloisterBench market pewR door'],
-  ['np54', '따뜻한 머그', 4, 2, 3, 1, 2, 'cafe cafeBench fire square market plazaBench door', 'cup'],
-  ['np55', '겨울 오후', 24, 3, 4, 2, 0, 'lake cypressBench fire market square plazaBench door'],
+  ['np1', '조용한 햇살', 18, 1, 4, 0, 2, 'square plazaBench fire cafe cafeBench picnic market door pewR'],
+  ['np2', '요셉', 3, 0, 0, 1, 0, 'pewR pewL kneel aisle candle door', 'flame'],
+  ['np3', '새벽 공기', 24, 2, 2, 2, 4, 'pewL kneel aisle door square plazaBench fire cafe cafeBench'],
+  ['np4', '하늘', 8, 3, 1, 3, 1, 'pewR pewL kneel aisle candle door'],
+  ['np5', '느린 발걸음', 12, 4, 5, 1, 3, 'pondBench grottoBench cloisterBench cypressBench lake market square pewR'],
+  ['np6', '따뜻한 라떼', 27, 1, 3, 0, 5, 'square plazaBench fire cafe cafeBench market door picnic pewR'],
+  ['np7', '겨울 산책', 21, 2, 5, 2, 0, 'pewL pewR kneel aisle candle door square'],
+  ['np8', '작은 촛불', 5, 3, 1, 1, 2, 'pewR pewL kneel aisle candle door', 'flame'],
+  ['np9', '데레사', 15, 5, 0, 3, 4, 'pewL pewR kneel aisle candle door square'],
+  ['np10', '리타', 29, 0, 2, 0, 1, 'pewR kneel aisle door square fire plazaBench cafe cafeBench market'],
+  ['np11', '도토리', 10, 4, 4, 2, 5, 'pewL pewR kneel aisle candle door square'],
+  ['np12', '체칠리아', 26, 2, 3, 1, 3, 'square plazaBench fire cafe cafeBench market door picnic pewR'],
+  ['np13', '아녜스', 14, 1, 5, 0, 4, 'pewL pewR kneel aisle candle door square', 'cup'],
+  ['np14', '구름', 22, 0, 2, 2, 1, 'square plazaBench fire cafe cafeBench market door picnic pewR'],
+  ['np15', '요한', 6, 3, 0, 3, 2, 'gardenBench picnic plazaBench door pewL kneel square market'],
+  ['np16', '마르코', 2, 4, 3, 1, 5, 'pewR pewL kneel aisle candle door'],
+  ['np17', '고요한 물결', 31, 5, 1, 0, 0, 'pewL pewR kneel aisle candle door square'],
+  ['np18', '몽글이', 9, 2, 4, 2, 3, 'gardenBench picnic plazaBench door pewL kneel square market'],
+  ['np19', '노란 우산', 17, 1, 2, 3, 1, 'pewL pewR kneel aisle candle door square'],
+  ['np20', '크리스토포로', 4, 0, 5, 1, 4, 'pewR pewL kneel aisle candle door'],
+  ['np21', '필립보', 20, 3, 1, 0, 2, 'pewL pewR kneel aisle candle door square'],
+  ['np22', '포근한 담요', 25, 4, 0, 2, 5, 'pewR pewL kneel aisle candle door', 'flame'],
+  ['np23', '오후세시', 1, 5, 3, 3, 0, 'pewL pewR kneel aisle candle door square', 'flame cup'],
+  ['np24', '민지', 28, 0, 4, 1, 2, 'pewR pewL kneel aisle candle door'],
+  ['np25', '서준', 11, 3, 2, 0, 3, 'pewL kneel aisle door square plazaBench fire cafe cafeBench'],
+  ['np26', '지우', 19, 1, 0, 2, 4, 'pewR pewL kneel aisle candle door'],
+  ['np27', '예린', 30, 2, 5, 1, 1, 'pewL kneel aisle door square plazaBench fire cafe cafeBench'],
+  ['np28', '현우', 7, 4, 3, 3, 5, 'pewR kneel aisle door square fire plazaBench cafe cafeBench market'],
+  ['np29', '수빈', 23, 5, 1, 0, 0, 'pewL pewR kneel aisle candle door square'],
+  ['np30', '준호', 13, 0, 2, 2, 3, 'pewR pewL kneel aisle candle door'],
+  ['np31', '다온', 16, 3, 4, 1, 2, 'pewL kneel aisle door square plazaBench fire cafe cafeBench'],
+  ['np32', '하람', 3, 2, 0, 3, 4, 'pewR pewL kneel aisle candle door'],
+  ['np33', '은우', 25, 4, 5, 0, 1, 'gardenBench picnic plazaBench door pewL kneel square market'],
+  ['np34', '세아', 9, 1, 3, 2, 5, 'pondBench grottoBench cloisterBench cypressBench lake market square pewR'],
+  ['np35', '로운', 21, 5, 2, 1, 0, 'square plazaBench fire cafe cafeBench picnic market door pewR'],
+  ['np36', '아린', 27, 0, 1, 3, 3, 'pewR kneel aisle door square fire plazaBench cafe cafeBench market'],
+  ['np37', '시온', 14, 3, 5, 2, 2, 'pondBench grottoBench cloisterBench cypressBench lake market square pewR'],
+  ['np38', '한결', 6, 2, 0, 0, 4, 'pondBench grottoBench cloisterBench cypressBench lake market square pewR'],
+  ['np39', '보람', 18, 4, 3, 1, 1, 'pewL kneel aisle door square plazaBench fire cafe cafeBench'],
+  ['np40', '가온', 31, 1, 2, 3, 5, 'pewR pewL kneel aisle candle door'],
+  ['np41', '나린', 12, 5, 4, 0, 2, 'gardenBench picnic plazaBench door pewL kneel square market'],
+  ['np42', '마리아', 5, 0, 5, 2, 3, 'pewR pewL kneel aisle candle door'],
+  ['np43', '안나', 22, 3, 1, 1, 0, 'pewL pewR kneel aisle candle door square'],
+  ['np44', '엘리사벳', 29, 2, 4, 3, 4, 'square plazaBench fire cafe cafeBench market door picnic pewR'],
+  ['np45', '프란치스코', 2, 4, 2, 0, 5, 'square plazaBench fire cafe cafeBench picnic market door pewR'],
+  ['np46', '클라라', 26, 1, 0, 2, 1, 'pewR pewL kneel aisle candle door'],
+  ['np47', '루카', 17, 5, 3, 1, 3, 'square plazaBench fire cafe cafeBench picnic market door pewR'],
+  ['np48', '마태오', 7, 0, 1, 3, 2, 'pewR kneel aisle door square fire plazaBench cafe cafeBench market'],
+  ['np49', '도미니코', 20, 3, 5, 0, 0, 'pewL pewR kneel aisle candle door square'],
+  ['np50', '카타리나', 28, 2, 2, 2, 4, 'square plazaBench fire cafe cafeBench market door picnic pewR'],
+  ['np51', '모니카', 15, 4, 0, 1, 5, 'pewL kneel aisle door square plazaBench fire cafe cafeBench'],
+  ['np52', '바오로', 10, 1, 4, 3, 1, 'square plazaBench fire cafe cafeBench market door picnic pewR'],
+  ['np53', '세실리아', 23, 5, 1, 0, 3, 'pewL pewR kneel aisle candle door square'],
+  ['np54', '따뜻한 머그', 4, 2, 3, 1, 2, 'pewR kneel aisle door square fire plazaBench cafe cafeBench market', 'cup'],
+  ['np55', '겨울 오후', 24, 3, 4, 2, 0, 'pewL pewR kneel aisle candle door square'],
+  ['np56', '겨울빛', 14, 1, 5, 2, 0, 'pewR pewL kneel aisle candle door'],
+  ['np57', '민서', 21, 2, 2, 0, 5, 'square plazaBench fire cafe cafeBench picnic market door pewR'],
+  ['np58', '도현', 28, 3, 5, 2, 4, 'pewR pewL kneel aisle candle door'],
+  ['np59', '하윤', 4, 4, 2, 0, 3, 'pewL kneel aisle door square plazaBench fire cafe cafeBench'],
+  ['np60', '은총', 11, 5, 5, 2, 2, 'pewR pewL kneel aisle candle door'],
+  ['np61', '베네딕토', 18, 0, 2, 0, 1, 'square plazaBench fire cafe cafeBench picnic market door pewR'],
+  ['np62', '스텔라', 25, 1, 5, 2, 0, 'pewR pewL kneel aisle candle door'],
+  ['np63', '지안', 1, 2, 2, 0, 5, 'pewL pewR kneel aisle candle door square'],
+  ['np64', '예준', 8, 3, 5, 2, 4, 'pewR pewL kneel aisle candle door'],
+  ['np65', '세라', 15, 4, 2, 0, 3, 'pewL pewR kneel aisle candle door square'],
+  ['np66', '하늘빛', 22, 5, 5, 2, 2, 'pewR kneel aisle door square fire plazaBench cafe cafeBench market'],
+  ['np67', '수아', 29, 0, 2, 0, 1, 'pewL kneel aisle door square plazaBench fire cafe cafeBench'],
+  ['np68', '건우', 5, 1, 5, 2, 0, 'pewR pewL kneel aisle candle door'],
+  ['np69', '마들렌', 12, 2, 2, 0, 5, 'pewL pewR kneel aisle candle door square'],
+  ['np70', '유진', 19, 3, 5, 2, 4, 'pewR pewL kneel aisle candle door'],
+  ['np71', '태오', 26, 4, 2, 0, 3, 'square plazaBench fire cafe cafeBench picnic market door pewR'],
+  ['np72', '소망', 2, 5, 5, 2, 2, 'pewR pewL kneel aisle candle door'],
+  ['np73', '라파엘', 9, 0, 2, 0, 1, 'pewL kneel aisle door square plazaBench fire cafe cafeBench'],
+  ['np74', '나윤', 16, 1, 5, 2, 0, 'pewR pewL kneel aisle candle door'],
+  ['np75', '시우', 23, 2, 2, 0, 5, 'square plazaBench fire cafe cafeBench picnic market door pewR'],
+  ['np76', '예은', 30, 3, 5, 2, 4, 'pewR pewL kneel aisle candle door'],
+  ['np77', '가브리엘', 6, 4, 2, 0, 3, 'pewL pewR kneel aisle candle door square'],
+  ['np78', '하준', 13, 5, 5, 2, 2, 'pewR kneel aisle door square fire plazaBench cafe cafeBench market'],
+  ['np79', '미카엘', 20, 0, 2, 0, 1, 'pewL pewR kneel aisle candle door square'],
+  ['np80', '겨울나무', 27, 1, 5, 2, 0, 'pewR pewL kneel aisle candle door'],
 ].map(([id, nick, c, h, o, f, e, zones, flag]) => ({ id, nick, look: { c, h, o, f, e },
   zones: zones.split(' '), flame: !!(flag && flag.includes('flame')), cup: !!(flag && flag.includes('cup')) }));
 
@@ -658,8 +685,14 @@ function npcPath(sx, sz, tx, tz) {
 
 function npcAdd(def, room) {
   if (!def.spots) def.spots = npcSpots(def);   // 이 사람의 웨이포인트(한 번 정해지면 유지)
-  let i0 = crypto.randomInt(def.spots.length);   // 처음 자리는 비어 있는 곳으로 (몰려 들어와 겹치지 않게)
-  for (let t = 0; t < Math.min(8, def.spots.length); t++) if (!npcSpotBusy(room, def.spots[i0], null)) break; else i0 = (i0 + 1) % def.spots.length;
+  // 처음 자리: 넷 중 셋은 이미 앉아·무릎 꿇은 자리에 있게 (성당에 들어갔을 때 빈 의자가 없도록)
+  const seated = def.spots.map((s, i) => s.pose !== 'stand' ? i : -1).filter(i => i >= 0);
+  const i0 = seated.length && Math.random() < .78 ? seated[crypto.randomInt(seated.length)] : crypto.randomInt(def.spots.length);
+  let pick = i0, bestGap = -1;                       // 80명이 한꺼번에 들어와도 같은 자리에 겹치지 않게
+  for (let t = 0; t < def.spots.length; t++) { const k = (i0 + t) % def.spots.length, gap = npcSpotGap(room, def.spots[k], null);
+    if (gap >= (def.spots[k].pose === 'stand' ? .7 : 1.0)) { pick = k; break; }   // 빈 자리를 찾으면 거기로
+    if (gap > bestGap) { bestGap = gap; pick = k; } }   // 다 차 있으면 가장 넉넉한 자리로
+  i0 = pick;
   const st = def.spots[i0], now = Date.now();
   const npc = { id: def.id, isNpc: true, socket: null, ip: 'npc', nick: def.nick, look: def.look,
     wx: st.at[0], wz: st.at[1], pose: st.pose, cup: !!def.cup, plan: i0, path: [], lastAct: 0,
@@ -703,28 +736,32 @@ function fillNpcs(room) {
 }
 
 // 그 자리에 사람이나 다른 NPC가 이미 있으면 비켜 다음 자리로 간다 (55명이 겹쳐 서지 않게)
-function npcSpotBusy(room, st, m) {
-  const near = st.pose === 'stand' ? .7 : 1.0;
+function npcSpotGap(room, st, m) {   // 그 자리에서 가장 가까운 사람·다른 NPC·가려는 자리까지의 거리
+  let gap = 99;
   for (const o of room.members.values()) {
     if (o === m) continue;
-    if (!o.isNpc) { const p = wpos(o); if (Math.hypot(p[0] - st.at[0], p[1] - st.at[1]) < near) return true; continue; }
-    if (Math.hypot(o.wx - st.at[0], o.wz - st.at[1]) < near) return true;             // 이미 그 자리에 있거나 그 근처
+    if (!o.isNpc) { const p = wpos(o); gap = Math.min(gap, Math.hypot(p[0] - st.at[0], p[1] - st.at[1])); continue; }
+    gap = Math.min(gap, Math.hypot(o.wx - st.at[0], o.wz - st.at[1]));                 // 이미 그 자리에 있거나 그 근처
     const od = NPC_DEF.get(o.id), os = od && od.spots && od.spots[o.plan];             // 그 자리로 가고 있는 중
-    if (os && Math.hypot(os.at[0] - st.at[0], os.at[1] - st.at[1]) < near) return true;
+    if (os) gap = Math.min(gap, Math.hypot(os.at[0] - st.at[0], os.at[1] - st.at[1]));
   }
-  return false;
+  return gap;
+}
+function npcSpotBusy(room, st, m) {
+  const near = st.pose === 'stand' ? .7 : 1.0;
+  return npcSpotGap(room, st, m) < near;
 }
 function npcPose(m, room, pose) {
   if (m.pose === pose) return;
   m.pose = pose;
   broadcast(room, { t: 'act', id: m.id, k: pose });
 }
-// 대기: 앉아서 쉬는 시간은 넉넉하게(60~150초), 서 있는 시간은 차분하게(25~55초)
-function npcWait(m, st, now) { const s = st.pose === 'stand' ? npcRand(25, 55) : (Math.random() < .3 ? npcRand(115, 150) : npcRand(60, 115)); m.nextT = now + s * 1000; }
-// 다음 자리: 자기 웨이포인트 중에서 (앉는 자리를 두 배로 자주) → 성당에 앉아 쉬는 이가 많다
+// 대기: 앉아서 쉬는 시간은 넉넉하게(90~260초), 서 있는 시간은 차분하게(20~40초)
+function npcWait(m, st, now) { const s = st.pose === 'stand' ? npcRand(20, 40) : (Math.random() < .35 ? npcRand(170, 260) : npcRand(90, 170)); m.nextT = now + s * 1000; }
+// 다음 자리: 자기 웨이포인트 중에서 (앉는 자리를 여섯 배로 자주) → 성당·광장에 앉아 쉬는 이가 많다
 function npcNext(m, room, now) {
   const def = NPC_DEF.get(m.id); if (!def || !def.spots) return;
-  const spots = def.spots, w = spots.map(s => s.pose === 'stand' ? 1 : 4);
+  const spots = def.spots, w = spots.map(s => s.pose === 'stand' ? 1 : 6);
   const total = w.reduce((a, b) => a + b, 0);
   let pick = -1, st = null;
   for (let t = 0; t < 16; t++) {

@@ -69,6 +69,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #sdL i,#sdR i{font-style:normal;font-size:24px;color:#9fe0ff;font-weight:400}
 #sdL.on,#sdR.on{background:rgba(232,199,122,.62);color:#2b1844;transform:scale(.96)}#sdL.on i,#sdR.on i{color:#2b1844}
 @media (min-width:760px){#sdL{left:calc(50% - 250px)}#sdR{right:calc(50% - 250px)}}
+/* v33: 대림 시기 성가 4곡 · 성당 안 장의자 길찾기 · NPC 80명 */
 /* v32: 크리스마스 마켓 풍선 다트 — 부스 놀이 · 성공하면 풍선 인형 */
 #dartUI{position:fixed;inset:0;z-index:46;overflow:hidden;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;background:radial-gradient(92% 64% at 50% -4%,rgba(96,40,58,.92),rgba(30,16,36,.96) 56%,rgba(11,7,18,.985))}
 #dartUI.hide{display:none}
@@ -2170,6 +2171,8 @@ const SND = (() => {
   const NT = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const mf = n => { if (n == null) return null; if (Array.isArray(n)) return n.map(mf); const m = /^([A-G])(#|b)?(\d)$/.exec(n); const midi = 12 * (+m[3] + 1) + NT[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); return 440 * Math.pow(2, (midi - 69) / 12); };
   const seq = (str, d) => str.split(' ').map(x => { const [n, b] = x.split(':'); return [n === '-' ? null : n.includes('+') ? n.split('+') : n, b ? +b : d]; });
+  const shiftOct = (n, d) => n.replace(/([A-G][#b]?)(\d)/, (m, p, o) => p + (+o + d));   // 한 옥타브 위·아래로 (화음은 map으로 따로)
+  const oct = (notes, d = -1) => notes.map(([n, b]) => [n == null ? null : Array.isArray(n) ? n.map(x => shiftOct(x, d)) : shiftOct(n, d), b]);
   // 파헬벨 카논 (1700년경) 화성·선율
   const CANON_B = seq('D3 A2 B2 F#2 G2 D2 G2 A2', 2), CANON_C = seq('D4+F#4+A4 C#4+E4+A4 B3+D4+F#4 C#4+F#4+A4 B3+D4+G4 A3+D4+F#4 B3+D4+G4 C#4+E4+A4', 2);
   const CANON_M = seq('F#5 E5 D5 C#5 B4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 G4 E4', 2);
@@ -2188,6 +2191,19 @@ const SND = (() => {
   const VENI_M = seq('E4:1 G4:1 B4:1 B4:1 B4:1 A4:1 C5:1 B4:1 A4:1 G4:3 A4:1 B4:1 G4:1 E4:1 G4:1 A4:1 F#4:1 E4:1 D4:1 E4:3 ' +
     'A4:1 A4:1 E4:1 E4:1 F#4:1 G4:1 F#4:1 E4:1 D4:3 G4:1 A4:1 B4:1 B4:1 B4:1 A4:1 C5:1 B4:1 A4:1 G4:3 ' +
     'D5:2 D5:2 B4:2 B4:1 B4:1 A4:1 C5:1 B4:1 A4:1 G4:3 A4:1 B4:1 G4:1 E4:1 G4:1 A4:1 F#4:1 E4:1 D4:1 E4:4 -:2', 1);
+  // ── 대림 시기 성가 3곡 더 (모두 저작권이 끝난 옛 선율 · 가사 없이 선율만) ──
+  // 「Rorate Caeli」 그레고리오 대림 성가 (Liber Usualis 1961, p.1868 · mode 1) · 하늘은 이슬을 내리소서
+  const RORATE_M = seq('F4:1 G4:1 A4:2 D5:2 C5:1 B4:1 C5:1 B4:1 A4:2 A4:1 B4:1 A4:2 G4:.5 F4:.5 E4:2 F4:1 E4:1 D4:4', 1);
+  // 「Es ist ein Ros entsprungen」 (Speyerer Gesangbuch 1599 · 프레토리우스 1609) · 한 송이 장미 피어나 · F장조
+  const ROSE_M = seq('C5:2 C5:1 C5:1 D5:1 C5:1 C5:2 A4:2 Bb4:2 A4:1 G4:2 F4:2 E4:1 F4:3 ' +
+    'C5:2 C5:1 C5:1 D5:1 C5:1 C5:2 A4:2 Bb4:2 A4:1 G4:2 F4:2 E4:1 F4:3 ' +
+    'A4:1 G4:1 E4:1 F4:1 D4:1 C4:3 C5:1 C5:1 C5:1 D5:1 C5:1 C5:2 A4:2 Bb4:2 A4:1 G4:2 F4:2 E4:1 F4:3', 1);
+  // 「Nun komm, der Heiden Heiland」 (Erfurt 1524 · 루터) · 오소서 구세주 · G도리아
+  const HEIDEN_M = seq('G4:1 G4:1 F4:1 Bb4:1 A4:.5 G4:.5 A4:1 G4:2 G4:1 Bb4:1 C5:1.5 Bb4:.5 C5:1 D5:1 Bb4:2 ' +
+    'Bb4:1 C5:1 D5:1 Bb4:1 C5:1 Bb4:.5 A4:.5 G4:2 G4:1 G4:1 F4:1 Bb4:1 A4:.5 G4:.5 A4:1 G4:2', 1);
+  // 성당 안 편성: 오르간 선율 + 한 옥타브 아래 합창 + 페달 지속음 / 기도·묵상 편성: 합창 허밍 + 페달
+  const advParts = (mel, bass, v = .22) => [{ ins: 'organ', n: mel, v }, { ins: 'choir', n: oct(mel), v: v * .6 }, { ins: 'pedal', n: bass, v: .34 }];
+  const advPray = (mel, bass, v = .3) => [{ ins: 'choir', n: oct(mel), v }, { ins: 'pedal', n: bass, v: .32 }];
   // 바흐 「예수, 인류 소망의 기쁨」 BWV 147 (1723) 셋잇단 선율
   const JESU_A = 'G4 A4 B4 D5 C5 C5 E5 D5 D5 G5 F#5 G5 D5 B4 G4 A4 B4 C5 D5 E5 D5 C5 B4 A4 B4 G4 F#4 G4 A4 D4 F#4 A4 C5 B4 A4 B4';
   const JESU_M = seq(JESU_A + ' ' + JESU_A + ' G4:6 -:3', 1), JESU_B = seq('G2:9 G2:6 D3:3 B2:3 C3:3 D3:3 G2:3 D3:3 G2:3', 1);
@@ -2204,7 +2220,10 @@ const SND = (() => {
   const ODE_A = 'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4', ODE_M = seq(ODE_A + ' E4:1.5 D4:.5 D4:2 ' + ODE_A + ' D4:1.5 C4:.5 C4:2 D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G3:2 ' + ODE_A + ' D4:1.5 C4:.5 C4:2 -:2', 1);
   const ODE_B = seq('C3:2 G2:2 C3:2 G2:2 C3:2 C3:2 G2:4 C3:2 G2:2 C3:2 G2:2 C3:2 C3:2 C3:4 G2:4 G2:2 C3:2 G2:4 G2:4 C3:2 G2:2 C3:2 G2:2 C3:2 C3:2 C3:4 -:2', 1);
   const TRACKS = {
-    veni: { name: 'Veni, Emmanuel', piece: '대림 성가 · 15세기 선율', bpm: 66, list: 1, parts: [{ ins: 'choir', n: VENI_M, v: .34 }, { ins: 'pedal', n: seq('E2+B2:4', 1), v: .32 }] },
+    veni: { name: 'Veni, Emmanuel', piece: '대림 성가 · 15세기 선율', bpm: 66, list: 1, adv: 1, parts: advParts(VENI_M, seq('E2+B2:4', 1)), pray: advPray(VENI_M, seq('E2+B2:4', 1)), prayBpm: 48 },
+    rorate: { name: 'Rorate Caeli', piece: '대림 성가 · 하늘은 이슬을 내리소서', bpm: 52, list: 1, adv: 1, parts: advParts(RORATE_M, seq('D2+A2:4', 1), .17), pray: advPray(RORATE_M, seq('D2+A2:4', 1)), prayBpm: 40 },
+    rose: { name: 'Es ist ein Ros entsprungen', piece: '프레토리우스 (1599) · 한 송이 장미 피어나', bpm: 72, list: 1, adv: 1, parts: [{ ins: 'flute', n: ROSE_M, v: .22 }, { ins: 'harp', n: oct(ROSE_M), v: .14 }, { ins: 'pedal', n: seq('F2+C3:4', 1), v: .3 }], pray: advPray(ROSE_M, seq('F2+C3:4', 1)), prayBpm: 52 },
+    heiden: { name: 'Nun komm, der Heiden Heiland', piece: '루터 (1524) · 오소서 구세주', bpm: 58, list: 1, adv: 1, parts: advParts(HEIDEN_M, seq('G2+D3:4', 1), .17), pray: advPray(HEIDEN_M, seq('G2+D3:4', 1)), prayBpm: 44 },
     jesu: { name: '예수, 인류 소망의 기쁨', piece: '바흐 (1723)', bpm: 150, list: 1, parts: [{ ins: 'harp', n: JESU_M, v: .3 }, { ins: 'pedal', n: JESU_B, v: .34 }] },
     stille: { name: '고요한 밤 거룩한 밤', piece: '그루버 (1818) · 🎄 성탄 성가', bpm: 150, list: 1, xmas: 1, parts: [{ ins: 'flute', n: STILLE_M, v: .3 }, { ins: 'harp', n: STILLE_H, v: .16 }] },
     joy: { name: 'Joy to the World', piece: '전통 선율 (1839) · 🎄 성탄 성가', bpm: 92, list: 1, xmas: 1, parts: [{ ins: 'organ', n: JOY_M, v: .22 }, { ins: 'pedal', n: seq('C2+G2:4', 1), v: .3 }] },
@@ -2216,7 +2235,8 @@ const SND = (() => {
     plaza: { name: '광장 · 성당 종소리', piece: '전통 타종 「라운즈」', bpm: 120, parts: [{ ins: 'bell', n: PEAL, v: .22 }] },
   };
   const PL = Object.keys(TRACKS).filter(k => TRACKS[k].list);
-  const M = { on: store.get('musicOn', true), pick: store.get('musicPick', 'auto') === 'list' ? 'list' : 'auto', cur: null, gain: null, tm: null, area: 'plaza', pi: clamp(store.get('musicPi', 0) | 0, 0, PL.length - 1), rep: store.get('musicRep', 'all'), shuf: !!store.get('musicShuf', false) };
+  const ADV = PL.filter(k => TRACKS[k].adv);   // 대림 시기 성가 4곡 — 성당 안·기도할 때 차례로 돈다
+  const M = { on: store.get('musicOn', true), pick: store.get('musicPick', 'auto') === 'list' ? 'list' : 'auto', cur: null, gain: null, tm: null, area: 'plaza', ai: 0, pi: clamp(store.get('musicPi', 0) | 0, 0, PL.length - 1), rep: store.get('musicRep', 'all'), shuf: !!store.get('musicShuf', false) };
   const listMode = () => M.pick === 'list' || M.area === 'wait';
   function voice(ins, t, f, dur, v, dest) {
     const g = ctx.createGain(); g.connect(dest); const o = [];
@@ -2240,18 +2260,25 @@ const SND = (() => {
     if (!ctx || (M.cur && M.cur.id === id)) return;
     if (M.cur) { const old = M.cur; old.g.gain.setTargetAtTime(0, ctx.currentTime, .9); setTimeout(() => old.g.disconnect(), 5000); }
     const tr = TRACKS[id], g = ctx.createGain(); g.gain.value = 0; g.connect(bus.mus); g.gain.setTargetAtTime(1, ctx.currentTime + .3, 1.2);
-    const t0 = ctx.currentTime + .4, spb0 = 60 / tr.bpm, len = Math.max(...tr.parts.map(p => p.n.reduce((a, x) => a + x[1], 0))) * spb0;
-    M.cur = { id, g, tr, parts: tr.parts.map(p => ({ ...p, i: 0, t: t0 })), endAt: listMode() ? t0 + len * (len < 45 ? 2 : 1) : 0 }; if (window.onMusic) window.onMusic(id);
+    const hushed = !listMode() && M.area === 'pray' && tr.pray;   // 기도·묵상 자리에서는 같은 성가를 합창 허밍·페달로 더 느리게
+    const parts = hushed ? tr.pray : tr.parts, bpm = hushed ? (tr.prayBpm || tr.bpm) : tr.bpm;
+    const t0 = ctx.currentTime + .4, spb0 = 60 / bpm, len = Math.max(...parts.map(p => p.n.reduce((a, x) => a + x[1], 0))) * spb0;
+    M.cur = { id, g, tr, bpm, parts: parts.map(p => ({ ...p, i: 0, t: t0 })), endAt: (listMode() || adventAuto()) ? t0 + len * (len < 45 ? 2 : 1) : 0 }; if (window.onMusic) window.onMusic(id);
   }
   function stopMusic() { if (M.cur && ctx) { const old = M.cur; old.g.gain.setTargetAtTime(0, ctx.currentTime, .5); setTimeout(() => old.g.disconnect(), 3000); } M.cur = null; }
   function nextTrack(dir = 1, auto = false) { const n = PL.length; let i = M.pi;
+    if (!auto && adventAuto()) { M.ai = (clamp(M.ai | 0, 0, ADV.length - 1) + (dir > 0 ? 1 : ADV.length - 1)) % ADV.length; stopMusic(); musicTick(); return; }   // 대림 시기 장소 따라: 다음 대림 성가로
     if (!(auto && M.rep === 'one')) for (let k = 0; k < n; k++) { i = M.shuf && dir > 0 ? (i + 1 + Math.floor(Math.random() * (n - 1))) % n : (i + dir + n) % n;
       if (!(auto && TRACKS[PL[i]].xmas && adventNow())) break; }   // 대림 시기엔 성탄 성가를 건너뜀 (직접 고르면 들을 수 있음)
     M.pi = i; store.set('musicPi', i); stopMusic(); musicTick(); }
   const adventNow = () => typeof adventWeek === 'function' && adventWeek() > 0;
-  function musicTick() { if (!ctx || !M.on) return; const want = listMode() ? PL[M.pi] : M.area; if (!M.cur || M.cur.id !== want) playTrack(want);
-    const cur = M.cur; if (!cur) return; if (cur.endAt && ctx.currentTime > cur.endAt + .4) { if (listMode()) return nextTrack(1, true); cur.endAt = 0; }
-    const spb = 60 / cur.tr.bpm, horizon = ctx.currentTime + .6;
+  // 대림 시기 · 🧭 장소 따라 · 성당 안(또는 기도·묵상)이면 카논 대신 대림 성가 4곡을 차례로
+  const adventAuto = () => !listMode() && (M.area === 'church' || M.area === 'pray') && adventNow() && ADV.length > 0;
+  const adventWant = () => ADV[clamp(M.ai | 0, 0, ADV.length - 1)];
+  function musicTick() { if (!ctx || !M.on) return; const want = listMode() ? PL[M.pi] : adventAuto() ? adventWant() : M.area; if (!M.cur || M.cur.id !== want) playTrack(want);
+    const cur = M.cur; if (!cur) return; if (cur.endAt && ctx.currentTime > cur.endAt + .4) { if (listMode()) return nextTrack(1, true); cur.endAt = 0;
+      if (adventAuto()) { M.ai = (clamp(M.ai | 0, 0, ADV.length - 1) + 1) % ADV.length; stopMusic(); musicTick(); return; } }
+    const spb = 60 / (cur.bpm || cur.tr.bpm), horizon = ctx.currentTime + .6;
     for (const p of cur.parts) { let guard = 0; while (p.t < horizon && (!cur.endAt || p.t < cur.endAt - .02) && guard++ < 64) { const [n, b] = p.n[p.i]; const dur = b * spb;
       if (n != null && p.t > ctx.currentTime - .05) { const fs = mf(n); (Array.isArray(fs) ? fs : [fs]).forEach(f => voice(p.ins, p.t, f, dur * .96, p.v / (Array.isArray(fs) ? 1.6 : 1), cur.g)); }
       p.t += dur; p.i = (p.i + 1) % p.n.length; } } }
@@ -2291,6 +2318,8 @@ const aisle = x => [-AISLE_X, 0, AISLE_X].reduce((a, b) => Math.abs(b - x) < Mat
 function pewRoute(sx, sz, tx, tz) {
   const sIn = inPews(sx, sz), tIn = inPews(tx, tz), crosses = [.2, .4, .6, .8].some(k => inPews(lerp(sx, tx, k), lerp(sz, tz, k)));
   if (!sIn && !tIn && !crosses) return [[tx, tz]];
+  // 같은 줄(같은 좌·우 블록 · 같은 행 통로 안)이면 복도로 나가지 않고 바로 앉는다
+  if (sIn && tIn && (sx < 0) === (tx < 0) && Math.abs(sz - tz) < 1.9 && Math.abs(sx - tx) < PEW_OX - PEW_IX) return [[tx, tz]];
   const adj = x => x < 0 ? [-AISLE_X, 0] : [0, AISLE_X], As = sIn ? adj(sx) : [aisle(sx)], Bs = tIn ? adj(tx) : [aisle(tx)];
   let best = null, bl = 1e9;   // 출발·도착 줄에 붙은 통로를 모두 견주어 가장 짧은 길
   for (const a of As) for (const b of Bs) for (const ez of a === b ? [null] : [PEW_Z0 - 1.3, PEW_Z1 + .8]) {
