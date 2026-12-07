@@ -39,7 +39,7 @@ const CONFIG = {
   maxRooms: num(env.MAX_ROOMS, 20),   // 꽉 차면 자동으로 늘어나는 성당 수 상한 (산사의 '청연당 여러 서버'처럼)
   autoCap: num(env.AUTO_CAP, 300),    // 자동으로 연 성당 하나의 정원
   pingMs: 30000,
-  npcTotal: num(env.NPC_TOTAL, 80),    // 빛의 성당에 머무는 NPC 순례자 수 (사람+NPC 합쳐 이 수까지)
+  npcTotal: num(env.NPC_TOTAL, 120),   // NPC 순례자 상한 (한국 시간대별 50~120명, npcTargetNow 참고)
 };
 
 
@@ -479,14 +479,44 @@ function cleanup(c) {
    - 사람이 들어오면 그 수만큼 조용히 비켜 주고(사람+NPC 합쳐 NPC_TOTAL명), 다 나가면 다시 채운다.
    - 소켓이 없으므로 sockets·perIp·joinedTotal에는 들어가지 않는다 (사람 수는 그대로).
    - 말풍선은 쓰지 않고, 누가 인사하면 같은 인사로 답례만 한다.
-   - v33: 80명 — 성당 안 장의자·제대 앞 장궤틀과 광장 벤치·모닥불·카페·마켓 거리 중심으로 모여
-     대부분 앉아서(또는 무릎 꿇고) 오래 머문다. 연못·동굴·회랑 같은 먼 외곽으로 도는 이는 네 명뿐. */
+   - v36: 로스터 120명 — 성당 안 장의자·제대 앞 장궤틀과 광장 벤치·모닥불·카페·마켓 거리 중심으로 모여
+     대부분 앉아서(또는 무릎 꿇고) 오래 머문다. 연못·동굴·회랑 같은 먼 외곽으로 도는 이는 몇 명뿐.
+   - v36: 시간대에 따라 50~120명 — 한국 시간(KST) 새벽엔 조용하고 저녁·밤에 가장 붐빈다 (npcTargetNow). */
 const NPC_ON = env.NPC !== '0';
-const NPC_LIMIT = Math.max(0, Math.min(80, Math.floor(CONFIG.npcTotal)));
+const NPC_MAX = 120;                                   // 로스터 크기 = 한 번에 머물 수 있는 NPC 수
+const NPC_LIMIT = Math.max(0, Math.min(NPC_MAX, Math.floor(CONFIG.npcTotal)));
 const NPC_SPEED = 1.0;   // 초당 1.0m — 천천히 걷는 사람 (인피스처럼 차분한 걸음)
 const npcNX = wx => q((wx - MAP.x0) / (MAP.x1 - MAP.x0));
 const npcNY = wz => q((wz - MAP.z0) / (MAP.z1 - MAP.z0));
 const npcRand = (a, b) => a + crypto.randomInt(Math.max(1, b - a + 1));
+
+/* ── 시간대별 목표 인원 (한국 시간, UTC+9) ──
+   실제 성당의 하루처럼 새벽엔 드물고 저녁·밤에 가장 붐빈다. 서버가 어느 시간대(UTC)에 떠 있든
+   한국 시간으로 계산한다. 범위 안에서 3~5분 주기의 완만한 사인 파동으로 ±3~5명씩 오르내린다
+   (같은 값이 반복되면 기계적으로 보이므로 11분짜리 긴 파동을 겹쳐 두었다. 시간만 알면 누구나
+   같은 값을 얻는 결정적 함수라 시험하기도 쉽다). */
+const NPC_BANDS = [
+  { from: 0,  to: 1,  label: '자정',    min: 65,  max: 80 },   // 00:00~00:59
+  { from: 1,  to: 6,  label: '새벽',    min: 50,  max: 65 },   // 01:00~05:59
+  { from: 6,  to: 12, label: '오전',    min: 75,  max: 95 },   // 06:00~11:59
+  { from: 12, to: 18, label: '오후',    min: 85,  max: 105 },  // 12:00~17:59
+  { from: 18, to: 24, label: '저녁·밤', min: 105, max: 120 },  // 18:00~23:59
+];
+function npcTargetNow(now) {
+  const t = Number.isFinite(now) ? now : Date.now();
+  const d = new Date(t + 9 * 3600e3);                       // 한국 시간 (서버 시간대와 상관없이)
+  const h = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
+  const band = NPC_BANDS.find(b => h >= b.from && h < b.to) || NPC_BANDS[0];
+  const mid = (band.min + band.max) / 2, room = (band.max - band.min) / 2;
+  const s = t / 1000;
+  let wave = 3.2 * Math.sin(s * 2 * Math.PI / 268) + 1.6 * Math.sin(s * 2 * Math.PI / 683 + 1.7);   // ±4.8명까지
+  wave = Math.max(-room, Math.min(room, wave));
+  const v = Math.round(mid + wave);
+  return Math.max(0, Math.min(NPC_LIMIT, Math.max(band.min, Math.min(band.max, v))));
+}
+// 지금 시간대 이름 (로그·시험용)
+function npcBandNow(now) { const t = Number.isFinite(now) ? now : Date.now();
+  const h = new Date(t + 9 * 3600e3).getUTCHours(); return (NPC_BANDS.find(b => h >= b.from && h < b.to) || NPC_BANDS[0]); }
 
 // 좌표는 index.html의 실제 가구 자리(world m). 앉는 자리는 실제 의자·통나무·담요·장궤틀 위에 맞춘다.
 const pewSeats = sx => { const out = []; for (let r = 0; r < 6; r++) for (const k of [-1.4, 0, 1.4]) out.push({ pose: 'bench', at: [sx * (6.2 + k), -8.4 + r * 2.75] }); return out; };
@@ -627,6 +657,47 @@ const NPC_ROSTER = [
   ['np78', '하준', 13, 5, 5, 2, 2, 'pewR kneel aisle door square fire plazaBench cafe cafeBench market'],
   ['np79', '미카엘', 20, 0, 2, 0, 1, 'pewL pewR kneel aisle candle door square'],
   ['np80', '겨울나무', 27, 1, 5, 2, 0, 'pewR pewL kneel aisle candle door'],
+  /* ── v36: 120명으로 늘린 40명 (세례명 · 이름 · 풍경 닉네임이 섞이게, 외형도 겹치지 않게) ── */
+  ['np81',  '서연', 3, 1, 2, 0, 4, 'pewL pewR kneel aisle candle door square'],
+  ['np82',  '아우구스티노', 19, 0, 5, 2, 1, 'pewR pewL kneel aisle candle door square', 'flame'],
+  ['np83',  '지호', 7, 2, 1, 3, 0, 'square plazaBench fire cafe cafeBench market door picnic pewR'],
+  ['np84',  '유나', 26, 3, 4, 1, 2, 'pewL kneel aisle door square plazaBench fire cafe cafeBench'],
+  ['np85',  '하은', 11, 4, 0, 2, 5, 'pewR pewL kneel aisle candle door'],
+  ['np86',  '도윤', 30, 5, 3, 0, 3, 'pondBench grottoBench cloisterBench cypressBench lake market square pewR'],
+  ['np87',  '예진', 2, 1, 5, 3, 4, 'pewL pewR kneel aisle candle door square', 'cup'],
+  ['np88',  '승우', 22, 0, 3, 1, 1, 'square plazaBench fire cafe cafeBench picnic market door pewR'],
+  ['np89',  '채원', 14, 3, 4, 2, 0, 'pewR pewL kneel aisle candle door'],
+  ['np90',  '소윤', 8, 2, 0, 3, 5, 'pewL kneel aisle door square plazaBench fire cafe cafeBench'],
+  ['np91',  '태윤', 28, 4, 5, 0, 2, 'gardenBench picnic plazaBench door pewL kneel square market'],
+  ['np92',  '예서', 5, 5, 1, 2, 3, 'pewR pewL kneel aisle candle door square'],
+  ['np93',  '바르바라', 17, 1, 3, 0, 4, 'pewL pewR kneel aisle candle door square', 'flame'],
+  ['np94',  '안드레아', 21, 0, 4, 3, 1, 'square plazaBench fire cafe cafeBench picnic market door pewR'],
+  ['np95',  '시몬', 9, 2, 2, 0, 5, 'pewR kneel aisle door square fire plazaBench cafe cafeBench market'],
+  ['np96',  '토마스', 25, 3, 0, 1, 0, 'pewL pewR kneel aisle candle door', 'cup'],
+  ['np97',  '아가타', 12, 4, 5, 2, 2, 'pewL kneel aisle door square plazaBench fire cafe cafeBench'],
+  ['np98',  '루치아', 29, 5, 1, 3, 4, 'pewR pewL kneel aisle candle door square'],
+  ['np99',  '클레멘스', 6, 0, 3, 0, 1, 'pewL pewR kneel aisle candle door', 'flame'],
+  ['np100', '이냐시오', 16, 1, 4, 1, 5, 'square plazaBench fire cafe cafeBench picnic market door pewR'],
+  ['np101', '알폰소', 24, 2, 0, 3, 0, 'pewR pewL kneel aisle candle door'],
+  ['np102', '헬레나', 4, 3, 2, 2, 3, 'pewL kneel aisle door square plazaBench fire cafe cafeBench', 'cup'],
+  ['np103', '베로니카', 20, 4, 5, 0, 4, 'pewR pewL kneel aisle candle door square', 'flame'],
+  ['np104', '마르타', 27, 5, 3, 1, 1, 'gardenBench picnic plazaBench door pewL kneel square market'],
+  ['np105', '요안나', 13, 0, 1, 3, 5, 'pewL pewR kneel aisle candle door'],
+  ['np106', '수산나', 31, 1, 4, 0, 2, 'square plazaBench fire cafe cafeBench market door picnic pewR'],
+  ['np107', '리디아', 2, 2, 0, 2, 4, 'pondBench grottoBench cloisterBench cypressBench lake market square pewR'],
+  ['np108', '세바스티아노', 18, 3, 5, 3, 0, 'pewR kneel aisle door square fire plazaBench cafe cafeBench market', 'flame'],
+  ['np109', '그레고리오', 10, 4, 2, 1, 3, 'pewL pewR kneel aisle candle door square'],
+  ['np110', '아나스타시아', 23, 5, 4, 0, 5, 'pewR pewL kneel aisle candle door', 'cup'],
+  ['np111', '도로테아', 6, 0, 3, 2, 1, 'pewL kneel aisle door square plazaBench fire cafe cafeBench'],
+  ['np112', '테레지아', 15, 1, 0, 3, 4, 'pewR pewL kneel aisle candle door square', 'flame'],
+  ['np113', '프리실라', 28, 2, 5, 0, 0, 'cloisterBench cloister aisle door square plazaBench market pewL'],
+  ['np114', '창가 자리', 8, 3, 2, 1, 2, 'cafe cafeBench market door square plazaBench fire pewL'],
+  ['np115', '저녁 기도', 21, 4, 1, 3, 5, 'pewL pewR kneel aisle candle door'],
+  ['np116', '묵주 알', 3, 5, 4, 0, 3, 'grotto grottoBench cloisterBench gardenBench picnic pondBench square pewL'],
+  ['np117', '겨울 성당', 17, 0, 0, 2, 1, 'cypress cypressBench lake market square plazaBench fire cafe cafeBench'],
+  ['np118', '새벽 종소리', 30, 1, 3, 3, 4, 'pewR pewL kneel aisle candle door square'],
+  ['np119', '광장의 별', 12, 2, 5, 1, 0, 'square plazaBench fire cafe cafeBench market door picnic'],
+  ['np120', '겨울 순례', 25, 3, 1, 0, 5, 'pondBench grottoBench cloisterBench cypressBench lake market square pewR'],
 ].map(([id, nick, c, h, o, f, e, zones, flag]) => ({ id, nick, look: { c, h, o, f, e },
   zones: zones.split(' '), flame: !!(flag && flag.includes('flame')), cup: !!(flag && flag.includes('cup')) }));
 
@@ -635,7 +706,7 @@ function npcSpots(def) { const out = [], pick = a => a[crypto.randomInt(a.length
   for (const z of def.zones) { const arr = NPC_SPOTS[z]; if (!arr) continue; const a = pick(arr); out.push(npcJitter(a));
     if (!extra && arr.length > 4 && Math.random() < .35) { const b = pick(arr); if (b !== a) { out.push(npcJitter(b)); extra++; } } }
   return out.length ? out : [{ pose: 'stand', at: [0, 23] }]; }
-// 서 있는 자리는 조금씩 흩어 놓는다 (55명이 같은 점에 겹치지 않게). 앉는 자리는 가구 위 그대로 둔다.
+// 서 있는 자리는 조금씩 흩어 놓는다 (120명이 같은 점에 겹치지 않게). 앉는 자리는 가구 위 그대로 둔다.
 function npcJitter(st) { if (st.pose !== 'stand') return { pose: st.pose, at: [st.at[0], st.at[1]] };
   const r = () => (Math.random() - .5) * 1.1, x = st.at[0] + r(), z = st.at[1] + r();
   return { pose: 'stand', at: inPewArea(x, z) ? [st.at[0], st.at[1]] : [x, z] }; }   // 장의자 자리로는 흗리지 않게
@@ -693,17 +764,29 @@ function npcPath(sx, sz, tx, tz) {
 
 function npcAdd(def, room) {
   if (!def.spots) def.spots = npcSpots(def);   // 이 사람의 웨이포인트(한 번 정해지면 유지)
+  const spots = def.spots;
   // 처음 자리: 넷 중 셋은 이미 앉아·무릎 꿇은 자리에 있게 (성당에 들어갔을 때 빈 의자가 없도록)
-  const seated = def.spots.map((s, i) => s.pose !== 'stand' ? i : -1).filter(i => i >= 0);
-  let i0 = seated.length && Math.random() < .78 ? seated[crypto.randomInt(seated.length)] : crypto.randomInt(def.spots.length);
-  let pick = i0, bestGap = -1;                       // 80명이 한꺼번에 들어와도 같은 자리에 겹치지 않게
-  for (let t = 0; t < def.spots.length; t++) { const k = (i0 + t) % def.spots.length, gap = npcSpotGap(room, def.spots[k], null);
-    if (gap >= (def.spots[k].pose === 'stand' ? .7 : 1.0)) { pick = k; break; }   // 빈 자리를 찾으면 거기로
-    if (gap > bestGap) { bestGap = gap; pick = k; } }   // 다 차 있으면 가장 넉넉한 자리로
-  i0 = pick;
-  const st = def.spots[i0], now = Date.now();
+  const seated = spots.map((s, i) => s.pose !== 'stand' ? i : -1).filter(i => i >= 0);
+  const i0 = seated.length && Math.random() < .78 ? seated[crypto.randomInt(seated.length)] : crypto.randomInt(spots.length);
+  // 120명이 한꺼번에 들어와도 같은 자리에 겹쳐 앉지 않게: 앉는 자리는 반드시 비어 있어야 한다
+  let pick = -1;
+  for (let t = 0; t < spots.length; t++) { const k = (i0 + t) % spots.length, s = spots[k];
+    if (npcSpotGap(room, s, null) >= (s.pose === 'stand' ? .7 : 1.0)) { pick = k; break; } }   // 빈 자리를 찾으면 거기로
+  let st;
+  if (pick >= 0) st = spots[pick];
+  else {
+    // 자기 자리가 다 찼으면: 남의 자리에 겹쳐 앉지 않고, 가장 넉넉한 서 있는 자리 옆에 조금 비켜 선다
+    // (앉을 자리밖에 없는 사람도 겹쳐 앉지는 않고 그 옆에 서서 머문다)
+    let best = -1, bestGap = -1;
+    for (let k = 0; k < spots.length; k++) { if (spots[k].pose !== 'stand') continue;
+      const g = npcSpotGap(room, spots[k], null); if (g > bestGap) { bestGap = g; best = k; } }
+    pick = best >= 0 ? best : i0;
+    const b = spots[pick], r = () => (Math.random() - .5) * 1.8;
+    st = { pose: 'stand', at: [b.at[0] + r(), b.at[1] + r()] };
+  }
+  const now = Date.now();
   const npc = { id: def.id, isNpc: true, socket: null, ip: 'npc', nick: def.nick, look: def.look,
-    wx: st.at[0], wz: st.at[1], pose: st.pose, cup: !!def.cup, plan: i0, path: [], lastAct: 0,
+    wx: st.at[0], wz: st.at[1], pose: st.pose, cup: !!def.cup, plan: pick, path: [], lastAct: 0,
     lit: !!def.flame, litUntil: def.flame ? now + CONFIG.candleLifeMs : 0,
     nextT: now + npcRand(20, 55) * 1000 };
   npc.x = npcNX(npc.wx); npc.y = npcNY(npc.wz);
@@ -723,27 +806,37 @@ function syncNpcs(room) {
   room.npcTimer = setTimeout(() => { room.npcTimer = null; fillNpcs(room); }, 2500);
   if (room.npcTimer.unref) room.npcTimer.unref();
 }
-function fillNpcs(room) {
+function fillNpcs(room, maxAdd, maxRemove) {
   if (!NPC_ON || room.id !== 'peter') return;
-  const want = Math.max(0, NPC_LIMIT - realIn(room));
-  // 사람이 가까이 있으면 그 순간에는 비우지 않는다: 먼 곳·걷는 중·서 있는 사람부터 조용히 정리
+  // 한 번에 maxAdd/maxRemove명까지만 움직인다 — 시간대가 바뀌어도 사람들이 뚝 사라지거나 나타나지 않게
+  const add = maxAdd == null ? 4 : maxAdd, rem = maxRemove == null ? 4 : maxRemove;
+  const want = Math.max(0, Math.min(NPC_LIMIT, npcTargetNow()) - realIn(room));
   const humans = []; for (const o of room.members.values()) if (!o.isNpc) humans.push(wpos(o));
-  const rank = m => { let d = 999; for (const p of humans) d = Math.min(d, Math.hypot(p[0] - m.wx, p[1] - m.wz));
-    return (d < 7 ? 200 : 0) + d + (m.path.length ? 0 : 3) + (m.pose === 'stand' ? 0 : 4); };
+  const near = m => { let d = 999; for (const p of humans) d = Math.min(d, Math.hypot(p[0] - m.wx, p[1] - m.wz)); return d; };
+  // 줄일 때: 성당 안에서 앉아 기도하는 사람은 마지막까지 남기고, 바깥에 서 있는 사람부터 조용히 정리
+  const rank = m => (near(m) < 7 ? 1000 : 0)            // 바로 눈앞의 사람은 가장 나중에
+    + (inChurch([m.wx, m.wz]) ? 0 : 200)                // 바깥에 있는 사람 먼저
+    + (m.pose === 'stand' ? 60 : 0)                     // 서 있는 사람 먼저
+    + (m.path.length ? 20 : 0)                          // 걷는 중이면 조금 먼저
+    + Math.min(60, near(m)) * 0.5;                      // 멀리 있는 사람부터
   const have = localNpcs(room);
-  if (have.length > want) { have.sort((a, b) => rank(b) - rank(a));
-    for (const m of have) { if (localNpcs(room).length <= want) break;
-      if (humans.length) { let d = 999; for (const p of humans) d = Math.min(d, Math.hypot(p[0] - m.wx, p[1] - m.wz)); if (d < 7) continue; }   // 바로 눈앞의 사람은 남겨 둔다
-      npcRemove(m, room); } }
-  for (const def of NPC_ROSTER) {
-    if (localNpcs(room).length >= want) break;
-    if (room.members.has(def.id)) continue;
-    npcAdd(def, room);
+  if (have.length > want && rem > 0) {
+    have.sort((a, b) => rank(b) - rank(a));
+    let n = 0;
+    for (const m of have) { if (n >= rem || localNpcs(room).length <= want) break;
+      if (near(m) < 7) continue;                          // 바로 눈앞의 사람은 남겨 둔다
+      npcRemove(m, room); n++; }
+  }
+  if (add > 0 && localNpcs(room).length < want) {
+    const pool = NPC_ROSTER.filter(d => !room.members.has(d.id));
+    for (let i = pool.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }   // 매번 같은 사람만 머물지 않게
+    let n = 0;
+    for (const def of pool) { if (n >= add || localNpcs(room).length >= want) break; npcAdd(def, room); n++; }
   }
   if (localNpcs(room).length > want) syncNpcs(room);   // 사람 바로 옆이라 못 비켰으면 잠시 뒤 다시
 }
 
-// 그 자리에 사람이나 다른 NPC가 이미 있으면 비켜 다음 자리로 간다 (55명이 겹쳐 서지 않게)
+// 그 자리에 사람이나 다른 NPC가 이미 있으면 비켜 다음 자리로 간다 (120명이 겹쳐 앉거나 서지 않게)
 function npcSpotGap(room, st, m) {   // 그 자리에서 가장 가까운 사람·다른 NPC·가려는 자리까지의 거리
   let gap = 99;
   for (const o of room.members.values()) {
@@ -809,6 +902,13 @@ function npcTick(room, now) {
   }
 }
 
+/* 15초마다 목표 인원과 지금 인원을 견춰 본다. 시간대가 바뀌거나 파동으로 목표가 오르내리면
+   한 번에 두 명씩만 더하고 덜어, 화면에서는 사람들이 조금씩 드나드는 것처럼 보인다. */
+const npcAdjustTimer = setInterval(() => {
+  const room = ROOM_BY_ID.get('peter'); if (room) fillNpcs(room, 2, 2);
+}, 15000);
+if (npcAdjustTimer.unref) npcAdjustTimer.unref();
+
 // 위치는 변한 사람만 모아서 0.5초마다 한 번 전송. 촛불은 시간이 지나면 꺼짐.
 setInterval(() => {
   const now = Date.now();
@@ -836,5 +936,6 @@ setInterval(() => {
 
 server.listen(CONFIG.port, () => {
   console.log(`온라인 성당 서버 시작: http://localhost:${CONFIG.port}  (전체 ${CONFIG.maxTotal}명, 주소당 ${CONFIG.maxPerIp}연결)`);
-  if (NPC_ON) { const r = ROOM_BY_ID.get('peter'); if (r) fillNpcs(r); console.log(`빛의 성당에 머무는 순례자 ${NPC_LIMIT}명 (사람이 들어오면 비켜 줍니다)`); }
+  if (NPC_ON) { const r = ROOM_BY_ID.get('peter'); if (r) fillNpcs(r, Infinity, Infinity);
+    console.log(`빛의 성당에 머무는 순례자 ${localNpcs(ROOM_BY_ID.get('peter')).length}명 · 한국 시간 ${npcBandNow().label} 목표 ${npcTargetNow()}명 (사람이 들어오면 비켜 줍니다)`); }
 });
