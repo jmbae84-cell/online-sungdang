@@ -687,7 +687,7 @@ function npcAdd(def, room) {
   if (!def.spots) def.spots = npcSpots(def);   // 이 사람의 웨이포인트(한 번 정해지면 유지)
   // 처음 자리: 넷 중 셋은 이미 앉아·무릎 꿇은 자리에 있게 (성당에 들어갔을 때 빈 의자가 없도록)
   const seated = def.spots.map((s, i) => s.pose !== 'stand' ? i : -1).filter(i => i >= 0);
-  const i0 = seated.length && Math.random() < .78 ? seated[crypto.randomInt(seated.length)] : crypto.randomInt(def.spots.length);
+  let i0 = seated.length && Math.random() < .78 ? seated[crypto.randomInt(seated.length)] : crypto.randomInt(def.spots.length);
   let pick = i0, bestGap = -1;                       // 80명이 한꺼번에 들어와도 같은 자리에 겹치지 않게
   for (let t = 0; t < def.spots.length; t++) { const k = (i0 + t) % def.spots.length, gap = npcSpotGap(room, def.spots[k], null);
     if (gap >= (def.spots[k].pose === 'stand' ? .7 : 1.0)) { pick = k; break; }   // 빈 자리를 찾으면 거기로
