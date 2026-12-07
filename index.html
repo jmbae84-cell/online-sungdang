@@ -2318,8 +2318,12 @@ const aisle = x => [-AISLE_X, 0, AISLE_X].reduce((a, b) => Math.abs(b - x) < Mat
 function pewRoute(sx, sz, tx, tz) {
   const sIn = inPews(sx, sz), tIn = inPews(tx, tz), crosses = [.2, .4, .6, .8].some(k => inPews(lerp(sx, tx, k), lerp(sz, tz, k)));
   if (!sIn && !tIn && !crosses) return [[tx, tz]];
-  // 같은 줄(같은 좌·우 블록 · 같은 행 통로 안)이면 복도로 나가지 않고 바로 앉는다
-  if (sIn && tIn && (sx < 0) === (tx < 0) && Math.abs(sz - tz) < 1.9 && Math.abs(sx - tx) < PEW_OX - PEW_IX) return [[tx, tz]];
+  // 같은 줄(같은 좌·우 블록 · 같은 행)이면 양옆 복도로 나가지 않고 바로 앉는다
+  const sameBlock = (sx < 0) === (tx < 0);
+  const inBand = (x, z) => z > PEW_Z0 - 1.4 && z < PEW_Z1 + 1.2 && Math.abs(x) > PEW_IX - .2 && Math.abs(x) < PEW_OX + .2;
+  if (sameBlock && Math.abs(sz - tz) < .45 && inBand(sx, sz) && inBand(tx, tz)) return [[tx, tz]];   // 같은 줄 앞 통로를 따라 옆자리로
+  if (sIn && tIn && sameBlock && Math.abs(sz - tz) < 1.9) return [[tx, tz]];   // 같은 줄 안에서 바로
+  if (sameBlock && Math.abs(sz - tz) < 1.9 && Math.abs(sx - tx) < 2.5 && Math.min(Math.abs(sx), Math.abs(tx)) > PEW_IX - .2) return [[tx, tz]];   // 바로 앞에서 앉기
   const adj = x => x < 0 ? [-AISLE_X, 0] : [0, AISLE_X], As = sIn ? adj(sx) : [aisle(sx)], Bs = tIn ? adj(tx) : [aisle(tx)];
   let best = null, bl = 1e9;   // 출발·도착 줄에 붙은 통로를 모두 견주어 가장 짧은 길
   for (const a of As) for (const b of Bs) for (const ez of a === b ? [null] : [PEW_Z0 - 1.3, PEW_Z1 + .8]) {
