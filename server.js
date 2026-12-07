@@ -101,8 +101,8 @@ const server = http.createServer((req, res) => {
     fs.readFile(INDEX, (err, buf) => {
       if (err) { res.writeHead(500, headers); return res.end('index.html not found'); }
       res.writeHead(200, { ...headers, 'Content-Type': 'text/html; charset=utf-8',
-        // 바깥 주소를 하나도 쓰지 않는다 (파일 하나로 동작)
-        'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' ws: wss:; img-src 'self' data: blob:; media-src 'self' blob:" });
+        // v35: GSAP·Three.js만 cdn.jsdelivr.net 에서 받고, 사진·나머지는 이 서버에서만 받는다
+        'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; connect-src 'self' https://cdn.jsdelivr.net ws: wss:; img-src 'self' data: blob:; media-src 'self' blob:" });
       res.end(buf);
     });
   } else if (url === '/api/rooms') {
@@ -113,6 +113,14 @@ const server = http.createServer((req, res) => {
     fs.readFile(path.join(__dirname, 'og.jpg'), (err, buf) => {
       if (err) { res.writeHead(404, headers); return res.end('not found'); }
       res.writeHead(200, { ...headers, 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' }); res.end(buf); });
+  } else if (url.startsWith('/assets/')) {   // v35: 바티칸 성 베드로 대성당 사진 등 정적 파일 (한 번 받으면 오래 캐시)
+    const name = url.slice(8);
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.(jpg|jpeg|png|webp|svg)$/.test(name) || name.includes('..')) { res.writeHead(404, headers); return res.end('not found'); }
+    fs.readFile(path.join(__dirname, 'assets', name), (err, buf) => {
+      if (err) { res.writeHead(404, headers); return res.end('not found'); }
+      const ext = name.split('.').pop().toLowerCase();
+      const type = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : ext === 'svg' ? 'image/svg+xml' : 'image/jpeg';
+      res.writeHead(200, { ...headers, 'Content-Type': type, 'Cache-Control': 'public, max-age=604800, immutable' }); res.end(buf); });
   } else if (url === '/healthz') {
     res.writeHead(200, headers); res.end('ok');
   } else { res.writeHead(404, headers); res.end('not found'); }
