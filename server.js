@@ -794,7 +794,9 @@ function npcTick(room, now) {
         else { m.wx += dx / d * move; m.wz += dz / d * move; move = 0; }
       }
       m.x = npcNX(m.wx); m.y = npcNY(m.wz); room.dirty.add(m.id);   // 서버가 옮긴 자리를 사람 화면에도
-      if (!m.path.length) { const st = NPC_DEF.get(m.id).spots[m.plan]; npcPose(m, room, st.pose); npcWait(m, st, now); }
+      if (!m.path.length) { const st = NPC_DEF.get(m.id).spots[m.plan];
+        if (st.pose !== 'stand' && npcSpotBusy(room, st, m)) { npcPose(m, room, 'stand'); m.nextT = now + npcRand(1, 3) * 1000; }   // 그새 사람이 앉았으면 겹쳐 앉지 않고 비켜 다음 자리로
+        else { npcPose(m, room, st.pose); npcWait(m, st, now); } }
     } else if (now >= m.nextT) npcNext(m, room, now);
   }
 }
