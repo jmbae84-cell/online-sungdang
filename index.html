@@ -507,8 +507,8 @@ body.joyL #h2Pills{left:auto;right:14px;justify-content:flex-end}
 #advOv{position:fixed;inset:0;z-index:57;display:flex;align-items:center;justify-content:center;padding:20px max(18px,env(safe-area-inset-left,0px));background:radial-gradient(78% 58% at 50% 36%,rgba(70,42,58,.74),rgba(13,9,24,.94))}
 #advOv .advBox{width:min(364px,100%);text-align:center;max-height:calc(100dvh - 40px);overflow:auto;scrollbar-width:none}
 #advOv .advBox::-webkit-scrollbar{display:none}
-#advOv .advW{position:relative;height:88px;margin:0 auto 6px;width:150px}
-#advOv .advW .ring{position:absolute;left:50%;top:22px;width:88px;height:88px;margin-left:-44px;border-radius:50%;border:2px solid rgba(112,156,108,.5);box-shadow:inset 0 0 20px rgba(24,52,34,.65),0 0 28px rgba(255,190,120,.12)}
+#advOv .advW{position:relative;height:106px;margin:0 auto 8px;width:160px}
+#advOv .advW .ring{position:absolute;left:50%;top:20px;width:86px;height:86px;margin-left:-43px;border-radius:50%;border:2px solid rgba(112,156,108,.5);box-shadow:inset 0 0 20px rgba(24,52,34,.65),0 0 28px rgba(255,190,120,.12)}
 #advOv .advW .cg{position:absolute;top:2px;width:11px;height:34px;border-radius:4px 4px 3px 3px;background:linear-gradient(#f3ecff,#b9a6f0);box-shadow:0 2px 6px rgba(0,0,0,.28)}
 #advOv .advW .cg.p{background:linear-gradient(#ffe3f0,#e79cc0)}
 #advOv .advW .cg i{position:absolute;left:50%;top:-14px;width:10px;height:16px;margin-left:-5px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 64%,#fff 0 22%,#ffd27a 45%,rgba(255,140,70,0) 78%);box-shadow:0 0 16px rgba(255,190,110,.9);opacity:0;transition:opacity .6s}
@@ -3878,7 +3878,7 @@ const ADVENT_PRAY = [
     p: '주님, 기다림의 끝에서 다시 한 번 성호를 긋습니다. 저 하나를 위해서도 빛이 되어 주신 그 사랑을, 이번 성탄에는 더 천천히 받아들이게 하소서.' } ];
 function advCandles() { const box = $('advW'); if (!box) return; const w = Math.max(1, Math.min(4, ADV.week || adventWeek() || 1));
   box.querySelectorAll('.cg').forEach(e => e.remove());
-  const P = [[8, 16], [36, 2], [64, 2], [92, 16]];
+  const P = [[21, 16], [38, 3], [62, 3], [79, 16]];
   for (let i = 0; i < 4; i++) { const c = document.createElement('div'); c.className = 'cg' + (i === 2 ? ' p' : '') + (i < w ? ' on' : '');
     c.style.left = P[i][0] + '%'; c.style.top = P[i][1] + 'px'; c.style.marginLeft = '-5.5px'; c.innerHTML = '<i></i>'; box.appendChild(c); } }
 function openAdvent() { const P = me(); if (!P) return;
@@ -4037,9 +4037,10 @@ const INT = { thanks: ['🙏', '감사'], heal: ['💧', '치유'], repose: ['�
 function candleShort() { const by = Object.entries(S.candlesBy || {}).filter(e => INT[e[0]] && e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
   return by.map(([k, v]) => `${INT[k][1]} ${v}`).join(' · '); }
 function candleTotal() { return Object.values(S.candlesBy || {}).reduce((a, b) => a + (+b || 0), 0); }
-function caTogether(show) { const el = $('caTogether'); if (!el) return; const by = candleShort(), n = candleTotal();
+function candleLit() { return [...people.values()].filter(p => p.lit).length + EMBERS.length; }
+function caTogether(show) { const el = $('caTogether'); if (!el) return; const by = candleShort(), n = candleTotal() || candleLit();
   if (!show || !n) { el.classList.add('hide'); return; }
-  el.textContent = `지금 ${n}개의 촛불이 함께 타고 있어요 · ${by}`; el.classList.remove('hide'); }
+  el.textContent = `지금 ${n}개의 촛불이 함께 타고 있어요${by ? ` · ${by}` : ''}`; el.classList.remove('hide'); }
 setInterval(() => { if (!$('candleOv').classList.contains('hide') && CA.step === 3) caTogether(true); }, 6000);
 function sendCandle() { send({ t: 'candle', it: CA.intent || '' }); }
 document.querySelectorAll('#caInt button').forEach(b => b.onclick = e => { e.stopPropagation(); SND.click(1100); const on = CA.intent !== b.dataset.it; CA.intent = on ? b.dataset.it : '';
