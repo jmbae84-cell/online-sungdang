@@ -1269,7 +1269,7 @@ const ovUp = () => OV_IDS.some(id => $(id) && !$(id).classList.contains('hide'))
 const dlgUp = () => ['firstTip', 'cookie', 'inviteDlg', 'menuSheet', 'praySheet', 'restSheet', 'pilgrimSheet', 'giveSheet', 'plantSheet', 'settings', 'musicPanel'].some(id => $(id) && !$(id).classList.contains('hide'));
 function toast(msg, ms = 2400, soft) { if (soft && (ovUp() || dlgUp())) return;   // v22: 덜 급한 안내는 다른 창이 떠 있으면 건너뜀 (겹침 방지)
   const t = $('toast'); t.textContent = msg; t.classList.toggle('mid', ovUp()); t.dataset.base = 'translateX(-50%)'; animIn(t, { o: 0, y: -8 }, { o: 1, y: 0 }, .35, 'back');
-  { const h = $('hint'); if (h && +getComputedStyle(h).opacity > 0) h.style.opacity = 0; }
+  { const h = $('hint'); if (h && !h.classList.contains('hide')) { h.style.opacity = 0; setTimeout(() => h.classList.add('hide'), 60); } }   // v40: 토스트가 뜨면 힌트는 곧바로 내린다 (같은 줄에서 글자가 겹치던 문제 — 느린 기기에서 페이드가 늘어져도 겹치지 않게)
   clearTimeout(toastT); toastT = setTimeout(() => animIn(t, { o: 1, y: 0 }, { o: 0, y: -6 }, .4), ms); }
 /* v40: 안내를 겹치지 않게 순서대로 — 지금 창(시트·카드)이 떠 있으면 비켜서 기다린다 */
 const CUE = { q: [], t: 0 };
