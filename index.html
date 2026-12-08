@@ -918,11 +918,11 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
   <div id="musicPanel" class="glass hide">
     <h3>음악 <button id="musToggle" class="musT">켜기</button></h3>
     <p class="musNow" id="musNow">음악이 꺼져 있어요 · 직접 켜 보세요</p>
+    <p class="musNote" style="margin:0 0 8px">대림 성가 4곡은 실제 연주 녹음이에요. <a href="#" id="musCredit">연주자·라이선스 보기</a><br>Anthony Mark LaMort (CC BY 3.0) · Inritter (CC BY-SA 4.0) · 그 밖의 곳은 이 화면 안에서 직접 연주해요.</p>
     <div class="musMode"><button data-m="auto">🧭 장소 따라</button><button data-m="list">🎼 성가 플레이리스트</button></div>
     <div class="musCtl"><button id="musPrev" aria-label="이전 곡">⏮</button><button id="musNext" aria-label="다음 곡">⏭</button><button id="musRep">🔁 전체</button><button id="musShuf">🔀 섞기</button></div>
     <div class="musList" id="musList"></div>
     <label class="sl"><span>음악 크기</span><input type="range" min="0" max="100" data-k="mus"></label>
-    <p class="musNote">대림 성가 4곡은 실제 연주 녹음이에요. <a href="#" id="musCredit">연주자·라이선스 보기</a><br>Anthony Mark LaMort (CC BY 3.0) · Inritter (CC BY-SA 4.0) · 그 밖의 곳은 이 화면 안에서 직접 연주해요.</p>
   </div>
   <div id="creditSheet" class="glass hide">
     <h3>음원 출처 <button class="shX" id="creditX">닫기</button></h3>
@@ -2916,6 +2916,7 @@ const SND = (() => {
     to.g.gain.linearRampToValueAtTime(target, t + fadeIn);
     const pr = to.el.play(); if (pr && pr.catch) pr.catch(() => {});
     M.cur = { id, real: 1, g: to.g, el: to.el, tr, pre: 0, fade: 0 };
+    if (window.onMusic) window.onMusic(id);   // 곡이 넘어가면 패널의 '지금:' 도 같이 바뀌게 (크로스페이드도)
     if (listMode()) { const i = PL.indexOf(id); if (i >= 0) { M.pi = i; store.set('musicPi', i); } }
     else if (adventAuto()) { const ai = ADV.indexOf(id); if (ai >= 0 && M.ai !== ai) M.ai = ai; }
     return true;
@@ -2966,7 +2967,7 @@ const SND = (() => {
     const tr0 = TRACKS[id];
     if (tr0 && tr0.src && noReal !== id) {                  // 실음원이 있으면 먼저
       const save = navigator.connection && navigator.connection.saveData;
-      if (!save && playReal(id)) { if (window.onMusic) window.onMusic(id); return; }   // 절약 모드면 합성음으로
+      if (!save && playReal(id)) return;   // 절약 모드면 합성음으로
     }
     killReal();
     if (M.cur) { const old = M.cur; old.g.gain.setTargetAtTime(0, ctx.currentTime, .9); setTimeout(() => old.g.disconnect(), 5000); }
