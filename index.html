@@ -123,7 +123,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 
 #hud>.top,#hud>.dock{display:none!important}
 /* v29: 가상 조이스틱은 기본이 오른쪽 아래 · 화면을 거의 가리지 않게 작게(72px) — 메뉴에서 왼쪽으로 바꿀 수 있어요. 조이스틱 밖은 그대로 끌어서 둘러보기 */
-#joy{position:absolute;right:14px;bottom:calc(78px + var(--sb));width:72px;height:72px;border-radius:50%;z-index:11;touch-action:none;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.14),rgba(30,22,50,.30) 72%);border:1px solid rgba(255,255,255,.24);box-shadow:0 4px 14px rgba(8,6,18,.22),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.9}
+#joy{position:absolute;right:14px;bottom:calc(88px + var(--sb));width:72px;height:72px;border-radius:50%;z-index:11;touch-action:none;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.14),rgba(30,22,50,.30) 72%);border:1px solid rgba(255,255,255,.24);box-shadow:0 4px 14px rgba(8,6,18,.22),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.9}
 #joy::after{content:'';position:absolute;inset:16px;border-radius:50%;border:1px dashed rgba(255,255,255,.16);pointer-events:none}
 #joyKnob{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.8),rgba(232,199,122,.5));box-shadow:0 1px 6px rgba(0,0,0,.3);pointer-events:none}
 @media (pointer:fine){#joy{opacity:.6}}
@@ -504,7 +504,7 @@ body.joyL #h2Pills{left:auto;right:14px;justify-content:flex-end}
 /* 장작 넣기: 오른쪽 아래 작은 알약 */
 #logBtn{left:auto!important;right:12px!important;transform:none!important;bottom:calc(104px + var(--sb))!important;height:28px!important;padding:0 11px!important;font-size:11.5px!important;opacity:.95}
 /* 다가가면 하나만 조용히 뜨는 동작 버튼: 작고 낮게, 반짝임 없이 */
-.actBtn{left:50%!important;bottom:calc(100px + var(--sb))!important;padding:5px 15px 5px 5px!important;gap:8px!important;background:rgba(28,22,48,.52)!important;color:var(--ink)!important;border:1px solid rgba(255,255,255,.2);box-shadow:0 6px 18px rgba(10,6,20,.26)!important}
+.actBtn{left:50%!important;bottom:calc(110px + var(--sb))!important;padding:5px 15px 5px 5px!important;gap:8px!important;background:rgba(28,22,48,.52)!important;color:var(--ink)!important;border:1px solid rgba(255,255,255,.2);box-shadow:0 6px 18px rgba(10,6,20,.26)!important}
 .actBtn .ai{width:30px!important;height:30px!important;font-size:16px!important;background:rgba(255,255,255,.16)!important}
 .actBtn b{font-size:12.5px!important}.actBtn small{font-size:10.5px!important;opacity:.68!important}
 .actBtn::after{display:none!important}
@@ -3277,10 +3277,11 @@ function updatePeople(dt, t) {
     if (h && !(P.me && CAM.fp)) { P.label.style.transform = `translate(${h[0]}px,${h[1]}px) translate(-50%,-100%) scale(${clamp(6 / h[2], .85, 1)})`; P.label.style.opacity = clamp(1.4 - h[2] / 18, 0, 1) * P.appear; if (!P.me) P.label.classList.toggle('on', +P.label.style.opacity > .35 && P.pose !== 'booth' && h[1] > 110 && h[1] < innerHeight - 110); P._lh = 0; } else if (!P._lh) { P.label.style.opacity = 0; P.label.classList.remove('on'); P._lh = 1; }
   }
   const m = me(); if (m) { const out = insideB(m.x, m.z) ? 0 : 1; if (ENV.outside !== out) { ENV.outside = out; SND.setOutside(out); if (!out) { REFL.hold = 8; hideFirstTip(); wowEnter(); } if (!out && !S.holyHint && !S.holyDone && S.room) { S.holyHint = 1; setTimeout(() => toast('문 옆 성수대에서 성호를 그어 보세요 💧', 3000, true), 700); } } }
-  for (const pl of PLACES) { const h = project(pl.p); if (!pl.el) { pl.el = document.createElement('div'); pl.el.className = 'lb place'; pl.el.innerHTML = '<span class="lt"></span><i>›</i>'; pl.el.firstChild.textContent = pl.n; pl.el.onclick = e => { e.stopPropagation(); placeGo(pl); }; $('labels').appendChild(pl.el); }
+  for (const pl of PLACES) { const h = project(pl.p); if (!pl.el) { pl.el = document.createElement('div'); pl.el.className = 'lb place'; pl.el.innerHTML = '<span class="lt"></span><i>›</i>'; pl.el.firstChild.textContent = pl.n; pl.el.onclick = e => { e.stopPropagation(); pl._f = 1; clearTimeout(pl._ft); pl._ft = setTimeout(() => { pl._f = .4; }, 4000); placeGo(pl); }; $('labels').appendChild(pl.el); }
     const vis = h && S.room && h[2] < 30 && ['confess', 'trash', 'candleOv', 'plantOv', 'holyOv', 'brew', 'rosary'].every(id => $(id).classList.contains('hide')) && !(insideB(pl.p[0], pl.p[2]) !== insideB(CAM.tx, CAM.tz) && pl.n.indexOf('정문') < 0);
+    if (!vis) pl._sh = 0; else if (!pl._sh) { pl._sh = 1; pl._f = 1; clearTimeout(pl._ft); pl._ft = setTimeout(() => { pl._f = .4; }, 4000); }   // v44: 4초 뒤 은은하게
     if (vis) { const sc = clamp(12 / h[2], .9, 1); if (!pl.w) pl.w = pl.el.offsetWidth || 80; const hw = pl.w * sc / 2 + 8, lx = clamp(h[0], hw, innerWidth - hw), off = Math.abs(lx - h[0]) > hw * .7;   // 조금 넘친 건 안으로, 많이 벗어난 건 숨김
-      pl.el.style.transform = `translate(${lx}px,${h[1]}px) translate(-50%,-100%) scale(${sc})`; pl.el.style.opacity = off || h[1] < 120 || h[1] > innerHeight - 120 ? 0 : clamp(1.6 - h[2] / 40, 0, 1); pl._sx = lx; pl._sy = h[1]; pl._d = h[2]; pl._sc = sc; } else { pl.el.style.opacity = 0; pl._d = null; } }
+      pl.el.style.transform = `translate(${lx}px,${h[1]}px) translate(-50%,-100%) scale(${sc})`; pl.el.style.opacity = off || h[1] < 120 || h[1] > innerHeight - 120 ? 0 : clamp(1.6 - h[2] / 40, 0, 1) * (pl._f || 1); pl._sx = lx; pl._sy = h[1]; pl._d = h[2]; pl._sc = sc; } else { pl.el.style.opacity = 0; pl._d = null; } }
   placeTidy();
 }
 
@@ -3313,7 +3314,7 @@ function onMsg(m) {
     case 'welcome': return welcome(m);
     case 'join': { const P = addPerson(m); if (m.look) applyLook(P, m.look); count(); return; }
     case 'look': { const P = people.get(m.id); if (P && !P.me) { applyLook(P, m.look); if (m.nick) { P.nick = m.nick; P.label.textContent = m.nick; } } return; }
-    case 'parade_q': { $('paradeN').textContent = m.n || 0; return; }
+    case 'parade_q': { PAR.n = m.n || 0; $('paradeN').textContent = PAR.n; return; }
     case 'parade_go': return paradeGo(m.a, m.b);
     case 'leave': { const P = people.get(m.id); if (m.ember > 0 && P) EMBERS.push({ id: m.id, slot: P.slot, until: Date.now() + m.ember, flame: P.flame || 1 }); removePerson(m.id); count(); return; }
     case 'pos': for (const [id, x, y] of m.u) { const P = people.get(id); if (P && !P.me) { const [wx, wz] = toWorld(x, y); if (people.size > 150 && P._lod === 2) { P.path = []; P.tx = wx; P.tz = wz; if (P.pose !== 'stand' && !seatAt(wx, wz)) setPose(P, 'stand'); } else walk(P, wx, wz); } } return;
@@ -3816,7 +3817,8 @@ setInterval(() => { const P = me(); if (!P || !S.room) return; const inn = insid
   const lb = $('locB'); if (lb.textContent !== zz.t) { lb.textContent = zz.t; lb.dataset.z = zz.k; lb.classList.remove('zz'); void lb.offsetWidth; lb.classList.add('zz'); }
   lb.classList.toggle('sacred', !!zz.sacred);
   { const tl = $('travelList'); if (tl.children.length) tl.querySelectorAll('button').forEach(b => b.classList.toggle('here', !!zz.tv && b.dataset.tv === zz.tv)); }
-  const l = inn ? '광장으로' : '성당으로'; if ($('dkSceneL').textContent !== l) $('dkSceneL').textContent = l; $('paradeBtn').classList.toggle('hide', inn);
+  const l = inn ? '광장으로' : '성당으로'; if ($('dkSceneL').textContent !== l) $('dkSceneL').textContent = l; $('paradeBtn').classList.toggle('hide', inn || !(PAR.wait || PAR.n > 0));   // v44: 대기 0·진행 없으면 배지 숨감
+  $('lineChip').classList.toggle('hide', !inn);   // v44: '오늘 한 줄'은 성당 안·기도 자리에서만
   // v40: 놀이 칩 3종은 마켓 부스 거리·다트 부스·얼음 호수에 있을 때만 (첫 스폰 화면에서는 '게임' 인상을 주지 않게)
   const chips = !inn && WINTER.on && (zz.k === 'dart' || zz.k === 'rink' || (P.z > 37 && P.z < 52.5 && Math.abs(P.x) < 14));
   $('h2Pills').classList.toggle('hide', !chips);
@@ -4125,7 +4127,7 @@ function dartStart() { const P = me(); if (!P || !S.room) return;
   if (SLED.on) sledStop();
   goThen(DART_STALL.stand[0], DART_STALL.stand[1], '🎈 풍선 다트 부스로 가요', DART_STALL.ry, () => dartOpen()); }
 function balloonPillUI() { const k = store.get('balloon', ''), on = !!k && !store.get('balloonOff', 0), el = $('balPill'); if (!el) return;
-  el.classList.toggle('hide', !k); el.innerHTML = `<i class="dt" style="background:${on ? '#ffb3c8' : '#8f8496'}"></i>${on ? '인형 내려놓기' : '풍선 인형 들기'}`; }
+  el.classList.toggle('hide', !on); el.innerHTML = '<i class="dt" style="background:#ffb3c8"></i>인형 내려놓기'; }   // v44: 인형을 들고 있을 때만 보인다 (내려놓은 뒤에는 숨김)
 function balloonApply() { const P = me(), k = store.get('balloon', ''); if (P) P.balloon = k && !store.get('balloonOff', 0) ? { on: 1, kind: k } : null; balloonPillUI(); }
 function balloonToggle() { const k = store.get('balloon', ''); if (!k) return toast('🎈 풍선 인형은 마켓 다트 부스에서 받아요', 2600);
   const off = !!store.get('balloonOff', 0); store.set('balloonOff', off ? 0 : 1); balloonApply(); SND.init(); SND.click(900); vibrate(6);
