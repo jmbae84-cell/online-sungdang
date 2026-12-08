@@ -918,7 +918,7 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
   <div id="musicPanel" class="glass hide">
     <h3>음악 <button id="musToggle" class="musT">켜기</button></h3>
     <p class="musNow" id="musNow">음악이 꺼져 있어요 · 직접 켜 보세요</p>
-    <p class="musNote" style="margin:0 0 8px">대림 성가 4곡은 실제 연주 녹음이에요. <a href="#" id="musCredit">연주자·라이선스 보기</a><br>Anthony Mark LaMort (CC BY 3.0) · Inritter (CC BY-SA 4.0) · 그 밖의 곳은 이 화면 안에서 직접 연주해요.</p>
+    <p class="musNote" style="margin:0 0 8px">대림 성가 4곡은 실제 연주 녹음이에요. <a href="#" id="musCredit">연주자·라이선스 보기</a><br>Kościół Księży Misjonarzy (CC BY 3.0) · Inritter (CC BY-SA 4.0) · U.S. Army Band Chorus (PD) · 그 밖의 곳은 이 화면 안에서 직접 연주해요.</p>
     <div class="musMode"><button data-m="auto">🧭 장소 따라</button><button data-m="list">🎼 성가 플레이리스트</button></div>
     <div class="musCtl"><button id="musPrev" aria-label="이전 곡">⏮</button><button id="musNext" aria-label="다음 곡">⏭</button><button id="musRep">🔁 전체</button><button id="musShuf">🔀 섞기</button></div>
     <div class="musList" id="musList"></div>
@@ -927,13 +927,14 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
   <div id="creditSheet" class="glass hide">
     <h3>음원 출처 <button class="shX" id="creditX">닫기</button></h3>
     <p class="musNote" style="line-height:1.75">
-      <b>Veni, veni Emmanuel</b> — Anthony Mark LaMort (오르간). CC BY 3.0.<br>
-      <a href="https://archive.org/details/ChristmasOrganImprovisations" target="_blank" rel="noopener">archive.org/details/ChristmasOrganImprovisations</a><br><br>
+      <b>Veni, veni Emmanuel</b> — 크라쿠프 선교사신부회 성당에서 부른 성가. CC BY 3.0.<br>
+      연주 Kościele Księży Misjonarzy w Krakowie · 녹음 MeteorTV Misjonarze<br>
+      <a href="https://commons.wikimedia.org/wiki/File:Veni,_Veni_Emmanuel_-_Ko%C5%9Bciele_Ksi%C4%99%C5%BCy_Misjonarzy_w_Krakowie.opus" target="_blank" rel="noopener">Wikimedia Commons</a><br><br>
       <b>Rorate Caeli</b> — Inritter. CC BY-SA 4.0.<br>
       <a href="https://commons.wikimedia.org/wiki/File:Rorate_Caeli_~_Gregorian_Chant.ogg" target="_blank" rel="noopener">Wikimedia Commons</a><br>
       이 곡의 재생용 파일(media/rorate-caeli.m4a)은 원음(ogg)을 AAC로 바꾸고 음량을 맞춘 것이라 <b>그 파일 하나가 CC BY-SA 4.0</b>으로 제공됩니다. 사이트의 다른 소스는 해당하지 않아요.<br><br>
-      <b>Es ist ein Ros entsprungen</b> — Anthony Mark LaMort (오르간). CC BY 3.0.<br>
-      <a href="https://archive.org/details/ChristmasOrganImprovisations" target="_blank" rel="noopener">archive.org/details/ChristmasOrganImprovisations</a><br><br>
+      <b>Es ist ein Ros entsprungen</b> — 미 육군 밴드 "Pershing's Own" 합창단. 퍼블릭 도메인(미국 정부 저작물).<br>
+      <a href="https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_Lo_How_a_Rose.ogg" target="_blank" rel="noopener">Wikimedia Commons</a><br><br>
       <b>Nun komm, der Heiden Heiland</b> (J.G. 발터) — Anthony Mark LaMort (오르간). CC BY 3.0.<br>
       <a href="https://archive.org/details/OrganChoralePreludesBachAndWalther" target="_blank" rel="noopener">archive.org/details/OrganChoralePreludesBachAndWalther</a><br><br>
       <b>Ad te levavi</b> — Bautsch. CC0 (표시 의무 없음).<br>
@@ -2836,10 +2837,15 @@ const SND = (() => {
     for (const k of ['amb', 'chant', 'sfx', 'mus']) { bus[k] = ctx.createGain(); bus[k].connect(bus.master); bus[k].connect(rv); }
     apply(); startAmb(); startChant(); if (M.on) blessPlayers(); } catch (e) { ctx = null; } }
   function apply() { if (!ctx) return; const t = ctx.currentTime; bus.master.gain.setTargetAtTime(on ? vol.master / 100 : 0, t, .3);
-    bus.amb.gain.setTargetAtTime(vol.amb / 100 * (out ? .8 : .35), t, .6); bus.chant.gain.setTargetAtTime(vol.chant / 100 * (out ? .14 : .5) * (M.on ? .25 : 1), t, .8); bus.mus.gain.setTargetAtTime(M.on ? vol.mus / 100 * .55 : 0, t, .8); bus.sfx.gain.setTargetAtTime(vol.sfx / 100, t, .3); bus.verbG.gain.setTargetAtTime(out ? .15 : .6, t, .6); }
+    bus.amb.gain.setTargetAtTime(ambGain(), t, .6); bus.chant.gain.setTargetAtTime(vol.chant / 100 * (out ? .14 : .5) * (M.on ? .25 : 1), t, .8); bus.mus.gain.setTargetAtTime(M.on ? vol.mus / 100 * .55 : 0, t, .8); bus.sfx.gain.setTargetAtTime(vol.sfx / 100, t, .3); bus.verbG.gain.setTargetAtTime(out ? .15 : .6, t, .6); }
+  let ambDuck = 1;   // 음악이 나는 동안 환경음을 조금 눌러 둔다 (0.7). 음악이 없으면 1
+  const ambGain = () => vol.amb / 100 * (out ? .8 : .35) * ambDuck;
+  function duckAmb(v) { if (Math.abs(ambDuck - v) < .001) return; ambDuck = v; if (ctx) bus.amb.gain.setTargetAtTime(ambGain(), ctx.currentTime, .8); }
   function startAmb() { const len = ctx.sampleRate * 2, b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0); let l = 0;
     for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; l = (l + .015 * w) / 1.015; d[i] = l * 3; }
-    const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700; const g = ctx.createGain(); g.gain.value = .35; s.connect(f); f.connect(g); g.connect(bus.amb); s.start();
+    const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 90;   // 90Hz 아래는 폰 스피커가 못 내고 웅웅거림만 보탠다
+    const g = ctx.createGain(); g.gain.value = .35; s.connect(hp); hp.connect(f); f.connect(g); g.connect(bus.amb); s.start();
     setInterval(() => { if (Math.random() > (out ? .8 : .35)) return; const t = ctx.currentTime, o = ctx.createOscillator(), vg = ctx.createGain(), base = 2400 + Math.random() * 1600, n = 2 + (Math.random() * 3 | 0);
       vg.gain.value = 0; o.connect(vg); vg.connect(bus.amb);
       for (let j = 0; j < n; j++) { const s2 = t + j * .12; o.frequency.setValueAtTime(base, s2); o.frequency.exponentialRampToValueAtTime(base * 1.45, s2 + .07); vg.gain.setValueAtTime(0, s2); vg.gain.linearRampToValueAtTime(.06, s2 + .015); vg.gain.linearRampToValueAtTime(0, s2 + .09); }
@@ -2924,9 +2930,9 @@ const SND = (() => {
   const ODE_B = seq('C3:2 G2:2 C3:2 G2:2 C3:2 C3:2 G2:4 C3:2 G2:2 C3:2 G2:2 C3:2 C3:2 C3:4 G2:4 G2:2 C3:2 G2:4 G2:4 C3:2 G2:2 C3:2 G2:2 C3:2 C3:2 C3:4 -:2', 1);
   // v41: 대림 4곡은 실제 연주 녹음(src)으로 튼다. 파일을 못 받으면 아래 parts 로 만든 합성음으로 조용히 돌아간다.
   const TRACKS = {
-    veni: { name: 'Veni, Emmanuel', piece: '라모어트 오르간 · 15세기 선율', src: 'media/veni-emmanuel.m4a', dur: 397.4, lvl: 1.0, credit: 'Anthony Mark LaMort · CC BY 3.0', bpm: 66, list: 1, adv: 1, parts: advParts(VENI_M, seq('E2+B2:4', 1)), pray: advPray(VENI_M, seq('E2+B2:4', 1)), prayBpm: 48 },
+    veni: { name: 'Veni, Emmanuel', piece: '크라쿠프 선교사신부회 성당 · 15세기 선율', src: 'media/veni-emmanuel.m4a', dur: 254.7, lvl: 1.0, credit: 'Kościół Księży Misjonarzy, Kraków · CC BY 3.0', bpm: 66, list: 1, adv: 1, parts: advParts(VENI_M, seq('E2+B2:4', 1)), pray: advPray(VENI_M, seq('E2+B2:4', 1)), prayBpm: 48 },
     rorate: { name: 'Rorate Caeli', piece: '그레고리오 성가 (라틴)', src: 'media/rorate-caeli.m4a', dur: 138.9, lvl: 1.0, credit: 'Inritter · CC BY-SA 4.0', bpm: 52, list: 1, adv: 1, parts: advParts(RORATE_M, seq('D2+A2:4', 1), .17), pray: advPray(RORATE_M, seq('D2+A2:4', 1)), prayBpm: 40 },
-    rose: { name: 'Es ist ein Ros entsprungen', piece: '라모어트 오르간 · 프레토리우스 (1599)', src: 'media/es-ist-ein-ros.m4a', dur: 230.1, lvl: 1.0, credit: 'Anthony Mark LaMort · CC BY 3.0', bpm: 72, list: 1, adv: 1, parts: [{ ins: 'flute', n: ROSE_M, v: .22 }, { ins: 'harp', n: oct(ROSE_M), v: .14 }, { ins: 'pedal', n: seq('F2+C3:4', 1), v: .3 }], pray: advPray(ROSE_M, seq('F2+C3:4', 1)), prayBpm: 52 },
+    rose: { name: 'Es ist ein Ros entsprungen', piece: '미 육군 밴드 합창 · 프레토리우스 (1599)', src: 'media/es-ist-ein-ros.m4a', dur: 123.8, lvl: 1.0, credit: 'U.S. Army Band Chorus · 퍼블릭 도메인', bpm: 72, list: 1, adv: 1, parts: [{ ins: 'flute', n: ROSE_M, v: .22 }, { ins: 'harp', n: oct(ROSE_M), v: .14 }, { ins: 'pedal', n: seq('F2+C3:4', 1), v: .3 }], pray: advPray(ROSE_M, seq('F2+C3:4', 1)), prayBpm: 52 },
     heiden: { name: 'Nun komm, der Heiden Heiland', piece: '발터 코랄 전주곡 · 루터 (1524)', src: 'media/nun-komm.m4a', dur: 196.8, lvl: 1.0, credit: 'Anthony Mark LaMort · CC BY 3.0', bpm: 58, list: 1, adv: 1, parts: advParts(HEIDEN_M, seq('G2+D3:4', 1), .17), pray: advPray(HEIDEN_M, seq('G2+D3:4', 1)), prayBpm: 44 },
     jesu: { name: '예수, 인류 소망의 기쁨', piece: '바흐 (1723)', bpm: 150, list: 1, parts: [{ ins: 'harp', n: JESU_M, v: .3 }, { ins: 'pedal', n: JESU_B, v: .34 }] },
     stille: { name: '고요한 밤 거룩한 밤', piece: '그루버 (1818) · 🎄 성탄 성가', bpm: 150, list: 1, xmas: 1, parts: [{ ins: 'flute', n: STILLE_M, v: .3 }, { ins: 'harp', n: STILLE_H, v: .16 }] },
@@ -2970,7 +2976,11 @@ const SND = (() => {
     el.preload = 'auto'; el.loop = false; el.volume = 1;
     el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '');
     p.g = ctx.createGain(); p.g.gain.value = 0; p.g.connect(bus.mus);
-    p.node = ctx.createMediaElementSource(el); p.node.connect(p.g);   // 엘리먼트당 딱 한 번
+    p.node = ctx.createMediaElementSource(el);   // 엘리먼트당 딱 한 번
+    // v43 폰 스피커 보정: 55Hz 아래를 걷어 저역 험이 스피커를 덮지 않게 하고, 2kHz를 살짝 올려 선율을 앞으로
+    p.hp = ctx.createBiquadFilter(); p.hp.type = 'highpass'; p.hp.frequency.value = 55; p.hp.Q.value = .7;
+    p.pp = ctx.createBiquadFilter(); p.pp.type = 'peaking'; p.pp.frequency.value = 2000; p.pp.Q.value = .9; p.pp.gain.value = 2.5;
+    p.node.connect(p.hp); p.hp.connect(p.pp); p.pp.connect(p.g);
     p.el = el;
     el.addEventListener('error', () => { if (M.cur && M.cur.real && M.cur.el === el) fallbackSynth(M.cur.id); });
     return p;
@@ -3008,7 +3018,7 @@ const SND = (() => {
     to.g.gain.setValueAtTime(to.g.gain.value, t);
     to.g.gain.linearRampToValueAtTime(target, t + fadeIn);
     const pr = to.el.play(); if (pr && pr.catch) pr.catch(() => {});
-    M.cur = { id, real: 1, g: to.g, el: to.el, tr, pre: 0, fade: 0 };
+    M.cur = { id, real: 1, g: to.g, el: to.el, tr, pre: 0, fade: 0 }; duckAmb(.7);   // 음악이 나는 동안 환경음을 ×0.7
     if (window.onMusic) window.onMusic(id);   // 곡이 넘어가면 패널의 '지금:' 도 같이 바뀌게 (크로스페이드도)
     if (listMode()) { const i = PL.indexOf(id); if (i >= 0) { M.pi = i; store.set('musicPi', i); } }
     else if (adventAuto()) { const ai = ADV.indexOf(id); if (ai >= 0 && M.ai !== ai) M.ai = ai; }
@@ -3068,9 +3078,9 @@ const SND = (() => {
     const hushed = !listMode() && M.area === 'pray' && tr.pray;   // 기도·묵상 자리에서는 같은 성가를 합창 허밍·페달로 더 느리게
     const parts = hushed ? tr.pray : tr.parts, bpm = hushed ? (tr.prayBpm || tr.bpm) : tr.bpm;
     const t0 = ctx.currentTime + .4, spb0 = 60 / bpm, len = Math.max(...parts.map(p => p.n.reduce((a, x) => a + x[1], 0))) * spb0;
-    M.cur = { id, g, tr, bpm, parts: parts.map(p => ({ ...p, i: 0, t: t0 })), endAt: (listMode() || adventAuto()) ? t0 + len * (len < 45 ? 2 : 1) : 0 }; if (window.onMusic) window.onMusic(id);
+    M.cur = { id, g, tr, bpm, parts: parts.map(p => ({ ...p, i: 0, t: t0 })), endAt: (listMode() || adventAuto()) ? t0 + len * (len < 45 ? 2 : 1) : 0 }; duckAmb(.7); if (window.onMusic) window.onMusic(id);
   }
-  function stopMusic() { if (M.cur && M.cur.real) { killReal(); M.cur = null; return; }
+  function stopMusic() { duckAmb(1); if (M.cur && M.cur.real) { killReal(); M.cur = null; return; }
     if (M.cur && ctx) { const old = M.cur; old.g.gain.setTargetAtTime(0, ctx.currentTime, .5); setTimeout(() => old.g.disconnect(), 3000); } M.cur = null; }
   function nextTrack(dir = 1, auto = false) { const n = PL.length; let i = M.pi;
     if (!auto && adventAuto()) { M.ai = (clamp(M.ai | 0, 0, ADV.length - 1) + (dir > 0 ? 1 : ADV.length - 1)) % ADV.length; stopMusic(); musicTick(); return; }   // 대림 시기 장소 따라: 다음 대림 성가로
