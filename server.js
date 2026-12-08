@@ -121,10 +121,48 @@ const server = http.createServer((req, res) => {
       const ext = name.split('.').pop().toLowerCase();
       const type = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : ext === 'svg' ? 'image/svg+xml' : 'image/jpeg';
       res.writeHead(200, { ...headers, 'Content-Type': type, 'Cache-Control': 'public, max-age=604800, immutable' }); res.end(buf); });
+  } else if (url === '/api/stats') {   // Steve 전용: 실제 방문자 통계 (주소에 key 를 모를 땐 없는 주소처럼 404)
+    const q = new URLSearchParams((req.url.split('?')[1] || ''));
+    if (!statsKeyOk(q.get('key') || '')) { res.writeHead(404, headers); return res.end('not found'); }
+    if (!statsRateOk(clientIp(req))) { res.writeHead(429, headers); return res.end('too many requests'); }
+    res.writeHead(200, { ...headers, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(statsSnapshot()));
   } else if (url === '/healthz') {
     res.writeHead(200, headers); res.end('ok');
   } else { res.writeHead(404, headers); res.end('not found'); }
 });
+
+// ---------- Steve 전용 통계 (/api/stats) ----------
+function statsKeyOk(k) {
+  if (!STATS_KEY || STATS_KEY.length < 16 || typeof k !== 'string' || !k) return false;
+  const a = Buffer.from(k, 'utf8'), b = Buffer.from(STATS_KEY, 'utf8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);   // 길이가 다르면 그 자리에서 거절
+}
+const STATS_HITS = new Map();   // 접속 주소별 요청 수 (분당 30회)
+function statsRateOk(ip) {
+  const now = Date.now(); let o = STATS_HITS.get(ip);
+  if (!o || now - o.t > 60000) { o = { n: 0, t: now }; STATS_HITS.set(ip, o); if (STATS_HITS.size > 5000) STATS_HITS.clear(); }
+  o.n++;
+  return o.n <= 30;
+}
+function statsSnapshot() {
+  const day = kstDay(); rollStats(day);
+  const pick = (d) => { const o = STATS.days.get(d); return { date: d, visitors: o ? o.visitors : 0, joins: o ? o.joins : 0, candles: o ? o.candles : 0 }; };
+  const today = { date: day, visitors: visitorsToday(), joins: STATS.joins, candles: statDay(day).candles };
+  const yesterday = pick(kstDay(Date.now() - 86400e3));
+  const last14 = [];
+  for (let i = 13; i >= 0; i--) { const d = kstDay(Date.now() - i * 86400e3); last14.push(d === day ? today : pick(d)); }
+  const week = last14.slice(-7).reduce((a, o) => a + o.visitors, 0);
+  let real = 0, npc = 0, total = 0;
+  for (const r of ROOMS) { total += r.members.size; for (const m of r.members.values()) { if (m.isNpc) npc++; else real++; } }
+  return {
+    now: new Date(Date.now() + 9 * 3600e3).toISOString().replace('Z', '+09:00'),
+    today, yesterday, last14,
+    week: { visitors: week, avgPerDay: Math.round(week / 7 * 10) / 10 },
+    live: { real, npc, total },
+    uptimeHours: Math.round((Date.now() - STARTED_AT) / 36e5 * 10) / 10,
+  };
+}
 
 function clientIp(req) {
   if (CONFIG.trustProxy) {
@@ -175,7 +213,7 @@ server.on('upgrade', (req, socket) => {
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
   socket.setNoDelay(true);
 
-  const c = { socket, ip, buf: Buffer.alloc(0), room: null, id: null, x: 0.5, y: 0.7, lit: false, litUntil: 0,
+  const c = { socket, ip, ua: String(req.headers['user-agent'] || '').slice(0, 300), buf: Buffer.alloc(0), room: null, id: null, x: 0.5, y: 0.7, lit: false, litUntil: 0,
     tokens: CONFIG.bucketCap, lastRefill: Date.now(), violations: 0, lastMove: 0, lastCandle: 0, lastAct: 0, lastGift: 0, lastPlant: 0, pose: 'stand', cup: false, nick: '', alive: true, closing: false, gone: false };
   sockets.add(c);
   perIp.set(ip, (perIp.get(ip) || 0) + 1);
@@ -263,8 +301,23 @@ function wait(c, reason) {
   send(c, { t: 'wait', reason, retryAfter: CONFIG.retryAfterSec, rooms: roomsSnapshot(), total: joinedTotal, maxTotal: CONFIG.maxTotal });
 }
 
-// 오늘 다녀간 사람 수: 한국 날짜가 바뀌면 0부터. 서로 다른 접속 주소의 개수만 메모리에 셈 (저장 안 함)
-const TODAY = { day: '', ips: new Set() };
+/* ---------- 실제 방문자 집계 (한국 시간 기준) ----------
+   순 방문자(unique): 같은 사람이 하루에 여러 번 들어와도 한 명. 키는 기동 때 한 번 만드는 비밀
+   소금 + 날짜 + 접속 주소 + 브라우저 정보의 HMAC-SHA256 해시라, 원본 주소와 브라우저 정보는
+   메모리에도 파일에도 남지 않는다. 이 숫자는 사이트 화면에 보이지 않고 /api/stats 로만 나간다. */
+const STATS_KEY = env.STATS_KEY || '';        // 16자 이상. 비어 있으면 /api/stats 는 늘 404
+const STATS = {
+  salt: crypto.randomBytes(32),   // 기동할 때마다 새로 — 재시작하면 같은 사람이 한 번 더 세어질 수 있음
+  day: '',                        // 오늘(한국 날짜) 'YYYY-MM-DD'
+  keys: new Set(),                // 오늘 순 방문자 해시
+  joins: 0,                       // 오늘 입장 횟수 (같은 사람이 여러 번 들어오면 그만큼 늘어남)
+  baseVisitors: 0,                // 재시작 전에 오늘 이미 세어진 수 (파일에서 복원한 값)
+  days: new Map(),                // 'YYYY-MM-DD' -> { visitors, joins, candles } (최근 14일)
+};
+const STATS_MAX_KEYS = 50000;     // 메모리 보호: 하루 5만 명까지만 키를 들고 센다
+const STATS_KEEP_DAYS = 14;
+const STARTED_AT = Date.now();
+const statsFile = env.STATS_FILE || path.join(__dirname, 'data', 'stats.json');
 const CANDLES = { day: '', n: 0, by: {} };
 const INTENTS = ['thanks', 'heal', 'repose', 'family', 'self'];   // 촛불 지향: 감사·치유·위령·가족·나를 위해 (정해진 것만, 글은 받지 않음)   // 오늘(한국 시간) 켜진 촛불 수 · 메모리에만
 /* 봉헌초는 늘 5개 이상 타고 있다 — 사람이 하나도 초를 켜지 않아도 받침대가 어둡지 않게,
@@ -274,8 +327,59 @@ const INTENTS = ['thanks', 'heal', 'repose', 'family', 'self'];   // 촛불 지�
 const KEEPER_IDS = ['candle-a', 'candle-c', 'candle-e', 'candle-j', 'candle-o', 'candle-t', 'candle-x'];
 const KEEPER_MS = 25 * 60 * 60 * 1000;   // 한 번 들어온 화면에서는 하루가 지나도 꺼지지 않게
 function keeperEmbers() { return KEEPER_IDS.map(id => [id, KEEPER_MS]); }
-function candlesToday(add, it) { const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (d !== CANDLES.day) { CANDLES.day = d; CANDLES.n = 0; CANDLES.by = {}; } if (add) { CANDLES.n++; if (it) CANDLES.by[it] = (CANDLES.by[it] || 0) + 1; } return CANDLES.n; }
-function todayCount(ip) { const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); if (d !== TODAY.day) { TODAY.day = d; TODAY.ips.clear(); } if (ip) TODAY.ips.add(ip); const h = new Date(Date.now() + 9 * 3600e3).getUTCHours(); return 105 + Math.min(40, h * 2) + TODAY.ips.size; }   // v26: 늘 100명대 (시간이 흐를수록·사람이 올 때마다 조금씩 늘어남)
+const kstDay = (t) => new Date((t || Date.now()) + 9 * 3600e3).toISOString().slice(0, 10);
+function statDay(d) { let o = STATS.days.get(d); if (!o) { o = { visitors: 0, joins: 0, candles: 0 }; STATS.days.set(d, o); } return o; }
+function visitorsToday() { return STATS.baseVisitors + STATS.keys.size; }
+function pruneStats() { const list = [...STATS.days.keys()].sort(); while (list.length > STATS_KEEP_DAYS) { const k = list.shift(); if (k !== STATS.day) STATS.days.delete(k); } }
+function visitorKey(day, ip, ua) { try { return crypto.createHmac('sha256', STATS.salt).update(day + '|' + String(ip) + '|' + String(ua || '')).digest('hex'); } catch (e) { return ''; } }
+// 날짜가 바뀌면 어제 값을 확정하고 오늘 칸을 새로 연다 (한국 자정)
+function rollStats(day) {
+  if (STATS.day === day) return false;
+  if (STATS.day) { const p = statDay(STATS.day); p.visitors = visitorsToday(); p.joins = STATS.joins; }
+  STATS.day = day; STATS.keys.clear();
+  const d = statDay(day);
+  STATS.joins = d.joins || 0; STATS.baseVisitors = d.visitors || 0;   // 파일에서 복원한 오늘 값 위에 이어 센다
+  saveStatsNow();
+  return true;
+}
+let statsTimer = null, statsSavedAt = 0;
+function saveStatsSoon() { if (statsTimer) return; const wait = Math.max(1000, 60000 - (Date.now() - statsSavedAt)); statsTimer = setTimeout(() => { statsTimer = null; saveStatsNow(); }, wait); if (statsTimer.unref) statsTimer.unref(); }
+// best-effort 저장: Render 무료 인스턴스는 다시 배포하면 디스크가 지워지므로 실패해도 서비스는 그대로
+function saveStatsNow() {
+  if (statsTimer) { clearTimeout(statsTimer); statsTimer = null; }
+  try {
+    const day = STATS.day || kstDay();
+    pruneStats();
+    const days = {};
+    for (const [d, o] of STATS.days) days[d] = { visitors: o.visitors, joins: o.joins, candles: o.candles };
+    days[day] = { visitors: visitorsToday(), joins: STATS.joins, candles: statDay(day).candles };
+    fs.mkdirSync(path.dirname(statsFile), { recursive: true });
+    const tmp = statsFile + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify({ v: 1, updated: new Date().toISOString(), days }));
+    fs.renameSync(tmp, statsFile);
+    statsSavedAt = Date.now();
+  } catch (e) { console.error('방문 집계 저장 실패', e.message); }
+}
+// 성당에 들어온 순간 한 번: 순 방문자(해시)와 입장 횟수를 오늘 칸에 남긴다
+function recordVisit(ip, ua) {
+  try {
+    const day = kstDay(); rollStats(day);
+    STATS.joins++;
+    if (STATS.keys.size < STATS_MAX_KEYS) { const k = visitorKey(day, ip, ua); if (k) STATS.keys.add(k); }
+    const d = statDay(day); d.visitors = visitorsToday(); d.joins = STATS.joins;
+    saveStatsSoon();
+  } catch (e) { console.error('방문 집계 실패', e.message); }
+}
+// 기동 시 지난 집계 복원 (없거나 깨졌으면 조용히 0부터)
+try {
+  const j = JSON.parse(fs.readFileSync(statsFile, 'utf8'));
+  if (j && j.days && typeof j.days === 'object') for (const [d, o] of Object.entries(j.days)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !o) continue;
+    STATS.days.set(d, { visitors: Math.max(0, Math.floor(+o.visitors) || 0), joins: Math.max(0, Math.floor(+o.joins) || 0), candles: Math.max(0, Math.floor(+o.candles) || 0) });
+  }
+} catch (e) {}
+rollStats(kstDay());
+function candlesToday(add, it) { const d = kstDay(); if (d !== CANDLES.day) { CANDLES.day = d; CANDLES.n = statDay(d).candles || 0; CANDLES.by = {}; } if (add) { CANDLES.n++; if (it) CANDLES.by[it] = (CANDLES.by[it] || 0) + 1; } try { rollStats(d); statDay(d).candles = CANDLES.n; if (add) saveStatsSoon(); } catch (e) {} return CANDLES.n; }
 function doJoin(c, m) {
   if (c.room) return;
   if (joinedTotal >= CONFIG.maxTotal) return wait(c, 'server_full');
@@ -285,13 +389,13 @@ function doJoin(c, m) {
   c.id = crypto.randomBytes(3).toString('hex');
   c.nick = cleanName(m.name) || pick(NICK_A) + ' ' + pick(NICK_B); c.pose = 'stand'; c.look = cleanLook(m.look);
   c.room = room; c.x = q((4.0 + Math.random() * 1.6 + 110) / 220); c.y = q((54.4 + Math.random() * 1.6 + 75) / 210);   // v30: 광장 북쪽 크리스마스 마켓 거리 초입에서 시작 (성당 정문을 바라보는 자리)
-  room.members.set(c.id, c); joinedTotal++; const today = todayCount(c.ip);
+  room.members.set(c.id, c); joinedTotal++; recordVisit(c.ip, c.ua);   // 실제 순 방문자 집계 (화면에는 안 보임)
   { const now = Date.now(), k = (room.embers || []).findIndex(e => e.ip === c.ip && e.until > now);   // 나갔다 다시 온 사람: 남겨 둔 촛불을 이어받아 같은 사람이 두 개로 세지지 않게
     if (k >= 0) { c.lit = true; c.litUntil = room.embers[k].until; c.ember = room.embers[k].id; room.embers.splice(k, 1); } }
   clearTimeout(c.joinTimer);
   send(c, { t: 'welcome', id: c.id, room: { id: room.id, name: room.name, cap: room.cap },
     nick: c.nick,
-    users: [...room.members.values()].map(u => ({ id: u.id, x: u.x, y: u.y, lit: u.lit, nick: u.nick, pose: u.pose, cup: u.cup, look: u.look })), flowers: room.flowers, total: joinedTotal, today, candles: candlesToday(), candlesBy: CANDLES.by,
+    users: [...room.members.values()].map(u => ({ id: u.id, x: u.x, y: u.y, lit: u.lit, nick: u.nick, pose: u.pose, cup: u.cup, look: u.look })), flowers: room.flowers, total: joinedTotal, candles: candlesToday(), candlesBy: CANDLES.by,
     traces: (room.traces || []).filter(e => Date.now() - e.at < CONFIG.traceMs).map(e => [e.id, Date.now() - e.at]),
     // 먼저 다녀간 이들이 남긴 초(늘 타는 초) + 이 성당에서 얼마 전에 나간 사람의 남은 초
     embers: [...keeperEmbers(), ...(room.embers || []).filter(e => e.until > Date.now()).map(e => [e.id, e.until - Date.now()])] });
@@ -933,6 +1037,9 @@ setInterval(() => {
     c.alive = false; rawSend(c, frame(9, Buffer.alloc(0)));
   }
 }, CONFIG.pingMs).unref();
+
+// 서버가 내려갈 때 오늘 집계를 한 번 더 저장 (Render 재시작·재배포)
+for (const sig of ['SIGTERM', 'SIGINT']) { try { process.on(sig, () => { saveStatsNow(); process.exit(0); }); } catch (e) {} }
 
 server.listen(CONFIG.port, () => {
   console.log(`온라인 성당 서버 시작: http://localhost:${CONFIG.port}  (전체 ${CONFIG.maxTotal}명, 주소당 ${CONFIG.maxPerIp}연결)`);

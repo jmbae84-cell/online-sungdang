@@ -1,0 +1,3 @@
+# 방문자 집계는 서버가 만드는 런타임 파일 (커밋하지 않음)
+data/stats.json
+data/stats.json.tmp

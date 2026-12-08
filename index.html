@@ -2904,7 +2904,7 @@ function welcome(m) {
   EMBERS.length = 0; for (const [id, ms] of m.embers || []) EMBERS.push({ id, slot: hash(id) % 30, until: Date.now() + ms, flame: 1 });   // 먼저 다녀간 사람이 남긴 촛불
   S.joinT = Date.now(); S.myCandles = 0; S.candlesToday = m.candles || 0; S.candlesBy = { ...(m.candlesBy || {}) };
   TRACES.length = 0; for (const [id, ago] of m.traces || []) TRACES.push({ id, slot: hash(id) % 30, at: Date.now() - ago });
-  if (m.today > 1 || m.candles) setTimeout(() => toast(m.candles ? (m.today > 1 ? `🕯️ 오늘 ${m.today}명이 다녀갔고, 촛불 ${m.candles}개가 켜졌어요` : `🕯️ 오늘 촛불 ${m.candles}개가 켜졌어요`) : `🕯️ 오늘 ${m.today}명이 다녀갔어요`, 3600), 9000);
+  if (m.candles) setTimeout(() => toast(`🕯️ 오늘 촛불 ${m.candles}개가 켜졌어요`, 3600), 9000);
   count(); const P = me(); P.ry = Math.atan2(-P.x, BLD.z1 - P.z);   // v30: 마켓 거리에서 성당 정문을 바라본다
   CAM.cine = false; CAM.snap = true; CAM.ds = null; CAM.dw = 0; const yw0 = P.ry + Math.PI; CAM.yaw = yw0 + .55; CAM.pitch = 1.0; CAM.dist = 30;
   tween(CAM, { yaw: yw0, pitch: CAM_P, dist: CAM_D }, 3.6, 'inOut');   // 높은 곳에서 천천히 내려오며 마켓 거리 → 대성당 정문
