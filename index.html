@@ -1250,6 +1250,7 @@ const EASE = { lin: t => t, out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t
   elastic: t => t === 0 || t === 1 ? t : Math.pow(2, -10 * t) * Math.sin((t * 10 - .75) * (2 * Math.PI / 3)) + 1 };
 const TW = [];
 function tween(obj, to, dur = .6, ease = 'out', delay = 0, onUpdate) {
+  if (obj === CAM) CAM.entry = null;   // v40: 입장 하강(CAM.entry) 중에 다른 카메라 연출이 오면 그쪽이 이긴다
   for (const w of TW) if (w.obj === obj) for (const k in to) delete w.to[k];
   return new Promise(res => TW.push({ obj, to: { ...to }, from: null, dur: Math.max(.001, dur), t: -delay, ease: EASE[ease] || EASE.out, res, onUpdate }));
 }
@@ -2290,6 +2291,9 @@ function updateCam(dt, t) {
       w = clamp((3.8 - Math.abs(m.x)) / 1.6, 0, 1) * clamp((6 - a) / 2.4, 0, 1) * (dz < 1.3 || Math.abs(Math.cos(m.ry)) > .5 ? 1 : 0);   // 바깥에서 정면을 따라 옆으로 걸을 땐 그대로
       dD = dz > 0 ? 3 + Math.max(0, dz - 2.2) * 1.4 : 3 + Math.max(0, -dz - 2.8); }
     CAM.dw = CAM.cine ? 0 : lerp(CAM.dw || 0, w, 1 - Math.exp(-dt * 3.5)); CAM.dD = dD; }
+  if (CAM.entry) { const e = CAM.entry, k = clamp((performance.now() - e.t0) / e.ms, 0, 1), s = EASE.inOut(k);   // v40: 입장 하강
+    CAM.pitch = lerp(e.p0, e.p1, s); CAM.dist = lerp(e.d0, e.d1, s); CAM.yaw = e.y0 + (e.y1 - e.y0) * s;
+    if (k >= 1) CAM.entry = null; }
   const inNow = !CAM.cine && insideB(CAM.tx, CAM.tz);
   if (inNow) CAM.pitch = clamp(CAM.pitch, CAM_IN_P0, CAM_IN_P1);
   const d = CAM.cine ? 40 : Math.min(lerp(CAM.dist, Math.min(CAM.dist, CAM.dD), CAM.dw), inNow ? CAM_IN_D : 99), p = CAM.cine ? .2 + Math.sin(t * .1) * .05 : CAM.pitch;
@@ -3077,7 +3081,7 @@ function welcome(m) {
   if (m.candles) setTimeout(() => toast(`🕯️ 오늘 촛불 ${m.candles}개가 켜졌어요`, 3600), 9000);
   count(); const P = me(); P.ry = Math.atan2(-P.x, BLD.z1 - P.z);   // v30: 마켓 거리에서 성당 정문을 바라본다
   CAM.cine = false; CAM.snap = true; CAM.ds = null; CAM.dw = 0; const yw0 = P.ry + Math.PI; CAM.yaw = yw0 + .55; CAM.pitch = ENTRY_P; CAM.dist = ENTRY_D;
-  tween(CAM, { yaw: yw0, pitch: CAM_P, dist: CAM_D }, 2.2, 'inOut');   // v40: 탑뷰(57°·30m)로 시작하던 것을 눈높이 가까이(0.45rad·18m)에서 2.2초에 걸쳐 내린다
+  CAM.entry = { t0: performance.now(), ms: 2200, p0: ENTRY_P, p1: CAM_P, d0: ENTRY_D, d1: CAM_D, y0: CAM.yaw, y1: yw0 };   // v40: 탑뷰(57°·30m)로 시작하던 것을 눈높이(0.45rad·18m)에서 2.2초에 내린다 — 초당 20장보다 느린 기기에서도 2.2초에 끝나게 벽시계로 센다
   animIn($('flash'), { o: 1 }, { o: 0 }, 1.4, 'out'); SND.bell(392, .2, .3); SND.bell(587, .14, .9);
   $('hud').classList.remove('hide');
   const top = document.querySelector('.top'), dock = document.querySelector('.dock'); dock.dataset.base = innerWidth >= 760 ? 'translateX(-50%)' : '';
@@ -3207,7 +3211,7 @@ const JOY = { x: 0, y: 0, on: false };   // 화면 아래(기본 오른쪽) 가�
   cv.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p || CAM.cine) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     p.m = Math.max(p.m, Math.hypot(e.clientX - p.x0, e.clientY - p.y0));
     if (pts.size === 2) { const [a, b] = [...pts.values()]; CAM.dist = clamp(dist0 * pinch0 / Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), 3, 24); return; }
-    CAM.yaw -= dx * .006; CAM.dragT = performance.now(); if (CAM.fp) CAM.look = clamp((CAM.look || 0) - dy * .004, -.9, .9); else { const inn = insideB(CAM.tx, CAM.tz); CAM.pitch = clamp(CAM.pitch + dy * .004, inn ? CAM_IN_P0 : -.1, inn ? CAM_IN_P1 : 1.2); } });   // 성당 안에서는 고도각을 낮게 유지해 바닥·벽만 보는 일이 없게
+    CAM.entry = null; CAM.yaw -= dx * .006; CAM.dragT = performance.now(); if (CAM.fp) CAM.look = clamp((CAM.look || 0) - dy * .004, -.9, .9); else { const inn = insideB(CAM.tx, CAM.tz); CAM.pitch = clamp(CAM.pitch + dy * .004, inn ? CAM_IN_P0 : -.1, inn ? CAM_IN_P1 : 1.2); } });   // 성당 안에서는 고도각을 낮게 유지해 바닥·벽만 보는 일이 없게
   const up = e => { const p = pts.get(e.pointerId); pts.delete(e.pointerId); if (!p || p.sw || SLED.on || CAM.cine || pts.size || pinched || p.m > 10 || e.timeStamp - p.t0 > 800) return;
     const hit = floorHit(e.clientX, e.clientY), P = me(); if (!P) return;
     for (const pl of PLACES) { if (!pl.el || +pl.el.style.opacity <= .2) continue; const r = pl.el.getBoundingClientRect(); if (e.clientX > r.left - 8 && e.clientX < r.right + 8 && e.clientY > r.top - 8 && e.clientY < r.bottom + 8) return placeGo(pl); }   // v23: 이름표 위를 누른 탭은 절대 뒤 3D로 가지 않음
