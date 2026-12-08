@@ -29,12 +29,12 @@
 | `advent_prayer` | 대림환 기도에 마음을 올린 순간 | 1회 |
 | `sledge` | 호수 썰매를 처음 탄 순간 | 1회 |
 | `dart` | 풍선 다트를 처음 시작한 순간 | 1회 |
-| `share` | 오늘의 카드 공유 버튼 | 1회 |
+| `share` | 카드 공유 버튼(사진 공유·링크 공유) | 1회 |
 | `copy` | 말씀 복사 | 1회 |
 | `capture` | 캡처 화면으로 바꿈 | 1회 |
 | `leave` | 탭을 닫거나 화면을 떠날 때 (`pagehide`) — 머문 초 포함 | 떠날 때마다 |
-| `offline_intent` | **예약** — '내일 미사 계획' 버튼이 생기면 그때 쓴다 | — |
-| `church_search` | **예약** — '가까운 성당 찾기' 버튼이 생기면 그때 쓴다 | — |
+| `offline_intent` | v39: '성당이 처음이신가요' 안내 열기 · '고해성사가 걱정되면' 안내 열기 (성사로 이어지는 마음) | 누를 때마다 |
+| `church_search` | v39: '📍 가까운 성당 찾기' (카카오 지도 검색을 새 창으로 연다) | 누를 때마다 |
 
 ## 2. 서버 집계
 
@@ -65,7 +65,7 @@
               "enterRate": 0.75, "clickToEnterRate": 0.5, "avgDwellSec": 205, "...": "candles·shares·stay180·stay600·offlineIntent·churchSearch" }
 },
 "returning": { "todayReturning": 7, "todayNew": 53, "returningRate": 0.117 },
-"offline": { "tomorrowPlanClick": 0, "churchSearchClick": 0 }
+"offline": { "tomorrowPlanClick": 0, "churchSearchClick": 0 }   // v39: offline_intent(처음·고해 안내 열기) · church_search(성당 찾기)
 ```
 
 읽는 순서(권장): **sessions**(몇 명이 왔나) → **clickToEnterRate**(링크→입장) → **avgDwellSec·stay180**(머물렀나)

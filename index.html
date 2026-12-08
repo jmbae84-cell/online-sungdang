@@ -224,6 +224,7 @@ body.joyL #chatFab{bottom:calc(248px + var(--sb))!important}   /* v29: 조이스
 #firstTip b{font-size:15px}#firstTip p{margin:6px 0 12px;font-size:13.5px;line-height:1.5;color:var(--ink2);word-break:keep-all}
 #firstTip .ftb{display:flex;gap:8px}#firstTip .ftb button{flex:1;padding:11px 6px;border-radius:99px;font-weight:800;font-size:13.5px;background:rgba(255,255,255,.14);color:inherit;min-height:44px}
 #firstTip #ftGo{flex:1.4;background:var(--grad);color:#2b1844}
+.ftLink{display:block;width:100%;margin-top:9px;padding:2px;font-size:11.5px;font-weight:700;color:var(--ink3);text-decoration:underline;text-underline-offset:3px}
 #cookie{position:absolute;left:50%;top:calc(120px + var(--st));transform:translateX(-50%);width:min(340px,calc(100vw - 32px));padding:14px 16px 12px;border-radius:22px;text-align:center;z-index:13;box-shadow:0 18px 40px rgba(20,10,40,.35)}
 #cookie .ck{display:block;font-size:34px;line-height:1.1;margin-bottom:2px}#cookie b{font-size:15px}#cookie p{margin:6px 0 12px;font-size:13.5px;line-height:1.5;color:var(--ink2);word-break:keep-all}
 #cookie .ftb{display:flex;gap:8px}#cookie .ftb button{flex:1;padding:11px 6px;border-radius:99px;font-weight:800;font-size:13.5px;background:rgba(255,255,255,.14);color:inherit;min-height:44px}
@@ -666,6 +667,41 @@ body.joyL #h2Pills{left:auto;right:14px;justify-content:flex-end}
 #pilgrimSheet .stamp.on{border-color:rgba(244,220,171,.44);background:linear-gradient(160deg,rgba(255,226,173,.16),rgba(255,255,255,.04))}
 #pilgrimSheet .stamp.on i{animation:stPop .55s cubic-bezier(.2,1.5,.4,1)}
 @keyframes stPop{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.18) rotate(3deg)}100%{transform:none}}
+
+/* ===== v39: 오늘의 한 줄 · 어제 켠 초 · 처음 오신 분 · 고해 안내 · 공유 ===== */
+#lineChip{position:absolute;right:14px;top:calc(142px + var(--st));z-index:11;height:30px;padding:0 11px;border-radius:99px;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--ink);opacity:.94;white-space:nowrap}
+#lineChip i{width:6px;height:6px;border-radius:50%;background:#ffd9a0;box-shadow:0 0 8px #ffbe7a}
+@media (min-width:760px){#lineChip{top:calc(158px + var(--st))}}
+#hud.dart #lineChip,#hud.sled #lineChip,#hud.ward #lineChip,#hud.sheetUp #lineChip{opacity:0;pointer-events:none}
+#lineOv{opacity:0;transition:opacity .26s ease;position:fixed;inset:0;z-index:56;display:flex;align-items:center;justify-content:center;padding:18px max(16px,env(safe-area-inset-left,0px));background:radial-gradient(80% 60% at 50% 42%,rgba(60,36,30,.55),rgba(16,10,30,.87))}
+#lineOv.on{opacity:1}
+#lineOv .lbox{position:relative;width:min(360px,100%);background:linear-gradient(180deg,#fffaf0,#f6e9d4);color:#3a2a2a;border-radius:16px;padding:22px 20px 14px;box-shadow:0 18px 48px rgba(0,0,0,.5);text-align:center}
+#lineOv small{display:block;font-size:11.5px;font-weight:800;color:#a07048;letter-spacing:.04em;word-break:keep-all}
+#lineOv p{margin:12px 0;font-size:18.5px;font-weight:800;line-height:1.62;word-break:keep-all;-webkit-user-select:text;user-select:text}
+#lineOv b{display:block;font-size:13px;color:#8a5a3a}
+#lineOv em{display:block;margin-top:9px;font-size:10.5px;font-style:normal;color:#9a8a80}
+#lineOv .lrow{margin-top:15px}
+#lineOv .lrow button{width:100%;min-height:46px;border-radius:99px;border:0;font-size:14.5px;font-weight:800;background:rgba(60,36,30,.08);color:#5a4030}
+#caBefore{position:absolute;left:50%;transform:translateX(-50%);top:calc(126px + var(--st));z-index:3;max-width:calc(100% - 32px);padding:6px 13px;border-radius:99px;background:rgba(30,20,44,.55);border:1px solid rgba(255,226,168,.3);color:#ffe2a8;font-size:12px;font-weight:700;text-align:center;word-break:keep-all;cursor:pointer}
+.guideOv{opacity:0;transition:opacity .26s ease;position:fixed;inset:0;z-index:58;display:flex;align-items:flex-end;justify-content:center;padding:10px 10px calc(10px + var(--sb));background:rgba(9,6,18,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.guideOv.on{opacity:1}
+.gcard{width:min(440px,100%);max-height:min(90vh,780px);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;color:var(--ink);background:linear-gradient(180deg,rgba(38,29,58,.97),rgba(24,18,40,.98));border:1px solid rgba(232,199,122,.22);box-shadow:0 22px 60px rgba(0,0,0,.55)}
+.ghead{display:flex;align-items:center;gap:10px;padding:13px 14px 10px 16px;border-bottom:1px solid rgba(255,255,255,.09);flex:none}
+.ghead b{flex:1;font-size:15px;line-height:1.35;word-break:keep-all}
+.gx{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);color:var(--ink);font-size:13px;font-weight:800}
+.gbody{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 17px calc(18px + var(--sb));font-size:14px;line-height:1.66;color:var(--ink2)}
+.gbody .glead{margin:0 0 4px;color:#ffe2a8;font-weight:700;font-size:13px;line-height:1.6;word-break:keep-all}
+.gbody h3{margin:14px 0 3px;font-size:13.5px;color:#ffe2a8}
+.gbody p{margin:0 0 4px;word-break:keep-all}
+.gbody b{color:#fff6e6}
+.gnote{margin:0 0 10px!important;padding:8px 11px;border-radius:12px;background:rgba(232,199,122,.1);border:1px solid rgba(232,199,122,.2);font-size:12px;color:#f2dfae!important;line-height:1.55}
+.gbody .gex{margin:10px 0 10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);border-left:2px solid rgba(232,199,122,.6);font-size:13.5px;line-height:1.7;color:#fff6e6;word-break:keep-all}
+.gbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.gbtns button{flex:1 1 44%;min-height:46px;padding:10px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.09);color:var(--ink);font-size:13px;font-weight:800;word-break:keep-all}
+.gbtns button:only-child{flex:1 1 100%}
+#ngFirst{width:100%;margin:4px 0 0;padding:9px;border-radius:99px;font-size:12.5px;font-weight:800;color:#8a7c96;background:transparent;border:1px dashed rgba(120,100,140,.4)}
+.srow{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:8px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);font-size:13.5px;font-weight:800;color:var(--ink);text-align:left}
+.srow small{font-size:11.5px;font-weight:700;color:var(--ink3);flex:none;margin-left:8px}
 </style>
 </head>
 <body>
@@ -844,9 +880,10 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
     <button class="chip glass" id="setBtn" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     <button class="chip glass" id="leaveBtn">나가기</button></div>
   </div>
-  <div id="firstTip" class="glass hide" role="dialog" aria-label="처음 오셨나요"><b>어서 오세요 🕯️</b><p>마켓 거리의 불빛을 따라 성당으로 걸어가요. 봉헌초에 촛불 하나 켜 볼까요?</p><div class="ftb"><button id="ftGo">🕯️ 촛불 켜러 가기</button><button id="ftX">둘러볼게요</button></div></div>
+  <div id="firstTip" class="glass hide" role="dialog" aria-label="처음 오셨나요"><b>어서 오세요 🕯️</b><p>마켓 거리의 불빛을 따라 성당으로 걸어가요. 봉헌초에 촛불 하나 켜 볼까요?</p><div class="ftb"><button id="ftGo">🕯️ 촛불 켜러 가기</button><button id="ftX">둘러볼게요</button></div><button id="ftFirst" class="ftLink">🙂 성당이 처음이신가요</button></div>
   <div id="cookie" class="glass hide" role="dialog" aria-label="말씀 쿠키"><span class="ck">🥠</span><b>오늘의 말씀 쿠키를 받았어요</b><p id="ckP">촛불을 켜면 열려요 · 대림 미사 말씀 한 줄</p><div class="ftb"><button id="ckGo">🕯️ 촛불 켜러 가기</button><button id="ckLater">나중에</button></div></div>
   <button id="ckChip" class="glass hide" aria-label="말씀 쿠키 열기">🥠</button>
+  <button id="lineChip" class="glass" aria-label="오늘의 한 줄 보기"><i></i>오늘 한 줄</button>
   <div id="inviteDlg" class="glass hide" role="dialog" aria-label="함께 바치기"><b id="ivT"></b><p id="ivP">제대 앞 빛의 원에 모여 각자 마음속으로 바쳐요</p><div class="ftb"><button id="ivGo">🙏 함께 가기</button><button id="ivNo">괜찮아요</button></div></div>
   <div id="ringBar" class="glass hide"><b id="rbT">빛의 원</b><p id="rbP"></p><div class="ftb"><button id="rbCall">📣 함께 부르기</button><button id="rbOut">일어나기</button></div></div>
   <div class="hint glass" id="hint">화면을 끌어 둘러보고, 바닥을 눌러 걸어요</div>
@@ -904,6 +941,9 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
     <p class="fine" style="margin:10px 2px 0">의자·벤치·방석은 화면에서 톡 누르기만 해도 가서 앉아요.</p>
     <button id="pilBtn"><span>🌿 오늘의 순례</span><small id="pilN">0/6</small></button>
     <button id="cardBtn">📸 오늘의 빛 카드 만들기</button>
+    <button class="srow" id="restFirst">🙂 성당이 처음이신가요<small>3분 안내</small></button>
+    <button class="srow" id="restConfess">🕯️ 고해성사가 걱정되면<small>읽기만</small></button>
+    <button class="srow" id="restMap">📍 가까운 성당 찾기<small>지도</small></button>
   </div>
   <div id="pilgrimSheet" class="sheet glass hide">
     <h3>오늘의 순례 <button id="pilClose">닫기</button></h3>
@@ -962,6 +1002,7 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
   <input id="nameIn" maxlength="12" placeholder="세례명이나 이름" autocomplete="off" enterkeyhint="go">
   <button id="nameGo" class="btn pri">들어가기</button><button id="nameSkip">이름 없이 들어가기</button>
   <small>다른 사람에게 보이는 이름이에요. 실명 대신 세례명이나 별명을 권해요.<br>한글·영문·숫자 12자까지</small>
+  <button id="ngFirst">🙂 성당이 처음이신가요</button>
 </div>
 <p class="vcCredit">사진 · 성 베드로 대성당 (Wikimedia Commons · CC0)</p></section>
 
@@ -1011,6 +1052,7 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
   <canvas id="cac"></canvas>
   <button class="chip glass back" id="candleBack">← 돌아가기</button>
   <div class="cnt"><b id="caT">봉헌초 켜기</b><span id="caS">초를 하나 고르고, 아래 버튼을 눌러요</span></div>
+  <p id="caBefore" class="hide"></p>
   <div class="tip" id="caTip"></div>
   <div id="caInt"><span>담을 마음 · 골라도, 안 골라도 돼요</span><button data-it="thanks"><i>🙏</i>감사</button><button data-it="heal"><i>💧</i>치유</button><button data-it="repose"><i>🕊️</i>위령</button><button data-it="family"><i>🏠</i>가족</button><button data-it="self"><i>🤍</i>나를 위해</button></div>
   <button class="chip glass hide" id="caEasy">✨ 톡 눌러 바로 켜기</button>
@@ -1052,8 +1094,45 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
   <button class="pri" id="advPray">🕯️ 기도 올리기</button>
   <button class="gh" id="advClose">조용히 나가기</button>
 </div></section>
-<div id="cardOv" class="hide"><img id="cardImg" alt="오늘의 빛 카드"><p class="fine" id="cardHow"></p><div class="row"><button id="cardShare" class="pri hide">📥 사진에 저장</button><a id="cardSave" download="오늘의-빛-카드.jpg">저장</a><button id="cardCap">📸 캡처 화면</button><button id="cardX">닫기</button></div></div>
+<div id="cardOv" class="hide"><img id="cardImg" alt="오늘의 빛 카드"><p class="fine" id="cardHow"></p><div class="row"><button id="cardShare" class="pri hide">📥 사진에 저장</button><a id="cardSave" download="오늘의-빛-카드.jpg">저장</a><button id="cardLink">🔗 링크 공유</button><button id="cardCap">📸 캡처 화면</button><button id="cardX">닫기</button></div></div>
 <div id="capNote" class="hide"></div>
+<section id="lineOv" class="hide" role="dialog" aria-label="오늘의 한 줄"><div class="lbox">
+  <small id="lnSeason"></small>
+  <p id="lnText"></p>
+  <b id="lnRef"></b>
+  <em>말씀 본문은 오늘 매일미사나 성경에서 함께 읽어 보세요</em>
+  <div class="lrow"><button id="lnX">닫기</button></div>
+</div></section>
+<section id="firstGuide" class="guideOv hide" role="dialog" aria-label="성당이 처음이신가요">
+  <div class="gcard">
+    <div class="ghead"><b>🙂 성당이 처음이신가요</b><button class="gx" id="fgX" aria-label="닫기">✕</button></div>
+    <div class="gbody">
+      <p class="glead">처음이거나, 오래 쉬었다가 다시 오시는 분들을 위한 안내예요.</p>
+      <h3>문 앞에서</h3><p>성수대에 손끝을 살짝 담그고 이마·가슴·어깨로 십자 성호를 긋습니다. 물이 없으면 그냥 들어가도 됩니다.</p>
+      <h3>자리</h3><p>아무 데나 앉으면 됩니다. 뒤쪽이 편합니다. 앉기 전에 잠깐 무릎을 꿇고 앉는 사람도 있는데, 따라 하지 않아도 됩니다.</p>
+      <h3>미사 중에</h3><p>다들 서면 서고, 앉으면 앉으면 됩니다. 순서는 입구에 놓인 주보에 다 적혀 있습니다. 늦게 들어와도 괜찮습니다. 뒤에서 서서 드려도 됩니다.</p>
+      <h3>헌금</h3><p>봉헌 때 작은 바구니가 지나갑니다. 액수는 자유이고, 내지 않아도 미사는 그대로 이어집니다.</p>
+      <h3>영성체</h3><p>세례를 받은 사람이 모시는 것입니다. 미사에 오래 빠졌거나 마음에 걸리는 게 있으면 고해성사를 먼저 한 뒤 모십니다. 잘 모르겠으면 앉아 있으면 됩니다. 아무도 묻지 않습니다.</p>
+      <h3>나갈 때</h3><p>신부님이 보통 문 쪽에서 인사합니다. 고개만 숙여도 됩니다.</p>
+      <div class="gbtns"><button id="fgConfess">☕ 고해성사가 걱정되면</button><button id="fgMap">📍 가까운 성당 찾기</button></div>
+    </div>
+  </div>
+</section>
+<section id="confessGuide" class="guideOv hide" role="dialog" aria-label="고해성사 안내">
+  <div class="gcard">
+    <div class="ghead"><b>🕯️ 고해성사, 이렇게 말하면 됩니다</b><button class="gx" id="cgX" aria-label="닫기">✕</button></div>
+    <div class="gbody">
+      <p class="gnote">여기서는 아무것도 입력하지 않고, 아무것도 저장되지 않습니다.</p>
+      <p>고해성사는 내가 지은 죄를 신부님 앞에서 고백하고 용서를 받는 성사입니다.</p>
+      <h3>이렇게 시작하면 됩니다</h3>
+      <p class="gex">“신부님, 저는 ○○입니다. 마지막 고해는 ○년 전입니다. 그동안 ○○했습니다.”</p>
+      <p>뭐라고 말할지 모르겠으면 <b>“잘 모르겠습니다”</b>라고 해도 됩니다. 신부님이 물어 가며 도와줍니다.</p>
+      <p>들은 내용은 신부님이 비밀을 지킬 의무가 있습니다. 밖으로 나가지 않습니다.</p>
+      <p>시간과 장소는 성당 사무실에 전화하거나 주보에서 확인하면 됩니다. 예약이 필요한 곳도 있습니다.</p>
+      <div class="gbtns"><button id="cgMap">📍 가까운 성당 찾기</button><button id="cgFirst">🙂 성당이 처음이신가요</button></div>
+    </div>
+  </div>
+</section>
 <div id="fade" class="hide"></div>
 
 <script>
@@ -1128,6 +1207,42 @@ const EV = (function () {
   return { send, enter, source: () => src };
 })();
 
+/* ============ v39: 오늘의 한 줄 원고 (KST 날짜, 2026-12-08 ~ 2027-01-07) ============
+   ref 는 참조 구절(인용문 아님). 날짜별 전례 독서를 주장하지 않도록 화면에는 '오늘 볼 구절'로만 쓴다. */
+const ADVENT_LINES = [
+  {"date": "2026-12-08", "season": "원죄 없으신 잉태 대축일", "ref": "루카 1,38", "line": "마리아의 대답은 길지 않았습니다. ‘저는 주님의 종입니다.’ 오늘 내 대답도 한 문장이면 충분합니다."},
+  {"date": "2026-12-09", "season": "대림 제2주간", "ref": "이사야 40,3", "line": "광야에 길을 내라는 말은, 내 안의 엉킨 것 하나를 먼저 펴라는 뜻입니다."},
+  {"date": "2026-12-10", "season": "대림 제2주간", "ref": "마태 11,28", "line": "수고하고 무거운 짐 진 사람은 오라고 하셨습니다. 오늘 아무것도 내려놓지 못해도 괜찮습니다."},
+  {"date": "2026-12-11", "season": "대림 제2주간", "ref": "1테살 5,16-18", "line": "기쁨은 조건이 아니라 습관이라고 합니다. 오늘 한 번, 이유 없이 감사해 봅니다."},
+  {"date": "2026-12-12", "season": "대림 제2주간", "ref": "이사야 35,4", "line": "두려워하지 마라, 너희 하느님이 오신다. 기다림에도 방향이 있습니다."},
+  {"date": "2026-12-13", "season": "대림 제3주일", "ref": "필리 4,4-5", "line": "장미색 초가 켜지는 주일입니다. 기다림의 중간에서 잠깐 기뻐해도 됩니다."},
+  {"date": "2026-12-14", "season": "대림 제3주간", "ref": "루카 3,10-11", "line": "무엇을 하면 되냐고 물었을 때, 답은 거창하지 않았습니다. 옷 하나, 밥 한 끼."},
+  {"date": "2026-12-15", "season": "대림 제3주간", "ref": "마태 21,31", "line": "세리와 창녀가 먼저 간다고 하십니다. 순서는 내가 정하는 게 아닙니다."},
+  {"date": "2026-12-16", "season": "대림 제3주간", "ref": "이사야 45,8", "line": "구름은 비를 머금고 있습니다. 아직 오지 않은 것도 이미 준비되고 있습니다."},
+  {"date": "2026-12-17", "season": "대림 제3주간", "ref": "마태 1,1-17", "line": "예수님의 족보에는 부끄러운 이름도 있습니다. 내 기록도 끊기지 않고 이어집니다."},
+  {"date": "2026-12-18", "season": "대림 제3주간", "ref": "마태 1,18-24", "line": "요셉은 조용히 결정했습니다. 말보다 순서가 중요한 때가 있습니다."},
+  {"date": "2026-12-19", "season": "대림 제3주간", "ref": "루카 1,39-45", "line": "마리아는 혼자 기다리지 않고 엘리사벳을 찾아갔습니다. 오늘 누군가에게 먼저 연락해 봅니다."},
+  {"date": "2026-12-20", "season": "대림 제4주일", "ref": "이사야 7,14", "line": "임마누엘, 하느님이 우리와 함께 계십니다. 오늘은 이 이름 하나로 충분합니다."},
+  {"date": "2026-12-21", "season": "대림 제4주간", "ref": "루카 1,46-56", "line": "마리아의 노래는 감사로 시작해 정의로 끝납니다. 기도는 나만을 위한 것이 아닙니다."},
+  {"date": "2026-12-22", "season": "대림 제4주간", "ref": "루카 1,57-66", "line": "이름을 짓는 일은 앞날을 정하는 일입니다. 오늘 내게 붙은 이름 하나를 다시 봅니다."},
+  {"date": "2026-12-23", "season": "대림 제4주간", "ref": "말라기 3,1-4", "line": "주님이 오시는 길은 내가 닦는 게 아니라, 내가 비켜서면 열립니다."},
+  {"date": "2026-12-24", "season": "대림 제4주간", "ref": "루카 2,1-14", "line": "자리가 없어서 마구간이었습니다. 준비가 부족한 밤에도 그분은 오십니다."},
+  {"date": "2026-12-25", "season": "주님 성탄 대축일", "ref": "요한 1,1-18", "line": "빛이 어둠 속에 비쳤습니다. 오늘은 어둠이 이기지 못했다는 것만 기억하면 됩니다."},
+  {"date": "2026-12-26", "season": "성 스테파노 첫 순교자 축일", "ref": "마태 10,17-22", "line": "첫 순교자는 첫 성탄 바로 다음 날입니다. 기쁨과 고됨은 함께 옵니다."},
+  {"date": "2026-12-27", "season": "예수, 마리아, 요셉의 성가정 축일", "ref": "마태 2,13-15", "line": "한 가정이 피난길에 올랐습니다. 오늘 내 가족의 안부를 한 번 떠올려 봅니다."},
+  {"date": "2026-12-28", "season": "성탄 팔일 축제", "ref": "요한 1서 1,5-7", "line": "빛 가운데 걸으면 서로 사귐이 있습니다. 오늘은 한 사람에게 먼저 손을 내밉니다."},
+  {"date": "2026-12-29", "season": "성탄 팔일 축제", "ref": "루카 2,22-35", "line": "시메온은 곧 떠날 것을 알았지만 기뻐했습니다. 오래 붙들고 있던 것을 내려놓아 봅니다."},
+  {"date": "2026-12-30", "season": "성탄 팔일 축제", "ref": "요한 2,1-11", "line": "첫 기적은 잔치 자리에서, 좋지 않은 조건에서 일어났습니다."},
+  {"date": "2026-12-31", "season": "성탄 팔일 축제", "ref": "요한 1서 2,18", "line": "한 해의 끝은 사라진 것들의 목록이 아니라, 아직 남은 것들의 목록입니다."},
+  {"date": "2027-01-01", "season": "천주의 성모 마리아 대축일", "ref": "루카 2,16-21", "line": "새해 첫날, 마리아처럼 이 일을 마음에 새겨 봅니다."},
+  {"date": "2027-01-02", "season": "성탄 시기", "ref": "요한 1,19-28", "line": "나는 누구인가. 오늘은 ‘나는 ~이 아니다’로 시작해 봅니다."},
+  {"date": "2027-01-03", "season": "주님 공현 대축일", "ref": "마태 2,1-12", "line": "별을 보고 온 사람들은 다른 길로 돌아갔습니다. 같은 길로 돌아오지 않아도 됩니다."},
+  {"date": "2027-01-04", "season": "공현 후", "ref": "마태 4,12-17", "line": "어둠 속에 앉은 백성이 큰 빛을 보았습니다. 시작은 뒤늦어도 됩니다."},
+  {"date": "2027-01-05", "season": "공현 후", "ref": "마르코 6,34-44", "line": "먹일 것이 없어 보였지만, 나누자 남았습니다."},
+  {"date": "2027-01-06", "season": "공현 후", "ref": "마르코 6,45-52", "line": "바람이 거셀 때, 그분은 지나가시며 말씀하십니다. 안심하여라."},
+  {"date": "2027-01-07", "season": "공현 후", "ref": "루카 4,14-22", "line": "고향 사람들은 그를 알았지만 알아보지 못했습니다. 가까운 것을 오늘 다시 봅니다."}
+];
+
 /* ============ 1. 애니메이션 엔진 (GSAP 역할) ============ */
 const EASE = { lin: t => t, out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t, inOut: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
   back: t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); },
@@ -1147,7 +1262,7 @@ function css(el, o) { if (o.o !== undefined) el.style.opacity = o.o; const tf = 
   if (tf.length) el.style.transform = (el.dataset.base || '') + ' ' + tf.join(' '); }
 function animIn(el, from, to, dur, ease, delay) { const o = { ...from }; el._tw = o; css(el, o); return tween(o, to, dur, ease, delay, v => css(el, v)); }
 let toastT;
-const OV_IDS = ['candleOv', 'verseOv', 'cardOv', 'trash', 'confess', 'rosary', 'brew', 'holyOv', 'plantOv', 'dartUI', 'advOv'];
+const OV_IDS = ['candleOv', 'verseOv', 'cardOv', 'trash', 'confess', 'rosary', 'brew', 'holyOv', 'plantOv', 'dartUI', 'advOv', 'lineOv', 'firstGuide', 'confessGuide'];
 const ovUp = () => OV_IDS.some(id => $(id) && !$(id).classList.contains('hide'));
 const dlgUp = () => ['firstTip', 'cookie', 'inviteDlg', 'menuSheet', 'praySheet', 'restSheet', 'pilgrimSheet', 'giveSheet', 'plantSheet', 'settings', 'musicPanel'].some(id => $(id) && !$(id).classList.contains('hide'));
 function toast(msg, ms = 2400, soft) { if (soft && (ovUp() || dlgUp())) return;   // v22: 덜 급한 안내는 다른 창이 떠 있으면 건너뜀 (겹침 방지)
@@ -2975,6 +3090,7 @@ function showFirstTip() { const M = me(); if (!S.room || !M || insideB(M.x, M.z)
 function hideFirstTip() { const f = $('firstTip'); clearTimeout(S.ftT); if (!f.classList.contains('hide')) animIn(f, { o: 1, y: 0 }, { o: 0, y: -8 }, .3, 'out').then(() => f.classList.add('hide')); }
 $('ftGo').onclick = () => { SND.click(1200); hideFirstTip(); goCandle(); };
 $('ftX').onclick = () => { SND.click(900); hideFirstTip(); };
+$('ftFirst').onclick = () => { SND.click(1000); hideFirstTip(); EV.send('offline_intent'); guideOpen('firstGuide'); };
 function leave() {
   const ws = S.ws; S.ws = null; S.room = null; try { ws && ws.close(); } catch (e) {} if (RT.r) { RT.r.leave().catch(() => {}); RT.r = null; }
   endActivity(true); for (const id of [...people.keys()]) removePerson(id); S.meId = null; S.coffeeReady = false; CHAT.log = []; CHAT.block.clear(); CHAT.unread = 0; $('chatDot').classList.add('hide'); chatInfo();
@@ -3318,7 +3434,7 @@ function placeTidy() { const vis = PLACES.filter(p => p.el && p._d != null && +p
     if (ov || keep.length >= 3) { p.el.style.opacity = 0; p.el.classList.remove('on'); } else { keep.push(r); p.el.classList.toggle('on', +p.el.style.opacity > .3); } }
   for (const p of PLACES) if (p.el && (p._d == null || +p.el.style.opacity <= .3)) p.el.classList.remove('on'); }
 /* v23: 휴대폰 '뒤로 가기'는 맨 위 창만 닫음 (스레드 앱 안 브라우저가 통째로 닫히지 않게) */
-(() => { const tops = [['cardOv', () => $('cardX').click()], ['verseOv', () => $('vClose').click()], ['candleOv', () => $('candleBack').click()], ['trash', () => $('trashBack').click()], ['confess', () => $('confessBack').click()],
+(() => { const tops = [['confessGuide', () => guideClose('confessGuide')], ['firstGuide', () => guideClose('firstGuide')], ['lineOv', () => lineClose()], ['cardOv', () => $('cardX').click()], ['verseOv', () => $('vClose').click()], ['candleOv', () => $('candleBack').click()], ['trash', () => $('trashBack').click()], ['confess', () => $('confessBack').click()],
     ['rosary', () => $('rosaryBack').click()], ['brew', () => $('brewBack').click()], ['holyOv', () => $('holyBack').click()], ['plantOv', () => $('plantBack').click()], ['advOv', () => $('advClose').click()],
     ['restSheet', closeSheets], ['pilgrimSheet', closeSheets], ['menuSheet', closeSheets], ['praySheet', closeSheets], ['giveSheet', closeSheets], ['plantSheet', closeSheets], ['settings', closeSheets], ['musicPanel', closeSheets], ['chatBar', chatClose]];
   const top = () => tops.find(([id]) => $(id) && !$(id).classList.contains('hide')); let pushed = false, skip = 0;
@@ -3883,7 +3999,8 @@ function cookieLater() { cookieHide(); if (S.room && todayVerse() && !ckState().
 function goCandle() { const P = me(); if (!P) return; SND.init(); cookieLater(); hideFirstTip(); closeSheets();
   if (P.lit) { toast('내 촛불이 이미 타고 있어요 · 1시간 동안 타요'); if (todayVerse() && !ckState().opened) cookieOpen(); return; } endActivity(true);
   goThen(RACK.x - .2, RACK.z + 1.4, '봉헌초 받침대로 가요 🕯️', Math.PI, () => { if (!me() || me().lit) return; openCandle(); }); }
-function cookieOpen() { const v = todayVerse(); if (!v) return; store.set('cookie', { ...ckState(), opened: true }); { let seen = store.get('verseSeen', []); if (!Array.isArray(seen)) seen = []; if (!seen.includes(v.ref)) store.set('verseSeen', [...seen, v.ref]); }   // 실제로 연 말씀만 '본 것' $('ckChip').classList.add('hide'); cookieHide(); S.verse = v;
+function cookieOpen() { const v = todayVerse(); if (!v) return; store.set('cookie', { ...ckState(), opened: true }); { let seen = store.get('verseSeen', []); if (!Array.isArray(seen)) seen = []; if (!seen.includes(v.ref)) store.set('verseSeen', [...seen, v.ref]); }   // 실제로 연 말씀만 '본 것'
+  $('ckChip').classList.add('hide'); cookieHide(); S.verse = v;   // v39: 주석 뒤 코드가 주석에 먹혀 S.verse 가 늘 비어 있던 결함 수정
   $('vDay').textContent = `대림 시기 미사에서 · ${v.when}`; $('vText').textContent = v.text; $('vRef').textContent = v.ref;
   $('vMain').classList.remove('hide'); $('vKeepRow').classList.add('hide'); const o = $('verseOv'); o.classList.remove('open', 'cap'); o.classList.remove('hide'); animIn(o, { o: 0 }, { o: 1 }, .35);
   setTimeout(() => o.classList.add('open'), 260); SND.bell(659.25, .08, .3); SND.bell(987.77, .06, .8); vibrate([8, 30, 8]); stamp('verse'); }
@@ -3898,27 +4015,32 @@ $('ckLater').onclick = () => { SND.click(900); if (S.ckFree) return cookieOpen()
 $('ckChip').onclick = () => { SND.click(1100); $('ckChip').classList.add('hide'); if (!cookieGive()) return; $('ckP').textContent = '촛불을 켜면 열려요 · 그냥 열어 봐도 괜찮아요'; $('ckLater').textContent = '그냥 열어 보기'; S.ckFree = true; };
 $('vClose').onclick = () => { SND.click(900); verseClose(); };
 $('vKeep').onclick = () => { SND.click(1100); $('vMain').classList.add('hide'); $('vKeepRow').classList.remove('hide'); };
-$('vCard').onclick = () => { verseClose(); setTimeout(() => makeCard(S.verse), 320); };
+$('vCard').onclick = () => { const v = S.verse; verseClose(); setTimeout(() => makeCard(v), 320); };   // v39: 닫는 사이 S.verse 가 바뀌어도 누른 그 말씀으로
 $('vCopy').onclick = copyVerse;
 setInterval(() => { const pl = PLACES.find(q => q.n.indexOf('봉헌초') >= 0); if (!pl || !pl.el || !S.room) return; const n = [...people.values()].filter(q => q.lit).length + EMBERS.length;
   const td = S.candlesToday || 0, by = Object.entries(S.candlesBy || {}).filter(e => INT[e[0]] && e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => `${INT[k][1]} ${v}`).join(' · ');
   const t = (n ? `🕯️ 봉헌초 · 지금 ${n}개 타는 중${td > n ? ` · 오늘 ${td}개` : ''}` : td ? `🕯️ 봉헌초 · 오늘 ${td}개 켜졌어요` : '🕯️ 봉헌초') + (by ? `\n${by}` : ''); if (pl.el.firstChild.textContent !== t) { pl.el.firstChild.textContent = t; pl.w = 0; pl.el.style.whiteSpace = 'pre-line'; pl.el.style.textAlign = 'center'; } }, 1000);
 // 오늘의 빛 카드: 지금 장면 + 성당 이름·날짜·머문 시간·켠 촛불 (서버로 보내지 않고 이 기기에서만 만듦)
-function makeCard(v) { closeSheets(); SND.init(); const P = me(); if (!P) return; v = v && v.text ? v : null;
+function makeCard(v) { closeSheets(); SND.init(); const P = me(); if (!P) return;
+  // v39: 말씀을 이미 열어 둔 상태면 '오늘의 빛 카드'에도 그 말씀을 함께 담는다 (안 열었으면 빛 카드만)
+  v = v && v.text ? v : (S.verse && S.verse.text ? S.verse : null);
   render(performance.now() / 1000); const shot = new Image(); shot.onload = () => {
     const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     const sw = shot.width, sh = shot.height, k = Math.max(W / sw, H / sh); x.drawImage(shot, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k);
     const gr = x.createLinearGradient(0, H * .58, 0, H); gr.addColorStop(0, 'rgba(20,10,40,0)'); gr.addColorStop(1, 'rgba(20,10,40,.86)'); x.fillStyle = gr; x.fillRect(0, H * .58, W, H * .42);
-    const d = new Date(Date.now() + 9 * 3600e3), day = '일월화수목금토'[d.getUTCDay()], mins = Math.max(1, Math.round((Date.now() - (S.joinT || Date.now())) / 60000)), cn = S.myCandles || 0;
-    if (v) { x.fillStyle = 'rgba(20,10,40,.5)'; x.fillRect(0, 0, W, H); const lines = wrapText(x, v.text, '800 56px system-ui, sans-serif', W - 180), lh = 86, top = H * .4 - lines.length * lh / 2;
-      x.textAlign = 'center'; x.fillStyle = '#ffe9c2'; x.font = '700 34px system-ui, sans-serif'; x.fillText(`대림 시기 미사에서 · ${v.when}`, W / 2, top - 70);
-      x.fillStyle = '#fff'; x.font = '800 56px system-ui, sans-serif'; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 18; lines.forEach((l, i) => x.fillText(l, W / 2, top + i * lh + 50)); x.shadowBlur = 0;
-      x.fillStyle = '#ffe9c2'; x.font = '700 38px system-ui, sans-serif'; x.fillText(v.ref, W / 2, top + lines.length * lh + 60);
-      x.globalAlpha = .62; x.fillStyle = '#fff'; x.font = '500 24px system-ui, sans-serif'; x.fillText('본문은 매일미사·성경에서 함께 읽어요', W / 2, top + lines.length * lh + 112); x.globalAlpha = 1; x.textAlign = 'left'; }
+    const d = new Date(Date.now() + 9 * 3600e3), day = '일월화수목금토'[d.getUTCDay()], cn = S.myCandles || 0;
+    if (v) { x.fillStyle = 'rgba(20,10,40,.5)'; x.fillRect(0, 0, W, H);
+      // v39: 말씀 블록은 위쪽 55% 안에서 세로 가운데 — 아래 방 이름·날짜 줄(H-210부터)과 겹치지 않는다
+      const lines = wrapText(x, v.text, '800 56px system-ui, sans-serif', W - 180), lh = 86;
+      const bt = Math.round(H * .335 - (lines.length * lh + 200) / 2);
+      x.textAlign = 'center'; x.fillStyle = '#ffe9c2'; x.font = '700 34px system-ui, sans-serif'; x.fillText(`대림 시기 미사에서 · ${v.when}`, W / 2, bt + 34);
+      x.fillStyle = '#fff'; x.font = '800 56px system-ui, sans-serif'; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 18; lines.forEach((l, i) => x.fillText(l, W / 2, bt + 124 + i * lh)); x.shadowBlur = 0;
+      x.fillStyle = '#ffe9c2'; x.font = '700 38px system-ui, sans-serif'; x.fillText(v.ref, W / 2, bt + 124 + lines.length * lh + 14);
+      x.globalAlpha = .62; x.fillStyle = '#fff'; x.font = '500 24px system-ui, sans-serif'; x.fillText('본문은 매일미사·성경에서 함께 읽어요', W / 2, bt + 124 + lines.length * lh + 66); x.globalAlpha = 1; x.textAlign = 'left'; }
     x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.font = '800 66px system-ui, sans-serif'; x.fillText(S.room ? S.room.name : '온라인 성당', 72, H - 210);
     const pcn = pilCount();   // v34: 오늘 들른 곳도 카드에 조용히
-    x.font = '600 38px system-ui, sans-serif'; x.globalAlpha = .92; x.fillText(`${d.getUTCFullYear()}. ${d.getUTCMonth() + 1}. ${d.getUTCDate()}. (${day}) · ${mins}분 머묾${cn ? ` · 촛불 ${cn}개` : ''}${pcn ? ` · 순례 ${pcn}곳` : ''}`, 72, H - 145);
-    x.font = '500 30px system-ui, sans-serif'; x.globalAlpha = .7; x.fillText(v ? '온라인 성당 · online-sungdang.onrender.com' : '온라인 성당 · 오늘의 빛 카드', 72, H - 86); x.globalAlpha = 1;
+    x.font = '600 38px system-ui, sans-serif'; x.globalAlpha = .92; x.fillText(`${d.getUTCFullYear()}. ${d.getUTCMonth() + 1}. ${d.getUTCDate()}. (${day})${cn ? ` · 촛불 ${cn}개` : ''}${pcn ? ` · 순례 ${pcn}곳` : ''}`, 72, H - 145);
+    x.font = '500 26px system-ui, sans-serif'; x.globalAlpha = .62; x.fillText('온라인 성당 · online-sungdang.onrender.com', 72, H - 86); x.globalAlpha = 1;
     c.toBlob(b => { if (!b) return toast('카드를 만들지 못했어요'); const url = URL.createObjectURL(b); if (S.cardUrl) URL.revokeObjectURL(S.cardUrl); S.cardUrl = url;
       $('cardImg').src = c.toDataURL('image/jpeg', .9);   // 길게 눌러 저장이 인앱 브라우저에서도 잘 되도록 data 주소
       $('cardSave').href = url; const fn = v ? '오늘의-말씀-카드.jpg' : '오늘의-빛-카드.jpg'; $('cardSave').download = fn; const f = new File([b], fn, { type: 'image/jpeg' });
@@ -3968,6 +4090,84 @@ $('advGo').onclick = () => { SND.click(1100); openAdvent(); };
 $('pilBtn').onclick = () => { SND.click(1100); pilDraw(); openSheet('pilgrimSheet'); };
 $('mPil').onclick = () => { SND.click(1100); pilDraw(); openSheet('pilgrimSheet'); };
 $('pilClose').onclick = closeSheets; $('cardBtn2').onclick = () => { closeSheets(); makeCard(); };
+
+/* ============ v39: 오늘의 한 줄 · 어제 켠 초 · 처음 오신 분 · 고해 안내 · 성당 찾기 ============
+   원칙: 팝업·알림·배지·연속출석 없음. 사제·성사·전례를 대신하지 않는다. 이 기기 밖으로 나가는 저장 없음. */
+function todayLine() {   // KST 오늘 항목. 범위 밖이면 가장 가까운 끝 항목
+  if (!ADVENT_LINES.length) return null;
+  const d = kstDate(), hit = ADVENT_LINES.find(x => x.date === d);
+  if (hit) return hit;
+  return d < ADVENT_LINES[0].date ? ADVENT_LINES[0] : ADVENT_LINES[ADVENT_LINES.length - 1];
+}
+function fadeShow(el) { if (!el) return; el.classList.remove('hide'); void el.offsetWidth; el.classList.add('on'); }
+function fadeHide(el, ms) { if (!el || el.classList.contains('hide')) return; el.classList.remove('on'); setTimeout(() => { el.classList.add('hide'); }, ms || 270); }
+function lineOpen() {
+  const L = todayLine(); if (!L) return;
+  $('lnSeason').textContent = L.season;
+  $('lnText').textContent = L.line;
+  $('lnRef').textContent = '오늘 볼 구절 · ' + L.ref;
+  fadeShow($('lineOv'));
+}
+function lineClose() { fadeHide($('lineOv')); }
+function guideOpen(id) {
+  const el = $(id); if (!el) return;
+  closeSheets(); lineClose();
+  const b = el.querySelector('.gbody'); if (b) b.scrollTop = 0;
+  fadeShow(el);
+}
+function guideClose(id) { fadeHide($(id)); }
+function guideSwap(a, b) { guideClose(a); setTimeout(() => guideOpen(b), 230); }
+function shareSite() {   // 공유 링크는 늘 카카오톡 유입으로 잡히게
+  EV.send('share');
+  const url = 'https://online-sungdang.onrender.com/?utm_source=kakao', text = '온라인 성당 · 잠시 쉬어 가는 곳';
+  if (navigator.share) { try { navigator.share({ title: '온라인 성당', text, url }).catch(() => {}); return; } catch (e) {} }
+  const ok = () => toast('링크를 복사했어요 · 원하는 곳에 붙여 넣어요', 2800);
+  const fb = () => { const t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0, 9999); let r = false; try { r = document.execCommand('copy'); } catch (e) {} t.remove(); r ? ok() : toast('링크 복사가 막혀 있어요 · 주소를 직접 적어 주세요', 3200); };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fb); else fb(); } catch (e) { fb(); }
+}
+function kakaoMapSearch() {   // 위치 권한은 묻지 않는다 (가볍게 새 창만)
+  EV.send('church_search');
+  try { window.open('https://map.kakao.com/link/search/' + encodeURIComponent('성당'), '_blank', 'noopener'); } catch (e) {}
+}
+$('lineChip').onclick = () => { SND.click(1100); lineOpen(); };
+$('lineOv').addEventListener('pointerdown', e => { if (e.target === $('lineOv')) lineClose(); });
+$('lnX').onclick = () => { SND.click(900); lineClose(); };
+$('ngFirst').onclick = () => { EV.send('offline_intent'); guideOpen('firstGuide'); };
+$('restFirst').onclick = () => { SND.click(1000); closeSheets(); EV.send('offline_intent'); guideOpen('firstGuide'); };
+$('restConfess').onclick = () => { SND.click(1000); closeSheets(); EV.send('offline_intent'); guideOpen('confessGuide'); };
+$('restMap').onclick = () => { SND.click(1000); closeSheets(); kakaoMapSearch(); };
+$('fgX').onclick = () => guideClose('firstGuide');
+$('cgX').onclick = () => guideClose('confessGuide');
+$('fgConfess').onclick = () => { EV.send('offline_intent'); guideSwap('firstGuide', 'confessGuide'); };
+$('cgFirst').onclick = () => { EV.send('offline_intent'); guideSwap('confessGuide', 'firstGuide'); };
+$('fgMap').onclick = kakaoMapSearch; $('cgMap').onclick = kakaoMapSearch;
+$('cardLink').onclick = shareSite;
+['firstGuide', 'confessGuide'].forEach(id => { const el = $(id); el.addEventListener('pointerdown', e => { if (e.target === el) guideClose(id); }); });
+addEventListener('keydown', e => {   // ESC: 맨 위 창 하나만 닫기
+  if (e.key !== 'Escape' || (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName))) return;
+  for (const id of ['confessGuide', 'firstGuide']) if (!$(id).classList.contains('hide')) return guideClose(id);
+  if (!$('lineOv').classList.contains('hide')) lineClose();
+});
+/* 어제(또는 며칠 전) 켠 초 — 이 기기에만 남은 날짜·지향 한 줄 */
+function candleMemo() { const v = store.get('lastCandle', null); return v && /^\d{4}-\d{2}-\d{2}$/.test(v.date || '') ? v : null; }
+function dayGap(dateStr) { const t = Date.parse(dateStr + 'T00:00:00+09:00'); return isNaN(t) ? 99 : Math.round((Date.parse(kstDate() + 'T00:00:00+09:00') - t) / 86400e3); }
+function caBeforeShow() {
+  const el = $('caBefore'), m = candleMemo(), d = m ? dayGap(m.date) : 99;
+  if (!m || d < 1 || d > 7) { el.classList.add('hide'); el.textContent = ''; return; }
+  el.dataset.days = d; el.dataset.intent = m.intent || ''; el.dataset.mode = 'line';
+  el.textContent = d === 1 ? '어제 켠 초가 아직 타고 있어요.' : '며칠 전에 켠 초가 아직 타고 있어요.';
+  el.classList.remove('hide');
+}
+$('caBefore').onclick = () => {
+  const el = $('caBefore'), it = el.dataset.intent, d = +el.dataset.days || 1; SND.click(900);
+  if (el.dataset.mode !== 'intent') {   // 누르면 그때의 지향만 조용히
+    el.dataset.mode = 'intent';
+    el.textContent = it && INT[it] ? `그때 담은 마음 · ${INT[it][1]}` : '그때는 마음을 정하지 않고 켰어요.';
+  } else {
+    el.dataset.mode = 'line';
+    el.textContent = d === 1 ? '어제 켠 초가 아직 타고 있어요.' : '며칠 전에 켠 초가 아직 타고 있어요.';
+  }
+};
 $('setBtn').onclick = () => openSheet('settings');
 ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (SND.on) SND.init(); }, { passive: true, capture: true }));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && SND.on) SND.init(); });
@@ -4353,7 +4553,7 @@ const CA = { step: 0, pick: -1, lit: false, flame: 0, match: false, mx: 0, my: 0
 const CANDLE_COLORS = [['#fffaf0', '#efe0c8'], ['#ffd6e4', '#f0a8c2'], ['#e4dcff', '#b9a6f0']], CANDLE_NAMES = ['하얀 초', '분홍 초', '보라 초'];
 const cac = $('cac'), cax = cac.getContext('2d');
 function caText(t, sub, tip) { $('caT').textContent = t; $('caS').textContent = sub; $('caTip').textContent = tip || ''; }
-function openCandle() { const P = me(); if (P) turnTo(P, Math.PI); CA.intent = ''; $('caTogether').classList.add('hide'); document.querySelectorAll('#caInt button').forEach(b => b.classList.remove('on')); $('caInt').classList.remove('hide'); Object.assign(CA, { g: null, step: 0, pick: 1, lit: false, flame: 0, match: false, manual: false, vis: null, sx: null, drag: false, breath: 0, cycles: 0 });
+function openCandle() { const P = me(); if (P) turnTo(P, Math.PI); CA.intent = ''; $('caTogether').classList.add('hide'); caBeforeShow(); document.querySelectorAll('#caInt button').forEach(b => b.classList.remove('on')); $('caInt').classList.remove('hide'); Object.assign(CA, { g: null, step: 0, pick: 1, lit: false, flame: 0, match: false, manual: false, vis: null, sx: null, drag: false, breath: 0, cycles: 0 });
   $('caBtns').classList.add('hide'); caText('봉헌초 켜기', '초를 하나 고르고, 아래 버튼을 눌러요', ''); caBtn(); $('candleOv').classList.remove('hide'); sizeCanvas(cac, cax); animIn($('candleOv'), { o: 0 }, { o: 1 }, .45); }
 function closeCandle() { $('caTogether').classList.add('hide'); animIn($('candleOv'), { o: 1 }, { o: 0 }, .35).then(() => $('candleOv').classList.add('hide')); }
 const INT = { thanks: ['🙏', '감사'], heal: ['💧', '치유'], repose: ['🕊️', '위령'], family: ['🏠', '가족'], self: ['🤍', '나를 위해'] };   // 촛불 지향 (서버도 이 다섯 개만 받음)
@@ -4372,6 +4572,7 @@ document.querySelectorAll('#caInt button').forEach(b => b.onclick = e => { e.sto
 function caBtn() { if (CA.step !== 0) return; $('caGo').textContent = `🕯️ ${CANDLE_NAMES[CA.pick < 0 ? 1 : CA.pick]} 켜기`; $('caS').textContent = CA.intent ? `${INT[CA.intent][1]}의 마음을 담아요 · 아래 버튼을 눌러요` : '초를 하나 고르고, 아래 버튼을 눌러요'; }
 // v21: 기본은 '초 톡 → 바로 켜짐'(또는 아래 큰 버튼 한 번). 성냥 긋기는 원하는 사람만 고르는 길.
 function caLight() { if (CA.lit) return; S.myLitAt = Date.now(); if (CA.pick < 0) CA.pick = 1; CA.lit = true; CA.g = null; CA.step = 3; CA.match = false; CA.drag = false; $('caBtns').classList.remove('hide'); SND.init(); SND.bell(523, .25); SND.bell(784, .18, .3); vibrate([10, 40, 20]); sendCandle(); caText('머무르기', CA.intent ? `${INT[CA.intent][1]}의 마음을 담아 숨을 골라요` : '촛불을 바라보며 숨을 골라요', '');
+  store.set('lastCandle', { date: kstDate(), intent: CA.intent || '' }); $('caBefore').classList.add('hide');   // v39: 이 기기에만 (서버·계정 저장 없음)
   stamp('candle'); caTogether(true); }
 function caStrike() { CA.step = 1; CA.g = null; caText('성냥 긋기', '성냥갑 옆면을 빠르게 그어요', '아래 성냥갑 위를 옆으로 휙 그어요'); }
 $('caEasy').onclick = () => { if (CA.step !== 1 && CA.step !== 2) return; caLight(); };
@@ -4381,7 +4582,8 @@ $('candleBack').onclick = closeCandle; $('caDone').onclick = () => { closeCandle
 $('caMore').onclick = () => { CA.cycles = 0; CA.breath = 0; $('caBtns').classList.add('hide'); caText('머무르기', '촛불을 바라보며 숨을 골라요', ''); };
 // v22: 초 자리는 제목 아래 ~ 마음 고르기 위의 빈 공간에 맞춰 계산 (작은 화면에선 초를 줄여서라도 절대 안 겹치게)
 const caGeo = () => { const W = innerWidth, H = innerHeight; if (CA.g && CA.g.W === W && CA.g.H === H) return CA.g;
-  const top = $('caS').getBoundingClientRect().bottom + 16, ir = $('caInt').getBoundingClientRect(), bot = CA.step === 0 && ir.height ? ir.top - 36 : H * .68, A = Math.max(140, bot - top), s = clamp(A / 265, .5, 1);
+  const cb = $('caBefore'), useB = cb && !cb.classList.contains('hide');
+  const top = (useB ? cb : $('caS')).getBoundingClientRect().bottom + (useB ? 12 : 16), ir = $('caInt').getBoundingClientRect(), bot = CA.step === 0 && ir.height ? ir.top - 36 : H * .68, A = Math.max(140, bot - top), s = clamp(A / 265, .5, 1);
   return CA.g = { W, H, s, cx: W / 2, cy: top + 155 * s + (A - 265 * s) / 2, gap: 95 * Math.max(.8, s), box: { x: W / 2 - 110, y: Math.min(H * .8, H - 150), w: 220, h: 46 } }; };
 (() => { const el = $('candleOv');
   el.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const g = caGeo(); CA.mx = e.clientX; CA.my = e.clientY;
