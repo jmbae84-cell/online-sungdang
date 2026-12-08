@@ -1367,7 +1367,7 @@ const PERF = (() => {
   S.snap = () => { const a = S.ms.slice().sort((x, y) => x - y), q = p => a.length ? +a[Math.min(a.length - 1, Math.floor(a.length * p))].toFixed(1) : 0;
     return { on: S.on, frames: S.frames, draw: S.lastDraw, tri: S.lastTri, ms_p50: q(.5), ms_p95: q(.95), ms_max: a.length ? +a[a.length - 1].toFixed(1) : 0,
       texMB: +(S.texB / 1048576).toFixed(1), texN: S.texN, refl: RSTAT.refl, bloom: RSTAT.bloom ? 1 : 0, batches: RSTAT.batches,
-      shadowPx: SHADOW.size, reflPx: [REFL.w, REFL.h], glows: S3.glows.length, people: people.size, boot: S.boot }; };
+      shadowPx: SHADOW.size, reflPx: [REFL.w, REFL.h], glows: S3.glows.length, people: people.size, inst: !!(INST && LITI), boot: S.boot }; };
   if (!S.on) return S;
   const de = gl.drawElements, da = gl.drawArrays;
   gl.drawElements = function (m, c, t, o) { S.draw++; S.tri += c / 3; return de.call(gl, m, c, t, o); };
@@ -2692,7 +2692,7 @@ function drawWorld(t, VPx, VIEWx, eye, mirror, useRefl) {
       gl.bindBuffer(gl.ARRAY_BUFFER, b.geo.n); gl.enableVertexAttribArray(A2.n); gl.vertexAttribPointer(A2.n, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, b.geo.uv); gl.enableVertexAttribArray(A2.uv); gl.vertexAttribPointer(A2.uv, 2, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.geo.i);
-      INST.drawElementsInstanced(gl.TRIANGLES, b.geo.c, gl.UNSIGNED_SHORT, 0, b.n); b.n = 0; }
+      INST.drawElementsInstancedANGLE(gl.TRIANGLES, b.geo.c, gl.UNSIGNED_SHORT, 0, b.n); b.n = 0; }
     for (const nm of ['m0', 'm1', 'm2', 'm3', 'icol', 'iem']) { const l = A2[nm]; if (l != null) { INST.vertexAttribDivisorANGLE(l, 0); gl.disableVertexAttribArray(l); } }
     gl.useProgram(L.p); };
   const ex = CAM.eye[0], ez = CAM.eye[2];
