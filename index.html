@@ -703,7 +703,7 @@ body.joyL #h2Pills{left:auto;right:14px;justify-content:flex-end}
 .chList{display:flex;flex-direction:column;gap:8px;margin:10px 0 2px}
 .chList:empty{display:none}
 .chItem{background:rgba(255,255,255,.72);border-radius:14px;padding:10px 12px;text-align:left}
-.chItem b{display:block;font-size:14.5px;color:#3a2f5c}
+.chItem b{display:block;font-size:14.5px;color:#3a2f5c;overflow-wrap:anywhere}
 .chItem small{display:block;font-size:11.5px;color:#6b5f8a;line-height:1.5;margin-top:2px}
 .chItem .m{display:block;font-size:11.5px;color:#4b7a5f;margin-top:3px;line-height:1.45}
 .chItem .r{display:flex;gap:6px;margin-top:7px}
@@ -4356,7 +4356,7 @@ function chItem(r) {
   const el = document.createElement('div'); el.className = 'chItem';
   const dist = r.km != null ? (r.km < 1 ? ' · ' + Math.round(r.km * 1000) + 'm' : ' · ' + r.km + 'km') : '';
   const mm = chMass(r.m);
-  el.innerHTML = '<b>' + chEsc(r.n) + '<small style="display:inline;font-weight:700">' + chEsc(r.y || '') + dist + '</small></b>' +
+  el.innerHTML = '<b>' + chEsc(r.n) + ' <small style="display:inline;font-weight:700;white-space:nowrap">' + chEsc(r.y || '') + dist + '</small></b>' +
     '<small>' + chEsc(r.a) + '</small>' + (mm ? '<span class="m">오늘 미사 · ' + chEsc(mm) + '</span>' : '<span class="m">오늘 미사 시간은 사무실에 확인해 주세요</span>');
   const row = document.createElement('div'); row.className = 'r';
   const tel = document.createElement('button'); tel.type = 'button';
