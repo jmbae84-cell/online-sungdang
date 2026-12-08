@@ -115,7 +115,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #dtRes .dtRow{display:flex;gap:8px}#dtRes .dtRow button{flex:1;height:46px;border-radius:16px;font-size:14px;font-weight:800;background:rgba(255,255,255,.1);color:var(--ink)}
 #dtRes .dtRow .pri{background:linear-gradient(160deg,#ffe9b0,#e8b45a);color:#2b1844}
 #hud.dart #joy,#hud.dart #h2Pills,#hud.dart #h2Dock,#hud.dart #h2Cap,#hud.dart #h2L,#hud.dart .top,#hud.dart #actBtn,#hud.dart #actAlt,#hud.dart #paradeBtn,#hud.dart #chatFab,#hud.dart #ckChip,#hud.dart #balPill{display:none!important}
-#balPill{position:absolute;right:14px;top:calc(60px + var(--st));z-index:9;height:24px;padding:0 9px;border-radius:99px;display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:var(--ink);opacity:.94}
+#balPill{position:absolute;right:14px;top:calc(70px + var(--st));z-index:9;height:24px;padding:0 9px;border-radius:99px;display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:var(--ink);opacity:.94;background:rgba(250,247,255,.94)!important;border:1px solid rgba(255,255,255,.6)!important;box-shadow:0 6px 16px rgba(20,10,40,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #hud.sled #balPill,#hud.ward #balPill,#hud.sheetUp #balPill{opacity:0;pointer-events:none}
 #balPill .dt{width:5px;height:5px;border-radius:50%;display:inline-block}
 #logBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(176px + var(--sb));height:44px;padding:0 20px;border-radius:99px;font-size:15px;font-weight:800;color:#fff;z-index:12;pointer-events:auto;white-space:nowrap}
@@ -300,6 +300,9 @@ body.joyL #chatFab{bottom:calc(248px + var(--sb))!important}   /* v29: 조이스
 .musNow{font-size:12.5px;color:var(--ink2);margin:6px 0 8px}.musNote{font-size:11px;color:var(--ink2);opacity:.8;margin-top:10px;line-height:1.5}
 .musList{display:grid;gap:6px}.musList button{display:flex;flex-direction:column;align-items:flex-start;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid var(--line);text-align:left;color:inherit}.musList button b{font-size:13.5px}.musList button small{font-size:11px;opacity:.75}.musList button.sel{background:rgba(255,255,255,.88);color:#2b1844}
 #musicPanel{max-height:calc(100vh - 150px - var(--st));overflow:auto}
+#creditSheet{position:absolute;right:12px;top:calc(62px + var(--st));width:min(330px,calc(100vw - 24px));padding:14px 16px;border-radius:22px;z-index:31;max-height:calc(100vh - 150px - var(--st));overflow:auto}
+#creditSheet h3{display:flex;justify-content:space-between;align-items:center}
+#creditSheet a{color:#ffe3b0;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
 .musMode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.musMode button{padding:9px 4px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid var(--line);font-weight:800;font-size:12.5px;color:inherit}.musMode button.sel{background:rgba(255,255,255,.9);color:#2b1844}
 .musCtl{display:flex;gap:6px;margin-bottom:8px}.musCtl button{flex:1;padding:8px 2px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid var(--line);font-weight:800;font-size:12.5px;color:inherit}.musCtl button.on{background:rgba(255,255,255,.85);color:#2b1844}
 .musList button.now b::before{content:"♪ ";}.musList button.xm{opacity:.85}
@@ -348,7 +351,7 @@ body.joyL #chatFab{bottom:calc(248px + var(--sb))!important}   /* v29: 조이스
 #nameGo{width:100%;margin:12px 0 8px;padding:15px;font-size:16px}#nameSkip{width:100%;padding:13px;border-radius:99px;font-size:14.5px;font-weight:800;color:var(--ink);background:rgba(255,255,255,.12);border:1px solid var(--line);margin-bottom:6px}
 .ng small{display:block;margin-top:4px;color:var(--ink3);font-size:11.5px;line-height:1.5}
 #confess{background:radial-gradient(90% 70% at 50% 25%,#f6eeff,#dccbf7 55%,#6a58a0 135%);color:#3b2860;overflow-y:auto;touch-action:pan-y}
-#confess .back{color:#3b2860;background:rgba(255,255,255,.6);border-color:rgba(60,40,96,.15);position:fixed}
+#confess .back{color:#3b2860;background:rgba(255,255,255,.6);border-color:rgba(60,40,96,.15);position:absolute}
 .cf{max-width:520px;margin:0 auto;padding:calc(68px + var(--st)) 18px calc(30px + var(--sb))}
 .cf h2{margin:0 0 6px;font-size:24px;letter-spacing:-.02em}.cf p{color:#5d4a80;line-height:1.6;font-size:14px;margin:6px 0}
 .who{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
@@ -369,13 +372,23 @@ body.joyL #chatFab{bottom:calc(248px + var(--sb))!important}   /* v29: 조이스
 
 .bub{position:absolute;left:0;top:0;font-size:24px;pointer-events:none;will-change:transform;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
 #trash{background:radial-gradient(90% 70% at 50% 30%,#eafff6,#c9f0e2 55%,#4c8a80 140%);color:#24504a;overflow-y:auto;touch-action:pan-y}
-#trash .back{position:fixed;color:#24504a;background:rgba(255,255,255,.6);border-color:rgba(36,80,74,.15)}
+#trash .back{position:absolute;color:#24504a;background:rgba(255,255,255,.6);border-color:rgba(36,80,74,.15)}
 .paper{position:relative;margin:14px 0 6px;padding:16px;border-radius:6px;background:#fffdf6;box-shadow:0 14px 30px rgba(36,80,74,.18);transform-origin:50% 50%}
 .paper::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 27px,rgba(120,170,160,.25) 27px 28px);pointer-events:none;border-radius:inherit}
 #worry{width:100%;min-height:150px;border:0;outline:none;background:transparent;font:inherit;font-size:16px;line-height:28px;color:#334;resize:none;user-select:text;-webkit-user-select:text;touch-action:manipulation}
 #trash .chip2{color:#24504a}#trash .chip2.on{background:linear-gradient(120deg,#8ff0c8,#7fd4ff);color:#123}
 #trash .big{background:linear-gradient(120deg,#5fd3a6,#6cc3ff);box-shadow:0 10px 24px rgba(95,211,166,.45)}
 #trash .note{color:#3e6f68}
+/* v41: 걱정 휴지통 — 390×844·390×750에서 스크롤 없이 한 화면에 (입력 3줄·칩 2열 압축) */
+#trash .cf{padding:calc(62px + var(--st)) 16px calc(14px + var(--sb))}
+#trash .cf h2{font-size:21px;margin:0 0 3px}
+#trash .cf p{font-size:13px;line-height:1.5;margin:2px 0 6px}
+#trash .paper{margin:8px 0 4px;padding:10px 12px;border-radius:5px}
+#trash #worry{min-height:84px;max-height:112px;overflow-y:auto;font-size:15px}
+#trash .chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 6px}
+#trash .chip2{padding:8px 6px;font-size:12.5px;line-height:1.3;text-align:center;border-radius:12px;word-break:keep-all;min-height:0}
+#trash .big{margin-top:6px;padding:13px;font-size:15px;border-radius:14px}
+#trash .note{margin-top:8px;font-size:11px;padding:8px 10px;line-height:1.5;border-radius:11px}
 
 .actBtn{position:absolute;left:50%;bottom:calc(104px + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 22px 8px 8px;border-radius:99px;background:var(--grad);color:#2b1844;box-shadow:0 12px 30px rgba(255,143,184,.5);white-space:nowrap;max-width:calc(100vw - 32px)}
 .actBtn .ai{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:25px;flex:none}
@@ -686,6 +699,20 @@ body.joyL #h2Pills{left:auto;right:14px;justify-content:flex-end}
 #caBefore{position:absolute;left:50%;transform:translateX(-50%);top:calc(126px + var(--st));z-index:3;max-width:calc(100% - 32px);padding:6px 13px;border-radius:99px;background:rgba(30,20,44,.55);border:1px solid rgba(255,226,168,.3);color:#ffe2a8;font-size:12px;font-weight:700;text-align:center;word-break:keep-all;cursor:pointer}
 .guideOv{opacity:0;transition:opacity .26s ease;position:fixed;inset:0;z-index:58;display:flex;align-items:flex-end;justify-content:center;padding:10px 10px calc(10px + var(--sb));background:rgba(9,6,18,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .guideOv.on{opacity:1}
+/* v41: 실제 미사로 가는 길 — 본당 카드·검색줄 */
+.chList{display:flex;flex-direction:column;gap:8px;margin:10px 0 2px}
+.chList:empty{display:none}
+.chItem{background:rgba(255,255,255,.72);border-radius:14px;padding:10px 12px;text-align:left}
+.chItem b{display:block;font-size:14.5px;color:#3a2f5c}
+.chItem small{display:block;font-size:11.5px;color:#6b5f8a;line-height:1.5;margin-top:2px}
+.chItem .m{display:block;font-size:11.5px;color:#4b7a5f;margin-top:3px;line-height:1.45}
+.chItem .r{display:flex;gap:6px;margin-top:7px}
+.chItem .r button,.chItem .r a{flex:1;text-align:center;padding:7px 6px;border-radius:10px;font-size:12px;font-weight:800;text-decoration:none;background:rgba(122,104,160,.14);color:#4a3570}
+.chSearch{display:flex;gap:6px;margin:8px 0 2px}
+.chSearch input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(122,104,160,.3);background:rgba(255,255,255,.85);font:inherit;font-size:14px;color:#3a2f5c;outline:none;-webkit-user-select:text;user-select:text}
+.chSearch button{padding:10px 14px;border-radius:12px;font-size:13px;font-weight:800;background:linear-gradient(120deg,#ffa8c2,#b79cff);color:#fff}
+.chFine{font-size:11.5px;color:#6b5f8a;line-height:1.55;margin:6px 0 0}
+.chFine:empty{display:none}
 .gcard{width:min(440px,100%);max-height:min(90vh,780px);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;color:var(--ink);background:linear-gradient(180deg,rgba(38,29,58,.97),rgba(24,18,40,.98));border:1px solid rgba(232,199,122,.22);box-shadow:0 22px 60px rgba(0,0,0,.55)}
 .ghead{display:flex;align-items:center;gap:10px;padding:13px 14px 10px 16px;border-bottom:1px solid rgba(255,255,255,.09);flex:none}
 .ghead b{flex:1;font-size:15px;line-height:1.35;word-break:keep-all}
@@ -895,7 +922,23 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
     <div class="musCtl"><button id="musPrev" aria-label="이전 곡">⏮</button><button id="musNext" aria-label="다음 곡">⏭</button><button id="musRep">🔁 전체</button><button id="musShuf">🔀 섞기</button></div>
     <div class="musList" id="musList"></div>
     <label class="sl"><span>음악 크기</span><input type="range" min="0" max="100" data-k="mus"></label>
-    <p class="musNote">모두 저작권이 끝난 옛 성가·고전 악보를 이 화면 안에서 직접 연주해요. 녹음 파일을 쓰지 않아 저작권 걱정이 없어요.</p>
+    <p class="musNote">대림 성가 4곡은 실제 연주 녹음이에요. <a href="#" id="musCredit">연주자·라이선스 보기</a><br>Anthony Mark LaMort (CC BY 3.0) · Inritter (CC BY-SA 4.0) · 그 밖의 곳은 이 화면 안에서 직접 연주해요.</p>
+  </div>
+  <div id="creditSheet" class="glass hide">
+    <h3>음원 출처 <button class="shX" id="creditX">닫기</button></h3>
+    <p class="musNote" style="line-height:1.75">
+      <b>Veni, veni Emmanuel</b> — Anthony Mark LaMort (오르간). CC BY 3.0.<br>
+      <a href="https://archive.org/details/ChristmasOrganImprovisations" target="_blank" rel="noopener">archive.org/details/ChristmasOrganImprovisations</a><br><br>
+      <b>Rorate Caeli</b> — Inritter. CC BY-SA 4.0.<br>
+      <a href="https://commons.wikimedia.org/wiki/File:Rorate_Caeli_~_Gregorian_Chant.ogg" target="_blank" rel="noopener">Wikimedia Commons</a><br>
+      이 곡의 재생용 파일(media/rorate-caeli.m4a)은 원음(ogg)을 AAC로 바꾸고 음량을 맞춘 것이라 <b>그 파일 하나가 CC BY-SA 4.0</b>으로 제공됩니다. 사이트의 다른 소스는 해당하지 않아요.<br><br>
+      <b>Es ist ein Ros entsprungen</b> — Anthony Mark LaMort (오르간). CC BY 3.0.<br>
+      <a href="https://archive.org/details/ChristmasOrganImprovisations" target="_blank" rel="noopener">archive.org/details/ChristmasOrganImprovisations</a><br><br>
+      <b>Nun komm, der Heiden Heiland</b> (J.G. 발터) — Anthony Mark LaMort (오르간). CC BY 3.0.<br>
+      <a href="https://archive.org/details/OrganChoralePreludesBachAndWalther" target="_blank" rel="noopener">archive.org/details/OrganChoralePreludesBachAndWalther</a><br><br>
+      <b>Ad te levavi</b> — Bautsch. CC0 (표시 의무 없음).<br>
+      <a href="https://commons.wikimedia.org/wiki/File:Ad.te.levavi.VIII.Ton.ogg" target="_blank" rel="noopener">Wikimedia Commons</a>
+    </p>
   </div>
   <div id="settings" class="glass hide">
     <h3>소리</h3>
@@ -912,6 +955,7 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
     <div class="seg" id="viewSeg"><button data-v="3">뒤에서 보기 (3인칭)</button><button data-v="1">내 눈으로 (1인칭)</button></div>
     <button id="angelusT">🔔 삼종 종소리 미리 보기 (매일 6·12·18시)</button>
     <p class="fine" style="margin:6px 0 0;font-size:11px;color:var(--ink3)" id="chatBlockInfo"></p>
+    <button id="creditBtn" class="fine" style="margin:10px 0 0;background:none;border:0;padding:6px 0;font-size:11px;color:var(--ink3);text-decoration:underline;text-underline-offset:3px">🎵 음원 출처·라이선스 보기 (CC BY)</button>
   </div>
   <button id="actAlt" class="hide"></button><button id="actBtn" class="actBtn hide"><span class="ai" id="actI"></span><span class="at"><b id="actL"></b><small id="actS"></small></span></button>
   <button id="chatFab" class="glass" aria-label="가까운 사람과 대화">💬<small>대화</small><i class="dot hide" id="chatDot"></i></button>
@@ -944,7 +988,7 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
     <button id="cardBtn">📸 오늘의 빛 카드 만들기</button>
     <button class="srow" id="restFirst">🙂 성당이 처음이신가요<small>3분 안내</small></button>
     <button class="srow" id="restConfess">🕯️ 고해성사가 걱정되면<small>읽기만</small></button>
-    <button class="srow" id="restMap">📍 가까운 성당 찾기<small>지도</small></button>
+    <button class="srow" id="restMap">📍 실제 미사로 가는 길<small>3단계</small></button>
   </div>
   <div id="pilgrimSheet" class="sheet glass hide">
     <h3>오늘의 순례 <button id="pilClose">닫기</button></h3>
@@ -1115,7 +1159,7 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
       <h3>헌금</h3><p>봉헌 때 작은 바구니가 지나갑니다. 액수는 자유이고, 내지 않아도 미사는 그대로 이어집니다.</p>
       <h3>영성체</h3><p>세례를 받은 사람이 모시는 것입니다. 미사에 오래 빠졌거나 마음에 걸리는 게 있으면 고해성사를 먼저 한 뒤 모십니다. 잘 모르겠으면 앉아 있으면 됩니다. 아무도 묻지 않습니다.</p>
       <h3>나갈 때</h3><p>신부님이 보통 문 쪽에서 인사합니다. 고개만 숙여도 됩니다.</p>
-      <div class="gbtns"><button id="fgConfess">☕ 고해성사가 걱정되면</button><button id="fgMap">📍 가까운 성당 찾기</button></div>
+      <div class="gbtns"><button id="fgConfess">☕ 고해성사가 걱정되면</button><button id="fgMap">📍 실제 미사로 가는 길</button></div>
     </div>
   </div>
 </section>
@@ -1130,7 +1174,41 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
       <p>뭐라고 말할지 모르겠으면 <b>“잘 모르겠습니다”</b>라고 해도 됩니다. 신부님이 물어 가며 도와줍니다.</p>
       <p>들은 내용은 신부님이 비밀을 지킬 의무가 있습니다. 밖으로 나가지 않습니다.</p>
       <p>시간과 장소는 성당 사무실에 전화하거나 주보에서 확인하면 됩니다. 예약이 필요한 곳도 있습니다.</p>
-      <div class="gbtns"><button id="cgMap">📍 가까운 성당 찾기</button><button id="cgFirst">🙂 성당이 처음이신가요</button></div>
+      <div class="gbtns"><button id="cgMap">📍 실제 미사로 가는 길</button><button id="cgFirst">🙂 성당이 처음이신가요</button></div>
+    </div>
+  </div>
+</section>
+<section id="churchGuide" class="guideOv hide" role="dialog" aria-label="실제 미사로 가는 길">
+  <div class="gcard">
+    <div class="ghead"><b>⛪ 실제 미사로 가는 길</b><button class="gx" id="chX" aria-label="닫기">✕</button></div>
+    <div class="gbody">
+      <p class="glead">여기서 마음을 데우고 가셨으면, 한 번은 진짜 성당 문을 지나 보세요. 세 단계면 됩니다.</p>
+
+      <h3>① 내 주변 성당</h3>
+      <p>위치를 한 번만 알려 주시면 가까운 본당을 찾아 주고, 오늘 미사 시간과 전화번호까지 같이 보여 드려요. 위치는 찾는 데만 쓰고 저장하지 않아요.</p>
+      <div class="gbtns"><button id="chNear">📍 내 주변 본당 찾기</button><button id="chMap2">🗺️ 지도에서 보기</button></div>
+      <div class="chList" id="chNearList"></div>
+      <p class="chFine" id="chNearMsg"></p>
+
+      <h3>② 미사 시간 확인</h3>
+      <p>위에 나온 “오늘 미사”는 굿뉴스 본당 정보예요. 실제 시간은 바뀔 수 있으니, 성탄 미사나 판공 시간처럼 중요한 날은 본당 사무실에 전화해 한 번 더 확인하는 게 확실합니다. 아는 본당 이름이나 동네로도 찾을 수 있어요.</p>
+      <div class="chSearch"><input id="chQ" type="text" maxlength="20" placeholder="예: 명동, 마포, 연희동" aria-label="본당 이름이나 동네"><button id="chGo">찾기</button></div>
+      <div class="chList" id="chList"></div>
+      <p class="chFine" id="chMsg"></p>
+
+      <h3>③ 판공성사</h3>
+      <p><b>성탄 전 판공 기간에는 사람이 많아요.</b> 줄이 길어도 순서를 몰라서 서 있는 사람은 없습니다. 앉아서 기다리다 안내를 따라가면 되고, “오랜만이라 잘 모르겠습니다”로 시작하면 신부님이 하나씩 물어 가며 도와줍니다. 무엇을 말할지 미리 정해 두지 않아도 됩니다.</p>
+      <div class="gbtns"><button id="chConfess">🕯️ 고해성사, 이렇게 말하면 됩니다</button><button id="chFirst2">🙂 성당이 처음이신가요</button></div>
+
+      <h3>전화 걸기</h3>
+      <p>위 목록의 번호를 누르면 바로 걸려요. 다른 번호를 손에 가지고 있다면 여기에 붙여넣어도 됩니다.</p>
+      <div class="chSearch"><input id="chTel" type="tel" inputmode="tel" maxlength="20" placeholder="예: 02-774-1784" aria-label="성당 전화번호"><button id="chCall">📞 전화</button></div>
+
+      <h3>다녀오셨다면</h3>
+      <p>기록도, 연속 출석도 없어요. 한 줄만 남겨 두세요.</p>
+      <button id="chVisited">🙏 다녀왔어요</button>
+      <p class="chFine" id="chVisitMsg"></p>
+      <p class="gnote">본당 정보는 굿뉴스(천주교 서울대교구)의 공개 본당 목록을 그대로 보여 드려요. 여기서 적는 것은 아무것도 저장되지 않습니다.</p>
     </div>
   </div>
 </section>
@@ -1264,9 +1342,9 @@ function css(el, o) { if (o.o !== undefined) el.style.opacity = o.o; const tf = 
   if (tf.length) el.style.transform = (el.dataset.base || '') + ' ' + tf.join(' '); }
 function animIn(el, from, to, dur, ease, delay) { const o = { ...from }; el._tw = o; css(el, o); return tween(o, to, dur, ease, delay, v => css(el, v)); }
 let toastT;
-const OV_IDS = ['candleOv', 'verseOv', 'cardOv', 'trash', 'confess', 'rosary', 'brew', 'holyOv', 'plantOv', 'dartUI', 'advOv', 'lineOv', 'firstGuide', 'confessGuide'];
+const OV_IDS = ['candleOv', 'verseOv', 'cardOv', 'trash', 'confess', 'rosary', 'brew', 'holyOv', 'plantOv', 'dartUI', 'advOv', 'lineOv', 'firstGuide', 'confessGuide', 'churchGuide'];
 const ovUp = () => OV_IDS.some(id => $(id) && !$(id).classList.contains('hide'));
-const dlgUp = () => ['firstTip', 'cookie', 'inviteDlg', 'menuSheet', 'praySheet', 'restSheet', 'pilgrimSheet', 'giveSheet', 'plantSheet', 'settings', 'musicPanel'].some(id => $(id) && !$(id).classList.contains('hide'));
+const dlgUp = () => ['firstTip', 'cookie', 'inviteDlg', 'menuSheet', 'praySheet', 'restSheet', 'pilgrimSheet', 'giveSheet', 'plantSheet', 'settings', 'musicPanel', 'creditSheet'].some(id => $(id) && !$(id).classList.contains('hide'));
 function toast(msg, ms = 2400, soft) { if (soft && (ovUp() || dlgUp())) return;   // v22: 덜 급한 안내는 다른 창이 떠 있으면 건너뜀 (겹침 방지)
   const t = $('toast'); t.textContent = msg; t.classList.toggle('mid', ovUp()); t.dataset.base = 'translateX(-50%)'; animIn(t, { o: 0, y: -8 }, { o: 1, y: 0 }, .35, 'back');
   { const h = $('hint'); if (h && !h.classList.contains('hide')) { h.style.opacity = 0; setTimeout(() => h.classList.add('hide'), 60); } }   // v40: 토스트가 뜨면 힌트는 곧바로 내린다 (같은 줄에서 글자가 겹치던 문제 — 느린 기기에서 페이드가 늘어져도 겹치지 않게)
@@ -1858,8 +1936,10 @@ function mountainObj() { const P = [], N = [], U = [], I = [], C = [], seg = 160
   const o = obj(customGeo(P, N, U, I), [0, 0, 0], [1, 1, 1], [1, 1, 1], { tex: T.rock, big: true, noCull: true }); o.vcol = new Float32Array(C); return o; }
 // 나무: 우산소나무(로마) · 사이프러스 · 활엽수 · 꽃나무 · 버드나무
 const leafC = (p, sc, tint, r, uv = [2, 2]) => { const g = G.clumps[Math.floor(r() * 4)], o = obj(g, p, sc, tint, { tex: T.leaves, uvS: uv, r: [0, r() * 6.28, 0] }); o.vcol = g.C; return o; };
+const CAM_TREES = [];   // v41: 나무 꾸러미 위치 — 카메라가 나무 속으로 들어가 화면을 덮지 않게
 function tree(x, z, s, kind) {
   if (WINTER.on && Math.hypot(x - RINK.x, z - RINK.z) < RINK.clear) return;   // v29: 얼음 썰매장 둘레(반경 19.5m) 안에는 나무·사이프러스를 두지 않음 — 얼음판이 100% 비도록
+  CAM_TREES.push(kind === 'cypress' ? [x, z, .95 * s, 9 * s] : kind === 'pine' ? [x, z, 2.9 * s, 8.6 * s] : kind === 'willow' ? [x, z, 1.9 * s, 5.2 * s] : [x, z, 1.9 * s, 5.2 * s]);
   const y = ground(x, z), r = rnd(hash(x + ',' + z)); aoAt(x, z, s * (kind === 'cypress' ? .75 : kind === 'pine' ? 1.25 : 1.05), s * (kind === 'cypress' ? .75 : kind === 'pine' ? 1.25 : 1.05), .5);
   if (kind === 'pine') { obj(G.cyl, [x, y + 3.2 * s, z], [.5 * s, 6.4 * s, .5 * s], [1, 1, 1], { tex: T.bark, uvS: [1, 3], r: [(r() - .5) * .12, 0, (r() - .5) * .12] });
     for (let i = 0; i < 8; i++) { const a = i * .9 + r(), d = i ? (1.3 + r() * 1.1) * s : 0; leafC([x + Math.cos(a) * d, y + (6.5 + r() * .7) * s, z + Math.sin(a) * d], [3.2 * s, 1.35 * s, 3.2 * s].map(v => v * (i ? .7 + r() * .25 : 1.05)), [.9, .95, .85], r, [2, 1]); } return; }
@@ -2281,6 +2361,13 @@ function fitCamIn(e) {
   e[1] = clamp(e[1], ground(e[0], e[2]) + .85, ceilIn(e[0]) - .4);
   return e;
 }
+function camTreeHit(e) {   // v41: 카메라 눈이 나무 잎에 들어갔는지 (들어가면 화면 한쪽이 초록으로 덮인다)
+  if (e[1] > 12) return false;
+  for (let i = 0; i < CAM_TREES.length; i++) { const t = CAM_TREES[i];
+    if (e[1] > t[3]) continue;
+    const dx = e[0] - t[0], dz = e[2] - t[1]; if (dx * dx + dz * dz < t[2] * t[2]) return true; }
+  return false;
+}
 function updateCam(dt, t) {
   if (CAM.cine) { CAM.yaw += dt * .05; const f = 1 - Math.exp(-dt * 2); CAM.tx = lerp(CAM.tx, 0, f); CAM.tz = lerp(CAM.tz, 6, f); CAM.ty = lerp(CAM.ty, 7, f); }
   else if (me()) { const m = me(), f = 1 - Math.exp(-dt * 6); CAM.tx = lerp(CAM.tx, m.x, f); CAM.tz = lerp(CAM.tz, m.z, f); CAM.ty = lerp(CAM.ty, WD.open ? ground(m.x, m.z) - .2 : .8 + ground(m.x, m.z) + (m.fy || 0) + (CAM.fp ? 0 : CAM_UP * (1 - Math.max(m.kneel, m.sit, m.bench) * .55) * (1 - (CAM.dw || 0) * .8) * (insideB(m.x, m.z) ? .55 : 1)), 1 - Math.exp(-dt * 3)); }   // 문을 지날 땐 시선을 낮춰 문 윗틀에 걸리지 않게 · 성당 안에서는 사람 머리 바로 위를 봄
@@ -2302,7 +2389,7 @@ function updateCam(dt, t) {
   if (!CAM.cine) {
     if (inNow) { while (dd > 2.9 && !camInFree(ex(dd), ey(dd), ez(dd))) dd -= .12; }   // 성당 안: 벽에 끼면 조금씩 앞으로만 (높이를 올려 내려다보지 않음)
     else { const bad = k => { const e = [ex(k), ey(k), ez(k)];
-      return (insideB(e[0], e[2], .4) && e[1] < 13 && !nearDoorView(e, tgt)) || pillarHit(e) || (Math.hypot(e[0], e[2] - 27) < 1.6 && e[1] < 11.5) || (Math.abs(e[0] - TOWER.x) < 4 && Math.abs(e[2] - TOWER.z) < 4 && e[1] < 45) || e[1] < ground(e[0], e[2]) + .5; };
+      return (insideB(e[0], e[2], .4) && e[1] < 13 && !nearDoorView(e, tgt)) || pillarHit(e) || camTreeHit(e) || (Math.hypot(e[0], e[2] - 27) < 1.6 && e[1] < 11.5) || (Math.abs(e[0] - TOWER.x) < 4 && Math.abs(e[2] - TOWER.z) < 4 && e[1] < 45) || e[1] < ground(e[0], e[2]) + .5; };
       while (dd > 1.8 && bad(dd)) dd -= .15; } }
   // 벽 때문에 가까워질 땐 빠르게, 다시 멀어질 땐 천천히 (문턱을 지날 때 화면이 튀지 않게). 손가락으로 당기고 밀 땐 바로
   if (CAM.cine || CAM.ds == null) CAM.ds = dd;
@@ -2647,14 +2734,14 @@ const SND = (() => {
       w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
       const el = document.createElement('audio'); el.src = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })); el.loop = true; el.setAttribute('playsinline', ''); el.volume = .01; const pr = el.play(); if (pr && pr.catch) pr.catch(() => { unlocked = false; }); } catch (e) {} }
   function init() { try { iosUnlock();
-    if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
+    if (ctx) { if (ctx.state !== 'running') ctx.resume(); if (M.on) blessPlayers(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC();
     const comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination); bus.master = ctx.createGain(); bus.master.connect(comp);
     const rv = ctx.createConvolver(), len = ctx.sampleRate * 3, b = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
     rv.buffer = b; bus.verbG = ctx.createGain(); bus.verbG.gain.value = .6; rv.connect(bus.verbG); bus.verbG.connect(bus.master);
     for (const k of ['amb', 'chant', 'sfx', 'mus']) { bus[k] = ctx.createGain(); bus[k].connect(bus.master); bus[k].connect(rv); }
-    apply(); startAmb(); startChant(); } catch (e) { ctx = null; } }
+    apply(); startAmb(); startChant(); if (M.on) blessPlayers(); } catch (e) { ctx = null; } }
   function apply() { if (!ctx) return; const t = ctx.currentTime; bus.master.gain.setTargetAtTime(on ? vol.master / 100 : 0, t, .3);
     bus.amb.gain.setTargetAtTime(vol.amb / 100 * (out ? .8 : .35), t, .6); bus.chant.gain.setTargetAtTime(vol.chant / 100 * (out ? .14 : .5) * (M.on ? .25 : 1), t, .8); bus.mus.gain.setTargetAtTime(M.on ? vol.mus / 100 * .55 : 0, t, .8); bus.sfx.gain.setTargetAtTime(vol.sfx / 100, t, .3); bus.verbG.gain.setTargetAtTime(out ? .15 : .6, t, .6); }
   function startAmb() { const len = ctx.sampleRate * 2, b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0); let l = 0;
@@ -2742,11 +2829,12 @@ const SND = (() => {
   // 베토벤 「환희의 송가」 (1824)
   const ODE_A = 'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4', ODE_M = seq(ODE_A + ' E4:1.5 D4:.5 D4:2 ' + ODE_A + ' D4:1.5 C4:.5 C4:2 D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G3:2 ' + ODE_A + ' D4:1.5 C4:.5 C4:2 -:2', 1);
   const ODE_B = seq('C3:2 G2:2 C3:2 G2:2 C3:2 C3:2 G2:4 C3:2 G2:2 C3:2 G2:2 C3:2 C3:2 C3:4 G2:4 G2:2 C3:2 G2:4 G2:4 C3:2 G2:2 C3:2 G2:2 C3:2 C3:2 C3:4 -:2', 1);
+  // v41: 대림 4곡은 실제 연주 녹음(src)으로 튼다. 파일을 못 받으면 아래 parts 로 만든 합성음으로 조용히 돌아간다.
   const TRACKS = {
-    veni: { name: 'Veni, Emmanuel', piece: '대림 성가 · 15세기 선율', bpm: 66, list: 1, adv: 1, parts: advParts(VENI_M, seq('E2+B2:4', 1)), pray: advPray(VENI_M, seq('E2+B2:4', 1)), prayBpm: 48 },
-    rorate: { name: 'Rorate Caeli', piece: '대림 성가 · 하늘은 이슬을 내리소서', bpm: 52, list: 1, adv: 1, parts: advParts(RORATE_M, seq('D2+A2:4', 1), .17), pray: advPray(RORATE_M, seq('D2+A2:4', 1)), prayBpm: 40 },
-    rose: { name: 'Es ist ein Ros entsprungen', piece: '프레토리우스 (1599) · 한 송이 장미 피어나', bpm: 72, list: 1, adv: 1, parts: [{ ins: 'flute', n: ROSE_M, v: .22 }, { ins: 'harp', n: oct(ROSE_M), v: .14 }, { ins: 'pedal', n: seq('F2+C3:4', 1), v: .3 }], pray: advPray(ROSE_M, seq('F2+C3:4', 1)), prayBpm: 52 },
-    heiden: { name: 'Nun komm, der Heiden Heiland', piece: '루터 (1524) · 오소서 구세주', bpm: 58, list: 1, adv: 1, parts: advParts(HEIDEN_M, seq('G2+D3:4', 1), .17), pray: advPray(HEIDEN_M, seq('G2+D3:4', 1)), prayBpm: 44 },
+    veni: { name: 'Veni, Emmanuel', piece: '라모어트 오르간 · 15세기 선율', src: 'media/veni-emmanuel.m4a', dur: 397.4, lvl: 1.0, credit: 'Anthony Mark LaMort · CC BY 3.0', bpm: 66, list: 1, adv: 1, parts: advParts(VENI_M, seq('E2+B2:4', 1)), pray: advPray(VENI_M, seq('E2+B2:4', 1)), prayBpm: 48 },
+    rorate: { name: 'Rorate Caeli', piece: '그레고리오 성가 (라틴)', src: 'media/rorate-caeli.m4a', dur: 138.9, lvl: 1.0, credit: 'Inritter · CC BY-SA 4.0', bpm: 52, list: 1, adv: 1, parts: advParts(RORATE_M, seq('D2+A2:4', 1), .17), pray: advPray(RORATE_M, seq('D2+A2:4', 1)), prayBpm: 40 },
+    rose: { name: 'Es ist ein Ros entsprungen', piece: '라모어트 오르간 · 프레토리우스 (1599)', src: 'media/es-ist-ein-ros.m4a', dur: 230.1, lvl: 1.0, credit: 'Anthony Mark LaMort · CC BY 3.0', bpm: 72, list: 1, adv: 1, parts: [{ ins: 'flute', n: ROSE_M, v: .22 }, { ins: 'harp', n: oct(ROSE_M), v: .14 }, { ins: 'pedal', n: seq('F2+C3:4', 1), v: .3 }], pray: advPray(ROSE_M, seq('F2+C3:4', 1)), prayBpm: 52 },
+    heiden: { name: 'Nun komm, der Heiden Heiland', piece: '발터 코랄 전주곡 · 루터 (1524)', src: 'media/nun-komm.m4a', dur: 196.8, lvl: 1.0, credit: 'Anthony Mark LaMort · CC BY 3.0', bpm: 58, list: 1, adv: 1, parts: advParts(HEIDEN_M, seq('G2+D3:4', 1), .17), pray: advPray(HEIDEN_M, seq('G2+D3:4', 1)), prayBpm: 44 },
     jesu: { name: '예수, 인류 소망의 기쁨', piece: '바흐 (1723)', bpm: 150, list: 1, parts: [{ ins: 'harp', n: JESU_M, v: .3 }, { ins: 'pedal', n: JESU_B, v: .34 }] },
     stille: { name: '고요한 밤 거룩한 밤', piece: '그루버 (1818) · 🎄 성탄 성가', bpm: 150, list: 1, xmas: 1, parts: [{ ins: 'flute', n: STILLE_M, v: .3 }, { ins: 'harp', n: STILLE_H, v: .16 }] },
     joy: { name: 'Joy to the World', piece: '전통 선율 (1839) · 🎄 성탄 성가', bpm: 92, list: 1, xmas: 1, parts: [{ ins: 'organ', n: JOY_M, v: .22 }, { ins: 'pedal', n: seq('C2+G2:4', 1), v: .3 }] },
@@ -2779,8 +2867,108 @@ const SND = (() => {
     else if (ins === 'bell') { [[1, 1], [2, .55], [2.76, .35], [5.4, .18], [.5, .4]].forEach(([h, a]) => osc('sine', f * h, a)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0008, t + 3.2); end = t + 3.2; rel = .05; }
     if (ins !== 'harp' && ins !== 'bell') g.gain.linearRampToValueAtTime(0, end + rel);
     o.forEach(x => { x.start(t); x.stop(end + rel + .05); }); }
+  /* ── v41: 실음원 재생. A/B 두 <audio> 로 1.2초 크로스페이드 ── */
+  const PLR = [{ el: null, g: null, node: null, id: null }, { el: null, g: null, node: null, id: null }];
+  let pcur = 0;
+  const prayMul = () => (!listMode() && M.area === 'pray') ? .55 : 1;   // 기도 자리에선 절반 크기로
+  function mkPlayer(k) {
+    const p = PLR[k]; if (p.el) return p;
+    const el = document.createElement('audio');
+    el.preload = 'auto'; el.loop = false; el.volume = 1;
+    el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '');
+    p.g = ctx.createGain(); p.g.gain.value = 0; p.g.connect(bus.mus);
+    p.node = ctx.createMediaElementSource(el); p.node.connect(p.g);   // 엘리먼트당 딱 한 번
+    p.el = el;
+    el.addEventListener('error', () => { if (M.cur && M.cur.real && M.cur.el === el) fallbackSynth(M.cur.id); });
+    return p;
+  }
+  // iOS: 첫 제스처 안에서 두 플레이어를 muted 로 한 번 재생해 '재생 허가'를 받아 둔다.
+  // 이때 긴 곡(6MB)을 물리면 입장하자마자 6MB를 받으므로 가장 작은 파일(175KB)로 허가만 받는다.
+  const BLESS_SRC = 'media/ad-te-levavi.m4a';
+  function blessPlayers() {
+    if (!ctx) return;
+    [0, 1].forEach(k => { const p = mkPlayer(k); if (p.blessed) return; p.blessed = 1;
+      p.el.preload = 'auto';
+      if ((p.el.getAttribute('src') || '') !== BLESS_SRC) p.el.src = BLESS_SRC;
+      p.el.muted = true; const pr = p.el.play();
+      if (pr && pr.then) pr.then(() => { p.el.pause(); p.el.currentTime = 0; p.el.muted = false; })
+                         .catch(() => { p.el.muted = false; p.blessed = 0; });
+    });
+  }
+  function playReal(id, fadeIn = 1.2) {
+    const tr = TRACKS[id]; if (!ctx || !tr || !tr.src) return false;
+    const from = PLR[pcur], to = mkPlayer(1 - pcur);
+    if (from.el && from.id && from.el !== to.el) {
+      const t = ctx.currentTime;
+      from.g.gain.cancelScheduledValues(t);
+      from.g.gain.setValueAtTime(from.g.gain.value, t);
+      from.g.gain.linearRampToValueAtTime(0, t + 1.2);
+      const fe = from.el, g0 = (from.gen = (from.gen || 0) + 1); from.id = null;
+      setTimeout(() => { if (from.gen === g0) { try { fe.pause(); } catch (e) {} } }, 1300);   // 그새 이 플레이어가 다시 주인공이 되면 멈추지 않는다 (⏭ 연타)
+    }
+    pcur = 1 - pcur; to.id = id; to.gen = (to.gen || 0) + 1;
+    if ((to.el.getAttribute('src') || '') !== tr.src) to.el.src = tr.src;
+    try { to.el.currentTime = 0; } catch (e) {}          // 새 곡도, 같은 곡 반복도 처음부터
+    to.el.muted = false;
+    const t = ctx.currentTime, target = (tr.lvl == null ? 1 : tr.lvl) * prayMul();
+    to.g.gain.cancelScheduledValues(t);
+    to.g.gain.setValueAtTime(to.g.gain.value, t);
+    to.g.gain.linearRampToValueAtTime(target, t + fadeIn);
+    const pr = to.el.play(); if (pr && pr.catch) pr.catch(() => {});
+    M.cur = { id, real: 1, g: to.g, el: to.el, tr, pre: 0, fade: 0 };
+    if (listMode()) { const i = PL.indexOf(id); if (i >= 0) { M.pi = i; store.set('musicPi', i); } }
+    else if (adventAuto()) { const ai = ADV.indexOf(id); if (ai >= 0 && M.ai !== ai) M.ai = ai; }
+    return true;
+  }
+  // 60% 지점에서 다음 곡을 '쉴 플레이어'에 미리 받아 둔다
+  function preloadNext(curId) {
+    const nx = nextRealId(curId); if (!nx) return;
+    const idle = PLR[1 - pcur], tr = TRACKS[nx]; if (!tr || !tr.src) return;
+    if (idle.id === nx) return;
+    idle.id = nx; idle.el.src = tr.src; idle.el.preload = 'auto'; idle.el.load();
+  }
+  function nextRealId(curId) {
+    if (listMode()) { if (M.rep === 'one') return curId;
+      let i = PL.indexOf(curId), n = PL.length;
+      for (let k = 0; k < n; k++) { i = M.shuf ? (i + 1 + Math.floor(Math.random() * (n - 1))) % n : (i + 1) % n;
+        if (!(TRACKS[PL[i]].xmas && adventNow())) return PL[i]; }
+      return curId; }
+    if (adventAuto()) return ADV[(Math.max(0, ADV.indexOf(curId)) + 1) % ADV.length];
+    return M.area;
+  }
+  function realTick(cur) {
+    const el = cur.el, d = el.duration || cur.tr.dur || 0, t = el.currentTime;
+    if (!d) return;
+    if (!cur.pre && (d - t) < d * .4) { cur.pre = 1; preloadNext(cur.id); }   // 60% 지점 프리로드
+    if (!cur.fade && (d - t) <= 1.2) {                                       // 끝 1.2초 크로스페이드
+      cur.fade = 1;
+      const nx = nextRealId(cur.id), ntr = TRACKS[nx];
+      if (ntr && ntr.src) playReal(nx, 1.2);
+      else { const i = PL.indexOf(nx); if (i >= 0) { M.pi = i; store.set('musicPi', i); } stopMusic(); }   // 다음 차례가 합성음이면 여기서 끊고 musicTick 이 이어받는다
+    }
+  }
+  let noReal = null;   // 이 곡만은 합성음으로 (파일 실패 뒤 같은 파일을 다시 물리지 않게)
+  function fallbackSynth(id) {   // 파일을 못 받으면 그 곡의 합성음으로 조용히 되돌아간다
+    const tr = TRACKS[id]; if (!tr || !tr.parts) return;
+    const p = PLR.find(x => x.el && x.el === (M.cur && M.cur.el));
+    if (p) { p.id = null; try { p.el.pause(); } catch (e) {} p.g.gain.value = 0; }
+    M.cur = null; noReal = id; try { playTrack(id); } finally { noReal = null; }
+  }
+  function killReal() {   // 실음원에서 합성음으로 넘어갈 때 엘리먼트를 확실히 멈춘다
+    if (!M.cur || !M.cur.real) return;
+    const c = M.cur, p = PLR.find(x => x.el && x.el === c.el);
+    if (p) { p.g.gain.setTargetAtTime(0, ctx.currentTime, .3); p.id = null; const e = p.el, g0 = (p.gen = (p.gen || 0) + 1);
+      setTimeout(() => { if (p.gen === g0) { try { e.pause(); e.currentTime = 0; } catch (x) {} } }, 700); }
+    M.cur = null;
+  }
   function playTrack(id) {
     if (!ctx || (M.cur && M.cur.id === id)) return;
+    const tr0 = TRACKS[id];
+    if (tr0 && tr0.src && noReal !== id) {                  // 실음원이 있으면 먼저
+      const save = navigator.connection && navigator.connection.saveData;
+      if (!save && playReal(id)) { if (window.onMusic) window.onMusic(id); return; }   // 절약 모드면 합성음으로
+    }
+    killReal();
     if (M.cur) { const old = M.cur; old.g.gain.setTargetAtTime(0, ctx.currentTime, .9); setTimeout(() => old.g.disconnect(), 5000); }
     const tr = TRACKS[id], g = ctx.createGain(); g.gain.value = 0; g.connect(bus.mus); g.gain.setTargetAtTime(1, ctx.currentTime + .3, 1.2);
     const hushed = !listMode() && M.area === 'pray' && tr.pray;   // 기도·묵상 자리에서는 같은 성가를 합창 허밍·페달로 더 느리게
@@ -2788,7 +2976,8 @@ const SND = (() => {
     const t0 = ctx.currentTime + .4, spb0 = 60 / bpm, len = Math.max(...parts.map(p => p.n.reduce((a, x) => a + x[1], 0))) * spb0;
     M.cur = { id, g, tr, bpm, parts: parts.map(p => ({ ...p, i: 0, t: t0 })), endAt: (listMode() || adventAuto()) ? t0 + len * (len < 45 ? 2 : 1) : 0 }; if (window.onMusic) window.onMusic(id);
   }
-  function stopMusic() { if (M.cur && ctx) { const old = M.cur; old.g.gain.setTargetAtTime(0, ctx.currentTime, .5); setTimeout(() => old.g.disconnect(), 3000); } M.cur = null; }
+  function stopMusic() { if (M.cur && M.cur.real) { killReal(); M.cur = null; return; }
+    if (M.cur && ctx) { const old = M.cur; old.g.gain.setTargetAtTime(0, ctx.currentTime, .5); setTimeout(() => old.g.disconnect(), 3000); } M.cur = null; }
   function nextTrack(dir = 1, auto = false) { const n = PL.length; let i = M.pi;
     if (!auto && adventAuto()) { M.ai = (clamp(M.ai | 0, 0, ADV.length - 1) + (dir > 0 ? 1 : ADV.length - 1)) % ADV.length; stopMusic(); musicTick(); return; }   // 대림 시기 장소 따라: 다음 대림 성가로
     if (!(auto && M.rep === 'one')) for (let k = 0; k < n; k++) { i = M.shuf && dir > 0 ? (i + 1 + Math.floor(Math.random() * (n - 1))) % n : (i + dir + n) % n;
@@ -2799,7 +2988,8 @@ const SND = (() => {
   const adventAuto = () => !listMode() && (M.area === 'church' || M.area === 'pray') && adventNow() && ADV.length > 0;
   const adventWant = () => ADV[clamp(M.ai | 0, 0, ADV.length - 1)];
   function musicTick() { if (!ctx || !M.on) return; const want = listMode() ? PL[M.pi] : adventAuto() ? adventWant() : M.area; if (!M.cur || M.cur.id !== want) playTrack(want);
-    const cur = M.cur; if (!cur) return; if (cur.endAt && ctx.currentTime > cur.endAt + .4) { if (listMode()) return nextTrack(1, true); cur.endAt = 0;
+    const cur = M.cur; if (!cur) return; if (cur.real) return realTick(cur);   // 실음원은 <audio> 가 스스로 흐르므로 진행만 살핀다
+    if (cur.endAt && ctx.currentTime > cur.endAt + .4) { if (listMode()) return nextTrack(1, true); cur.endAt = 0;
       if (adventAuto()) { M.ai = (clamp(M.ai | 0, 0, ADV.length - 1) + 1) % ADV.length; stopMusic(); musicTick(); return; } }
     const spb = 60 / (cur.bpm || cur.tr.bpm), horizon = ctx.currentTime + .6;
     for (const p of cur.parts) { let guard = 0; while (p.t < horizon && (!cur.endAt || p.t < cur.endAt - .02) && guard++ < 64) { const [n, b] = p.n[p.i]; const dur = b * spb;
@@ -3078,7 +3268,6 @@ function welcome(m) {
   EMBERS.length = 0; for (const [id, ms] of m.embers || []) EMBERS.push({ id, slot: hash(id) % 30, until: Date.now() + ms, flame: 1 });   // 먼저 다녀간 사람이 남긴 촛불
   S.joinT = Date.now(); S.myCandles = 0; S.candlesToday = m.candles || 0; S.candlesBy = { ...(m.candlesBy || {}) };
   TRACES.length = 0; for (const [id, ago] of m.traces || []) TRACES.push({ id, slot: hash(id) % 30, at: Date.now() - ago });
-  if (m.candles) setTimeout(() => toast(`🕯️ 오늘 촛불 ${m.candles}개가 켜졌어요`, 3600), 9000);
   count(); const P = me(); P.ry = Math.atan2(-P.x, BLD.z1 - P.z);   // v30: 마켓 거리에서 성당 정문을 바라본다
   CAM.cine = false; CAM.snap = true; CAM.ds = null; CAM.dw = 0; const yw0 = P.ry + Math.PI; CAM.yaw = yw0 + .55; CAM.pitch = ENTRY_P; CAM.dist = ENTRY_D;
   CAM.entry = { t0: performance.now(), ms: 2200, p0: ENTRY_P, p1: CAM_P, d0: ENTRY_D, d1: CAM_D, y0: CAM.yaw, y1: yw0 };   // v40: 탑뷰(57°·30m)로 시작하던 것을 눈높이(0.45rad·18m)에서 2.2초에 내린다 — 초당 20장보다 느린 기기에서도 2.2초에 끝나게 벽시계로 센다
@@ -3089,12 +3278,11 @@ function welcome(m) {
   closeSheets(); ['h2Cap', 'h2L'].forEach(id => animIn($(id), { o: 0, y: -20 }, { o: 1, y: 0 }, .7, 'out', .1)); ['h2Dock', 'h2Pills'].forEach(id => animIn($(id), { o: 0, y: 50 }, { o: 1, y: 0 }, .8, 'back', .15));   // v24: 첫 입장 — 상단 라벨 잠깐, 초 켜기만 은은한 펄스
   setTimeout(() => { for (const id of ['h2Cap', 'h2L', 'h2Dock', 'h2Pills']) { const e = $(id); if (e) { e.style.opacity = ''; e.style.transform = ''; } } for (const e of [top, dock]) if (e) e.style.opacity = ''; }, 1800);   // 안전장치: 입장 애니메이션이 끊겨도 HUD는 항상 보임
   if (!me() || !me().lit) setTimeout(() => $('dkCandle').classList.add('pulse'), 2600);
-  /* v40: 입장 직후 안내가 겹치지 않게 한 번에 하나씩 — ① 환영 카드(아래) ② 조작 힌트(위) ③ 촛불 토스트 ④ 아이콘 안내.
-     예전에는 카드·힌트·토스트가 같은 줄에서 글자가 겹치고 카드가 조이스틱을 덮었다. */
+  /* v40: 입장 직후 안내가 겹치지 않게 한 번에 하나씩 — ① 환영 카드(아래) ② 조작 힌트(위) ③ 아이콘 안내.
+     v41: ③ 촛불 개수 토스트는 없앴다 — 화면에 집계 숫자를 보여주지 않는다는 방침. 칸은 다른 안내로 채우지 않는다. */
   if (!store.get('firstTipSeen', false)) setTimeout(showFirstTip, 1000);
   const h = $('hint'); h.textContent = matchMedia('(pointer:coarse)').matches ? '바닥을 톡 → 걸어가요 · 이름표·의자를 톡 → 바로 가요' : 'WASD로 걷고, 의자를 누르면 앉아요'; h.dataset.base = 'translateX(-50%)';
   setTimeout(() => { animIn(h, { o: 0, y: -8 }, { o: 1, y: 0 }, .5, 'out'); h.classList.remove('hide'); setTimeout(() => animIn(h, { o: 1 }, { o: 0 }, .6).then(() => h.classList.add('hide')), 4600); }, 1600);
-  if (m.candles) cueAt(8200, () => toast(`🕯️ 오늘 촛불 ${m.candles}개가 켜졌어요`, 3400), 3600);
   cueAt(0, () => { if (!store.get('capTipSeen', false)) { store.set('capTipSeen', true); toast('오른쪽 위 아이콘에서 시점·소리·옷장을 바꿔요', 3400); } }, 0);
   $('kneelToday').textContent = `오늘 ${S.kneelDay.n}번`;
   setTimeout(() => { if (todayVerse() && !ckState().opened) $('ckChip').classList.remove('hide'); }, 9200);   // v40: 힌트가 사라진 뒤에 (같은 줄 겹침 방지)
@@ -3280,7 +3468,7 @@ function armTwice(btn, msg, go) { if (btn._arm && performance.now() - btn._arm <
 $('leaveBtn').onclick = () => armTwice($('leaveBtn'), '한 번 더 누르면 성당을 나가요', () => { send({ t: 'leave' }); leave(); });
 $('ttlBtn').onclick = () => armTwice($('ttlBtn'), '한 번 더 누르면 다른 성당을 골라요', () => { send({ t: 'leave' }); leave(); toast('다른 성당을 골라 보세요'); });
 document.addEventListener('pointerdown', () => SND.init(), { once: true });
-const SHEET_IDS = ['restSheet', 'pilgrimSheet', 'giveSheet', 'plantSheet', 'settings', 'musicPanel', 'menuSheet', 'praySheet'];
+const SHEET_IDS = ['restSheet', 'pilgrimSheet', 'giveSheet', 'plantSheet', 'settings', 'musicPanel', 'creditSheet', 'menuSheet', 'praySheet'];
 const gsapOn = () => typeof window.gsap !== 'undefined';
 function sheetUpd() { const h = $('hud'); if (h) h.classList.toggle('sheetUp', SHEET_IDS.some(id => $(id) && !$(id).classList.contains('hide'))); }
 function closeSheets() { SHEET_IDS.forEach(id => { const el = $(id); if (!el) return;
@@ -4148,9 +4336,79 @@ function shareSite() {   // 공유 링크는 늘 카카오톡 유입으로 잡�
   const fb = () => { const t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0, 9999); let r = false; try { r = document.execCommand('copy'); } catch (e) {} t.remove(); r ? ok() : toast('링크 복사가 막혀 있어요 · 주소를 직접 적어 주세요', 3200); };
   try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fb); else fb(); } catch (e) { fb(); }
 }
-function kakaoMapSearch() {   // 위치 권한은 묻지 않는다 (가볍게 새 창만)
+function kakaoMapSearch() {   // 보조 수단: 지도에서 '성당' 찾기 (위치 권한은 따로 묻지 않는다)
   EV.send('church_search');
   try { window.open('https://map.kakao.com/link/search/' + encodeURIComponent('성당'), '_blank', 'noopener'); } catch (e) {}
+}
+/* ── v41: 실제 미사로 가는 길 — ① 내 주변 본당 ② 미사 시간 ③ 판공성사 ──
+   본당 이름·주소·전화·오늘 미사 시간은 굿뉴스(천주교 서울대교구) 공개 목록을 서버(/api/near)가 전해 준다.
+   방문자 위치는 그 요청 한 번에만 쓰고 저장하지 않는다. */
+const CHE = { busy: 0 };
+function chEsc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function chMass(m) {   // '화요일-07:00(평일 오전 7시 ),18:00(…)' → '07:00 · 18:00'
+  const s = String(m || '').replace(/^[가-힣]+요일\s*-\s*/, '').trim();
+  if (!s) return '';
+  const ts = s.split(',').map(x => x.split('(')[0].trim()).filter(Boolean);
+  return ts.length ? ts.join(' · ') : s;
+}
+function chItem(r) {
+  const el = document.createElement('div'); el.className = 'chItem';
+  const dist = r.km != null ? (r.km < 1 ? ' · ' + Math.round(r.km * 1000) + 'm' : ' · ' + r.km + 'km') : '';
+  const mm = chMass(r.m);
+  el.innerHTML = '<b>' + chEsc(r.n) + '<small style="display:inline;font-weight:700">' + chEsc(r.y || '') + dist + '</small></b>' +
+    '<small>' + chEsc(r.a) + '</small>' + (mm ? '<span class="m">오늘 미사 · ' + chEsc(mm) + '</span>' : '<span class="m">오늘 미사 시간은 사무실에 확인해 주세요</span>');
+  const row = document.createElement('div'); row.className = 'r';
+  const tel = document.createElement('button'); tel.type = 'button';
+  tel.textContent = r.p ? '📞 ' + r.p : '📞 전화';
+  if (r.tel) tel.onclick = () => { EV.send('phone_call'); try { location.href = 'tel:' + r.tel; } catch (e) {} };
+  else tel.disabled = true;
+  const map = document.createElement('a');
+  map.textContent = '🗺️ 지도'; map.href = 'https://map.kakao.com/link/search/' + encodeURIComponent((r.n || '') + ' 성당');
+  map.target = '_blank'; map.rel = 'noopener';
+  row.append(tel, map); el.append(row);
+  return el;
+}
+function chFill(box, msgEl, list, tail) {
+  box.innerHTML = '';
+  if (!list || !list.length) { msgEl.textContent = tail || '가까운 본당을 찾지 못했어요 · 🗺️ 지도에서 “성당”으로 찾아보세요.'; return; }
+  list.forEach(r => box.append(chItem(r)));
+  msgEl.textContent = '오늘 미사는 굿뉴스 본당 정보예요 · 성탄·판공 시간은 사무실에 한 번 더 확인해 주세요.';
+}
+function chNear() {
+  EV.send('church_search');
+  const box = $('chNearList'), msg = $('chNearMsg');
+  if (!navigator.geolocation) { msg.textContent = '이 브라우저에서는 위치를 받을 수 없어요 · 🗺️ 지도에서 찾아보세요.'; return; }
+  msg.textContent = '위치를 확인하는 중이에요…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    const la = pos.coords.latitude.toFixed(5), ln = pos.coords.longitude.toFixed(5);
+    msg.textContent = '가까운 본당을 찾는 중이에요…';
+    fetch('/api/near?lat=' + la + '&lng=' + ln).then(r => r.json()).then(j => {
+      if (!j || !j.ok) { msg.textContent = j && j.why === 'warming' ? '본당 목록을 준비하고 있어요 · 1분 뒤에 한 번 더 눌러 주세요. 그동안 🗺️ 지도에서 볼 수 있어요.' : '본당 목록을 받지 못했어요 · 🗺️ 지도에서 “성당”으로 찾아보세요.'; box.innerHTML = ''; return; }
+      chFill(box, msg, j.list);
+    }).catch(() => { msg.textContent = '본당 목록을 받지 못했어요 · 🗺️ 지도에서 “성당”으로 찾아보세요.'; });
+  }, err => {
+    msg.textContent = err && err.code === 1 ? '위치를 허용하지 않으셨네요 · 🗺️ 지도에서 “성당”으로 찾아보세요.' : '위치를 받지 못했어요 · 🗺️ 지도에서 “성당”으로 찾아보세요.';
+  }, { timeout: 9000, maximumAge: 600000 });
+}
+function chFind() {
+  const q = ($('chQ').value || '').trim(), box = $('chList'), msg = $('chMsg');
+  if (!q) { msg.textContent = '본당 이름이나 동네를 적어 주세요.'; return; }
+  EV.send('church_search');
+  msg.textContent = '찾는 중이에요…';
+  fetch('/api/near?q=' + encodeURIComponent(q)).then(r => r.json()).then(j => {
+    if (!j || !j.ok) { msg.textContent = '지금은 찾지 못했어요 · 잠시 뒤에 다시 해 보세요.'; box.innerHTML = ''; return; }
+    chFill(box, msg, j.list, '“' + q + '”로는 본당을 찾지 못했어요 · 동네 이름(예: 마포)으로도 해 보세요.');
+  }).catch(() => { msg.textContent = '지금은 찾지 못했어요 · 잠시 뒤에 다시 해 보세요.'; });
+}
+function chCall() {
+  const v = ($('chTel').value || '').trim(), d = v.replace(/[^0-9+]/g, '');
+  if (d.replace(/\D/g, '').length < 8) { $('chVisitMsg').textContent = '전화번호를 다시 확인해 주세요.'; return; }
+  EV.send('phone_call');
+  try { location.href = 'tel:' + d; } catch (e) {}
+}
+function chVisited() {
+  EV.send('visited_go');
+  $('chVisitMsg').textContent = '다녀오셨어요. 여기엔 아무것도 쌓이지 않아요 — 마음에만 남겨 두세요.';
 }
 $('lineChip').onclick = () => { SND.click(1100); lineOpen(); };
 $('lineOv').addEventListener('pointerdown', e => { if (e.target === $('lineOv')) lineClose(); });
@@ -4158,17 +4416,28 @@ $('lnX').onclick = () => { SND.click(900); lineClose(); };
 $('ngFirst').onclick = () => { EV.send('guide_open'); guideOpen('firstGuide'); };
 $('restFirst').onclick = () => { SND.click(1000); closeSheets(); EV.send('guide_open'); guideOpen('firstGuide'); };
 $('restConfess').onclick = () => { SND.click(1000); closeSheets(); EV.send('guide_open'); guideOpen('confessGuide'); };
-$('restMap').onclick = () => { SND.click(1000); closeSheets(); kakaoMapSearch(); };
+$('restMap').onclick = () => { SND.click(1000); closeSheets(); EV.send('guide_open'); guideOpen('churchGuide'); };
 $('fgX').onclick = () => guideClose('firstGuide');
 $('cgX').onclick = () => guideClose('confessGuide');
 $('fgConfess').onclick = () => { EV.send('guide_open'); guideSwap('firstGuide', 'confessGuide'); };
 $('cgFirst').onclick = () => { EV.send('guide_open'); guideSwap('confessGuide', 'firstGuide'); };
-$('fgMap').onclick = kakaoMapSearch; $('cgMap').onclick = kakaoMapSearch;
+$('fgMap').onclick = () => { EV.send('guide_open'); guideSwap('firstGuide', 'churchGuide'); };
+$('cgMap').onclick = () => { EV.send('guide_open'); guideSwap('confessGuide', 'churchGuide'); };
+$('chX').onclick = () => guideClose('churchGuide');
+$('chNear').onclick = () => { SND.click(1100); chNear(); };
+$('chMap2').onclick = () => { SND.click(1100); kakaoMapSearch(); };
+$('chGo').onclick = () => { SND.click(1100); chFind(); };
+$('chQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); chFind(); } });
+$('chCall').onclick = chCall;
+$('chVisited').onclick = chVisited;
+$('chConfess').onclick = () => { EV.send('guide_open'); guideSwap('churchGuide', 'confessGuide'); };
+$('chFirst2').onclick = () => { EV.send('guide_open'); guideSwap('churchGuide', 'firstGuide'); };
+$('churchGuide').addEventListener('pointerdown', e => { if (e.target === $('churchGuide')) guideClose('churchGuide'); });
 $('cardLink').onclick = shareSite;
 ['firstGuide', 'confessGuide'].forEach(id => { const el = $(id); el.addEventListener('pointerdown', e => { if (e.target === el) guideClose(id); }); });
 addEventListener('keydown', e => {   // ESC: 맨 위 창 하나만 닫기
   if (e.key !== 'Escape' || (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName))) return;
-  for (const id of ['confessGuide', 'firstGuide']) if (!$(id).classList.contains('hide')) return guideClose(id);
+  for (const id of ['confessGuide', 'firstGuide', 'churchGuide']) if (!$(id).classList.contains('hide')) return guideClose(id);
   if (!$('lineOv').classList.contains('hide')) lineClose();
 });
 /* 어제(또는 며칠 전) 켠 초 — 이 기기에만 남은 날짜·지향 한 줄 */
@@ -4207,6 +4476,10 @@ document.querySelectorAll('.musMode button').forEach(b => b.onclick = () => { if
   toast(b.dataset.m === 'list' ? '🎼 성가를 차례로 들려드려요' : '🧭 머무는 곳에 맞는 음악으로 바뀌어요'); });
 $('musPrev').onclick = () => { SND.music.prev(); SND.click(900); musicUI(); }; $('musNext').onclick = () => { SND.music.next(); SND.click(900); musicUI(); };
 $('musRep').onclick = () => { SND.music.toggleRep(); musicUI(); }; $('musShuf').onclick = () => { SND.music.toggleShuf(); musicUI(); };
+let creditFrom = '';
+$('musCredit').onclick = e => { e.preventDefault(); SND.click(1000); creditFrom = 'musicPanel'; openSheet('creditSheet'); };
+$('creditBtn').onclick = () => { SND.click(1000); creditFrom = 'settings'; openSheet('creditSheet'); };
+$('creditX').onclick = () => { closeSheets(); if (creditFrom) openSheet(creditFrom); };   // 보던 패널로 돌아간다
 $('waitNext').onclick = () => { SND.init(); if (!SND.music.on) SND.music.setOn(true); SND.music.next(); musicUI(); };
 window.onMusic = () => { if (!$('musicPanel').classList.contains('hide') || !$('wait').classList.contains('hide')) musicUI(); };
 $('musBtn').onclick = () => { SND.init(); musicUI(); openSheet('musicPanel'); if (!store.get('sndTip', false)) { store.set('sndTip', true); setTimeout(() => toast('🔊 소리가 안 나면 아이폰 옆 무음 스위치를 풀어 주세요', 3600), 500); } };

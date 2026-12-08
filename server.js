@@ -1,6 +1,7 @@
 'use strict';
 // 온라인 성당 실시간 서버 - Node 내장 모듈만 사용 (npm install 불필요)
 const http = require('http');
+const https = require('https');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -113,6 +114,35 @@ const server = http.createServer((req, res) => {
     fs.readFile(path.join(__dirname, 'og.jpg'), (err, buf) => {
       if (err) { res.writeHead(404, headers); return res.end('not found'); }
       res.writeHead(200, { ...headers, 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' }); res.end(buf); });
+  } else if (url.startsWith('/media/')) {   // v41: 성가 음원 (Range 206 — iOS 스트리밍·탐색에 필요)
+    const name = decodeURIComponent(url.slice(7));
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.(m4a|mp3|aac)$/.test(name) || name.includes('..')) {
+      res.writeHead(404, headers); return res.end('not found');
+    }
+    const fp = path.join(__dirname, 'media', name);
+    fs.stat(fp, (err, st) => {
+      if (err || !st.isFile()) { res.writeHead(404, headers); return res.end('not found'); }
+      const h = { ...headers, 'Content-Type': 'audio/mp4', 'Accept-Ranges': 'bytes',
+                  'Cache-Control': 'public, max-age=604800, immutable' };
+      const m = /^bytes=(\d*)-(\d*)$/.exec((req.headers.range || '').trim());
+      if (m && (m[1] || m[2])) {
+        let start, end;
+        if (m[1] === '') { start = Math.max(0, st.size - Number(m[2])); end = st.size - 1; }   // 'bytes=-500' (끝에서 500바이트)
+        else { start = Number(m[1]); end = m[2] === '' ? st.size - 1 : Math.min(Number(m[2]), st.size - 1); }
+        if (!Number.isFinite(start) || !Number.isFinite(end) || start >= st.size || end < start) {
+          res.writeHead(416, { ...h, 'Content-Range': `bytes */${st.size}` }); return res.end();
+        }
+        res.writeHead(206, { ...h, 'Content-Range': `bytes ${start}-${end}/${st.size}`,
+                             'Content-Length': end - start + 1 });
+        if (req.method === 'HEAD') return res.end();
+        return fs.createReadStream(fp, { start, end }).pipe(res);
+      }
+      res.writeHead(200, { ...h, 'Content-Length': st.size });
+      if (req.method === 'HEAD') return res.end();
+      fs.createReadStream(fp).pipe(res);
+    });
+  } else if (url === '/api/near') {   // v41: 내 주변 본당 (굿뉴스 본당 목록을 서버가 받아 가까운 순으로 5곳)
+    nearParishes(req, res, headers);
   } else if (url.startsWith('/assets/')) {   // v35: 바티칸 성 베드로 대성당 사진 등 정적 파일 (한 번 받으면 오래 캐시)
     const name = url.slice(8);
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]*\.(jpg|jpeg|png|webp|svg)$/.test(name) || name.includes('..')) { res.writeHead(404, headers); return res.end('not found'); }
@@ -139,6 +169,90 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, headers); res.end('ok');
   } else { res.writeHead(404, headers); res.end('not found'); }
 });
+
+// ---------- v41: 내 주변 본당 (굿뉴스 본당 목록을 12시간에 한 번 받아 둔다) ----------
+// 본당 이름·주소·전화·오늘 미사 시간은 굿뉴스(천주교 서울대교구, catholicapi.catholic.or.kr)가 공표한 공개 목록이다.
+// 방문자의 좌표는 우리 서버 메모리에서 거리를 재는 데만 쓰고, 파일에도 로그에도 남기지 않는다.
+const PARISH = { list: null, at: 0, busy: false };
+const PARISH_GYOS = ['11', '12', '13', '14', '15', '16', '17', '21', '22', '23', '24', '25', '31', '32', '33', '41'];
+const PARISH_TTL = 12 * 60 * 60 * 1000;
+
+function parishPost(body, cb) {   // 본당 목록 API 한 번 호출 (POST 폼)
+  const data = new URLSearchParams(body).toString();
+  let req;
+  try {
+    req = https.request({
+      hostname: 'catholicapi.catholic.or.kr', path: '/app/parish/getParishList.asp', method: 'POST', timeout: 25000,
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(data),
+                 'User-Agent': 'online-sungdang/1.0 (parish finder)', 'Accept': 'application/json' },
+    }, r => {
+      let buf = '';
+      r.setEncoding('utf8');
+      r.on('data', d => { if (buf.length < 2e6) buf += d; });
+      r.on('end', () => { try { cb(null, JSON.parse(buf)); } catch (e) { cb(e); } });
+    });
+  } catch (e) { return cb(e); }
+  req.on('timeout', () => req.destroy(new Error('timeout')));
+  req.on('error', cb);
+  req.write(data); req.end();
+}
+
+function parishWarm() {   // 교구별로 나눠 받아 합친다 (한 번에 다 받으면 60초, 나눠 받으면 10초 남짓)
+  if (PARISH.busy) return;
+  PARISH.busy = true;
+  const all = [];
+  let left = PARISH_GYOS.length, failed = 0;
+  const done = () => {
+    if (--left > 0) return;
+    PARISH.busy = false;
+    if (all.length < 200) { console.error('본당 목록을 받지 못했습니다 (실패 ' + failed + ')'); return; }
+    PARISH.list = all; PARISH.at = Date.now();
+    console.log('본당 목록 준비 완료: ' + all.length + '곳');
+  };
+  for (const g of PARISH_GYOS) parishPost({ gyoCode: g, localCode: '', giguCode: '', keyword: '', PAGE: '1', P_SIZE: '500', app: 'goodnews' }, (err, json) => {
+    if (err || !json || !Array.isArray(json.BOARDLIST)) { failed++; return done(); }
+    for (const r of json.BOARDLIST) {
+      const la = +r.lat, ln = +r.lng;
+      if (!Number.isFinite(la) || !Number.isFinite(ln) || !la || !ln) continue;
+      all.push({ n: r.TITLE || '', a: r.addr || '', p: r.phone || '', m: r.missatime || '', y: r.gyoguname || '', la, ln });
+    }
+    done();
+  });
+}
+function parishMaybeWarm() { if (!PARISH.list || Date.now() - PARISH.at > PARISH_TTL) parishWarm(); }
+
+function telOf(p) {   // '02-425-2206~7' 같은 표기를 tel: 로 쓸 수 있게 첫 번호만
+  const first = String(p || '').split(/[~,]/)[0];
+  const d = first.replace(/[^0-9]/g, '');
+  return d.length >= 8 && d.length <= 12 ? d : '';
+}
+function nearKm(a, b, c, d) {
+  const R = 6371, rad = x => x * Math.PI / 180;
+  const dLa = rad(c - a), dLo = rad(d - b);
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function parishOut(r, km) {
+  return { n: r.n, a: r.a, p: r.p, tel: telOf(r.p), m: r.m, y: r.y, la: r.la, ln: r.ln, km: km == null ? null : Math.round(km * 10) / 10 };
+}
+
+function nearParishes(req, res, headers) {
+  const q = new URLSearchParams((req.url.split('?')[1] || ''));
+  const send = obj => { res.writeHead(200, { ...headers, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
+  const kw = (q.get('q') || '').trim().slice(0, 24);
+  if (kw) {   // 이름·동네로 직접 찾기 (사용자가 아는 본당 이름이 있을 때)
+    return parishPost({ gyoCode: '', localCode: '', giguCode: '', keyword: kw, PAGE: '1', P_SIZE: '8', app: 'goodnews' }, (err, json) => {
+      if (err || !json || !Array.isArray(json.BOARDLIST)) return send({ ok: false, why: 'api' });
+      send({ ok: true, list: json.BOARDLIST.filter(r => +r.lat && +r.lng).map(r => parishOut({ n: r.TITLE || '', a: r.addr || '', p: r.phone || '', m: r.missatime || '', y: r.gyoguname || '', la: +r.lat, ln: +r.lng })).slice(0, 8) });
+    });
+  }
+  const la = +q.get('lat'), ln = +q.get('lng');
+  if (!Number.isFinite(la) || !Number.isFinite(ln) || Math.abs(la) > 90 || Math.abs(ln) > 180) return send({ ok: false, why: 'pos' });
+  if (!PARISH.list) { parishMaybeWarm(); return send({ ok: false, why: 'warming' }); }
+  parishMaybeWarm();   // 오래됐으면 뒤에서 새로 받아 둔다 (지금 응답은 있는 목록으로)
+  const near = PARISH.list.map(r => ({ r, km: nearKm(la, ln, r.la, r.ln) })).sort((x, y) => x.km - y.km).slice(0, 5);
+  send({ ok: true, list: near.map(o => parishOut(o.r, o.km)), total: PARISH.list.length, at: PARISH.at });
+}
 
 // ---------- Steve 전용 통계 (/api/stats) ----------
 function statsKeyOk(k) {
@@ -1233,6 +1347,7 @@ for (const sig of ['SIGTERM', 'SIGINT']) { try { process.on(sig, () => { saveSta
 
 server.listen(CONFIG.port, () => {
   console.log(`온라인 성당 서버 시작: http://localhost:${CONFIG.port}  (전체 ${CONFIG.maxTotal}명, 주소당 ${CONFIG.maxPerIp}연결)`);
+  parishWarm();   // v41: 내 주변 본당 목록을 미리 받아 둔다 (화면 요청이 오면 바로 대답하게)
   if (NPC_ON) { const r = ROOM_BY_ID.get('peter'); if (r) fillNpcs(r, Infinity, Infinity);
     console.log(`빛의 성당에 머무는 순례자 ${localNpcs(ROOM_BY_ID.get('peter')).length}명 · 한국 시간 ${npcBandNow().label} 목표 ${npcTargetNow()}명 (사람이 들어오면 비켜 줍니다)`); }
 });

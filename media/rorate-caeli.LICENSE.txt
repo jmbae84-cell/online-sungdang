@@ -1,0 +1,10 @@
+Rorate Caeli (그레고리오 성가) — Inritter (Wikimedia Commons)
+원본: https://commons.wikimedia.org/wiki/File:Rorate_Caeli_~_Gregorian_Chant.ogg
+라이선스: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+
+이 사이트가 쓰는 rorate-caeli.m4a 는 위 원본(ogg, Vorbis)을 AAC-LC 44.1kHz 스테레오로
+변환하고 음량을 -18 LUFS 로 맞춘 2차적저작물입니다.
+따라서 **이 오디오 파일 하나는 CC BY-SA 4.0 으로 제공됩니다.**
+(사이트의 다른 소스 코드·이미지·다른 음원에는 이 조건이 적용되지 않습니다.)
+
+This audio file (media/rorate-caeli.m4a) is licensed under CC BY-SA 4.0.
