@@ -4230,8 +4230,8 @@ $('vKeep').onclick = () => { SND.click(1100); $('vMain').classList.add('hide'); 
 $('vCard').onclick = () => { const v = S.verse; verseClose(); setTimeout(() => makeCard(v), 320); };   // v39: 닫는 사이 S.verse 가 바뀌어도 누른 그 말씀으로
 $('vCopy').onclick = copyVerse;
 setInterval(() => { const pl = PLACES.find(q => q.n.indexOf('봉헌초') >= 0); if (!pl || !pl.el || !S.room) return; const n = [...people.values()].filter(q => q.lit).length + EMBERS.length;
-  const td = S.candlesToday || 0, by = Object.entries(S.candlesBy || {}).filter(e => INT[e[0]] && e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => `${INT[k][1]} ${v}`).join(' · ');
-  const t = (n ? `🕯️ 봉헌초 · 지금 ${n}개 타는 중${td > n ? ` · 오늘 ${td}개` : ''}` : td ? `🕯️ 봉헌초 · 오늘 ${td}개 켜졌어요` : '🕯️ 봉헌초') + (by ? `\n${by}` : ''); if (pl.el.firstChild.textContent !== t) { pl.el.firstChild.textContent = t; pl.w = 0; pl.el.style.whiteSpace = 'pre-line'; pl.el.style.textAlign = 'center'; } }, 1000);
+  const by = Object.entries(S.candlesBy || {}).filter(e => INT[e[0]] && e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(e => INT[e[0]][1]).join(' · ');   // v41: 개수는 화면에 내보내지 않는다 — 마음의 이름만
+  const t = '🕯️ 봉헌초' + (by ? `\n${by}` : ''); if (pl.el.firstChild.textContent !== t) { pl.el.firstChild.textContent = t; pl.w = 0; pl.el.style.whiteSpace = 'pre-line'; pl.el.style.textAlign = 'center'; } }, 1000);
 // 오늘의 빛 카드: 지금 장면 + 성당 이름·날짜·머문 시간·켠 촛불 (서버로 보내지 않고 이 기기에서만 만듦)
 function makeCard(v) { closeSheets(); SND.init(); const P = me(); if (!P) return;
   // v39: 말씀을 이미 열어 둔 상태면 '오늘의 빛 카드'에도 그 말씀을 함께 담는다 (안 열었으면 빛 카드만)
@@ -4856,12 +4856,12 @@ function closeCandle() { $('caTogether').classList.add('hide'); animIn($('candle
 const INT = { thanks: ['🙏', '감사'], heal: ['💧', '치유'], repose: ['🕊️', '위령'], family: ['🏠', '가족'], self: ['🤍', '나를 위해'] };   // 촛불 지향 (서버도 이 다섯 개만 받음)
 /* v34: 지금 함께 타는 촛불들의 지향 — 채팅 없이도 누군가와 함께 기도하고 있다는 온기 */
 function candleShort() { const by = Object.entries(S.candlesBy || {}).filter(e => INT[e[0]] && e[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  return by.map(([k, v]) => `${INT[k][1]} ${v}`).join(' · '); }
+  return by.map(e => INT[e[0]][1]).join(' · '); }   // v41: 지향 이름만 (숫자 없이)
 function candleTotal() { return Object.values(S.candlesBy || {}).reduce((a, b) => a + (+b || 0), 0); }
 function candleLit() { return [...people.values()].filter(p => p.lit).length + EMBERS.length; }
 function caTogether(show) { const el = $('caTogether'); if (!el) return; const by = candleShort(), n = candleTotal() || candleLit();
   if (!show || !n) { el.classList.add('hide'); return; }
-  el.textContent = `지금 ${n}개의 촛불이 함께 타고 있어요${by ? ` · ${by}` : ''}`; el.classList.remove('hide'); }
+  el.textContent = `지금 함께 타는 촛불이 있어요${by ? ` · ${by}` : ''}`; el.classList.remove('hide'); }   // v41: 개수 대신 함께 타고 있다는 것만
 setInterval(() => { if (!$('candleOv').classList.contains('hide') && CA.step === 3) caTogether(true); }, 6000);
 function sendCandle() { send({ t: 'candle', it: CA.intent || '' }); }
 document.querySelectorAll('#caInt button').forEach(b => b.onclick = e => { e.stopPropagation(); SND.click(1100); const on = CA.intent !== b.dataset.it; CA.intent = on ? b.dataset.it : '';
