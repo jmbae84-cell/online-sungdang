@@ -141,11 +141,10 @@ body.joyL #joy{left:14px;right:auto}   /* 메뉴에서 왼손 모드 */
 #h2Cap button{width:37px;height:40px;border-radius:99px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);position:relative}
 #h2Cap button svg{width:21px;height:21px}#h2Cap button:active{background:rgba(255,255,255,.14)}
 #h2Cap .hd{font-size:11.5px;font-weight:900;letter-spacing:-.02em}#h2Cap .hd.on{color:#2b1844;background:#e8c77a}
-#h2Cap small{position:absolute;top:44px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:800;white-space:nowrap;color:#fff;background:rgba(24,20,40,.78);padding:1px 6px;border-radius:8px;opacity:0;transition:opacity .4s;pointer-events:none}
-#h2Cap.lab small{opacity:1}
+/* v40: 캡슐 아이콘 아래 이름표(#h2Cap small)를 없앴다 — y44 에서 '축복 행진' 배지(y56)와 여백 0px 로 겹쳤다. 첫 안내는 토스트 한 줄로 대신한다 */
 #h2Cap button.dot::after{content:'';position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:#ff8fb8}
 #paradeBtn{position:absolute;right:12px;top:calc(62px + var(--st));height:32px;padding:0 6px 0 12px;border-radius:99px;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;white-space:nowrap;z-index:8}
-#paradeBtn i{font-style:normal;min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:rgba(232,199,122,.9);color:#2b1844;font-size:12px;font-weight:900;display:grid;place-items:center}
+#paradeBtn i{display:none}   /* v40: 대기 인원 숫자 배지는 화면에 내보내지 않는다 (대표 지시: 인원 표기 제거) */
 #paradeBtn.on{background:#e8c77a!important;color:#2b1844}
 #h2Pills{position:absolute;left:12px;right:12px;bottom:calc(76px + var(--sb));display:grid;grid-template-columns:repeat(3,1fr);gap:6px;z-index:8}
 #h2Pills button{height:34px;border-radius:99px;font-size:13px;font-weight:800;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--ink)}
@@ -166,6 +165,8 @@ body.joyL #joy{left:14px;right:auto}   /* 메뉴에서 왼손 모드 */
 #firstTip,#cookie,#ringBar{top:calc(140px + var(--st))!important}#inviteDlg{top:calc(196px + var(--st))!important}#ckChip{top:calc(104px + var(--st))!important;width:44px!important;height:44px!important}
 #hud .sheet{bottom:calc(116px + var(--sb))!important;max-height:calc(100% - 252px - var(--sb) - var(--st))!important;overflow:auto;overscroll-behavior:contain}
 #hud.sheetUp #h2Pills{opacity:.0;pointer-events:none}
+#hud.sheetUp #joy,#hud.sheetUp #actBtn{opacity:0!important;pointer-events:none!important}   /* v40: 시트를 열면 조이스틱·인사 버튼도 숨긴다 (시트 위로 남아 글자를 덮던 겹침) */
+#hud.tipUp #joy,#hud.tipUp #actBtn{opacity:0!important;pointer-events:none!important}   /* v40: 첫 안내 카드가 떠 있는 동안은 조작 버튼을 숨긴다 */
 #chatFab{top:auto!important;bottom:calc(214px + var(--sb))!important;left:12px;right:auto!important}   /* v28: 조이스틱 위로 */
 body.joyL #chatFab{bottom:calc(248px + var(--sb))!important}   /* v29: 조이스틱이 왼쪽으로 오면 대화 버튼은 그 위로 */
 
@@ -631,7 +632,7 @@ body.joyL #h2Pills{left:auto;right:14px;justify-content:flex-end}
   background:linear-gradient(160deg,#fbe8ba,#e2b569)!important;color:#3a2a12!important;font-size:16px;font-weight:900;
   box-shadow:0 12px 26px rgba(198,148,68,.36),inset 0 1px 0 rgba(255,255,255,.75)}
 #nameGate #nameSkip{width:100%;margin:0;padding:9px;font-size:13px;font-weight:800;color:#7d7088!important}
-#nameGate .ng small{color:#a093ab;font-size:10.5px;line-height:1.5}
+#nameGate .ng small{display:block;color:#a093ab;font-size:10.5px;line-height:1.5;margin:2px 0 8px}   /* v40: 아래 '성당이 처음이신가요' 버튼과 붙어 보이던 것을 띄운다 */
 .vcCredit{position:relative;z-index:2;margin:9px 0 2px;font-size:8.5px;letter-spacing:.03em;color:rgba(255,248,236,.42);text-align:center}
 @media (min-width:760px){#nameGate .ng{max-width:470px}#nameGate{padding-bottom:calc(22px + var(--sb))}}
 /* ---- 로딩: 성 베드로 대성당 돔 천장 실제 사진 ---- */
@@ -699,7 +700,7 @@ body.joyL #h2Pills{left:auto;right:14px;justify-content:flex-end}
 .gbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .gbtns button{flex:1 1 44%;min-height:46px;padding:10px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.09);color:var(--ink);font-size:13px;font-weight:800;word-break:keep-all}
 .gbtns button:only-child{flex:1 1 100%}
-#ngFirst{width:100%;margin:4px 0 0;padding:9px;border-radius:99px;font-size:12.5px;font-weight:800;color:#8a7c96;background:transparent;border:1px dashed rgba(120,100,140,.4)}
+#ngFirst{width:100%;margin:10px 0 0;padding:9px;border-radius:99px;font-size:12.5px;font-weight:800;color:#8a7c96;background:transparent;border:1px dashed rgba(120,100,140,.4)}
 .srow{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:8px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);font-size:13.5px;font-weight:800;color:var(--ink);text-align:left}
 .srow small{font-size:11.5px;font-weight:700;color:var(--ink3);flex:none;margin-left:8px}
 </style>
@@ -835,7 +836,7 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
     <p class="sub">기도하고, 커피 한 잔 내리고, 정원을 걸어요.<br>말없이, 같은 자리에 머무는 사람들과 함께.</p>
   </div>
   <div class="panel glass">
-    <div class="ph"><b>빛의 성당</b><span id="totalNow">지금 0명 머무는 중</span></div>
+    <div class="ph"><b>빛의 성당</b><span id="totalNow">잠깐 쉬어가는 곳</span></div>
     <div id="roomList"></div>
     <p class="fine">모두 같은 성당 하나에 함께 머물러요. 사람이 아주 많아지면 같은 모습의 성당이 저절로 하나 더 열려요.<br>이곳은 기도를 돕는 쉼터이며, 미사나 성사를 대신하지 않습니다.</p>
   </div>
@@ -844,12 +845,12 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
 <section id="hud" class="hide">
   <!-- v24: 새 HUD (좌상단 문의·인원·위치 / 우상단 캡슐 6 / 축복 행진 / 퀵필 3 / 메인 독 5) -->
   <div id="h2L"><button id="askBtn" class="h2c glass" aria-label="문의·메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6.2L20.5 7"/></svg></button>
-    <div class="h2bs"><span id="liveB" class="h2b glass"><i></i><b id="liveN">1</b>명</span><button id="locB" class="h2b glass" aria-label="바로 가기">⛪ 대성전</button></div></div>
+    <div class="h2bs"><button id="locB" class="h2b glass" aria-label="바로 가기">⛪ 대성전</button></div></div>
   <div id="h2Cap" class="glass">
-    <button data-k="view" aria-label="시점"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><small>시점</small></button><button data-k="snd" aria-label="소리"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><small>소리</small></button><button data-k="hd" aria-label="고화질" class="hd">HD<small>화질</small></button><button data-k="ward" aria-label="옷장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5a2 2 0 1 1 2-2"/><path d="M12 6.5v1.2L3.5 14.2a1.4 1.4 0 0 0 .9 2.5h15.2a1.4 1.4 0 0 0 .9-2.5L12 7.7"/></svg><small>옷장</small></button><button data-k="mine" aria-label="내 초"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c1.6 2 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.7-2.2 2.3-4.2z"/><rect x="9" y="10.5" width="6" height="10.5" rx="1.4"/></svg><small>내 초</small></button></div>
+    <button data-k="view" aria-label="시점"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button data-k="snd" aria-label="소리"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button><button data-k="hd" aria-label="고화질" class="hd">HD</button><button data-k="ward" aria-label="옷장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5a2 2 0 1 1 2-2"/><path d="M12 6.5v1.2L3.5 14.2a1.4 1.4 0 0 0 .9 2.5h15.2a1.4 1.4 0 0 0 .9-2.5L12 7.7"/></svg></button><button data-k="mine" aria-label="내 초"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c1.6 2 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.7-2.2 2.3-4.2z"/><rect x="9" y="10.5" width="6" height="10.5" rx="1.4"/></svg></button></div>
   <button id="paradeBtn" class="glass hide"><span>💒 축복 행진</span><i id="paradeN">0</i></button>
   <div id="joy" aria-label="걷기 조이스틱"><div id="joyKnob"></div></div>
-  <div id="h2Pills"><button id="giftPill" class="glass"><i class="dt" style="background:#e8c77a"></i>성탄 선물</button><button id="sledPill" class="glass"><i class="dt" style="background:#9fe0ff"></i>얼음 썰매</button><button id="dartPill" class="glass"><i class="dt" style="background:#ff8fa3"></i>풍선 다트</button></div>
+  <div id="h2Pills" class="hide"><button id="giftPill" class="glass"><i class="dt" style="background:#e8c77a"></i>성탄 선물</button><button id="sledPill" class="glass"><i class="dt" style="background:#9fe0ff"></i>얼음 썰매</button><button id="dartPill" class="glass"><i class="dt" style="background:#ff8fa3"></i>풍선 다트</button></div>
   <button id="balPill" class="glass hide" aria-label="풍선 인형 들기·내려놓기"><i class="dt" style="background:#ffb3c8"></i>인형 내려놓기</button>
   <div id="h2Dock" class="glass"><button id="dkCandle" class="hot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c1.6 2 2.3 3.1 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.1.7-2.2 2.3-4.2z"/><rect x="9" y="10.5" width="6" height="10.5" rx="1.4"/></svg><span>초 켜기</span></button><button id="dkPray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-1 1.6-2.3 4-2.3 6.6v5.2L6.4 18a1.6 1.6 0 0 0 1.2 2.7H12"/><path d="M12 3c1 1.6 2.3 4 2.3 6.6v5.2l3.3 3.2a1.6 1.6 0 0 1-1.2 2.7H12"/></svg><span>기도</span></button><button id="dkWord"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4.2 9.5 4.2 12 5.8c2.5-1.6 5.5-1.6 8-.3V19c-2.5-1.3-5.5-1.3-8 .3-2.5-1.6-5.5-1.6-8-.3z"/><path d="M12 5.8V19.3"/></svg><span>말씀</span></button><button id="dkTrash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/></svg><span>걱정비움</span></button><button id="dkScene"><span class="dsw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v4M10.3 4.2h3.4"/><path d="M5 21V12l7-5.5 7 5.5v9"/><path d="M10 21v-4.5a2 2 0 0 1 4 0V21"/><path d="M3 21h18"/></svg></span><span id="dkSceneL">성당/광장</span></button></div>
   <div id="sledUI" class="hide"><div id="sdStar" class="glass"><span class="w" id="sdWaveEl">W1</span><span class="st">⭐<b id="sdN">0</b><em>/18</em></span><span class="cb hide" id="sdCombo">x2</span><span class="sc" id="sdScore">0</span><span class="bs" id="sdBest">최고 0</span></div><button id="sdOff" class="glass">내리기</button>
@@ -874,7 +875,7 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
   <div id="praySheet" class="sheet glass hide"><h3>기도 <button class="shX">닫기</button></h3>
     <div class="tiles"><button class="tile" data-p="hands"><span class="ti"><svg viewBox="0 0 32 32"><use href="#i-hands"/></svg></span>손 모으기</button><button class="tile" data-p="rosary"><span class="ti"><svg viewBox="0 0 32 32"><use href="#i-rosary"/></svg></span>묵주</button><button class="tile" data-p="sit"><span class="ti"><svg viewBox="0 0 32 32"><use href="#i-chair"/></svg></span>앉아서 쉬기</button><button class="tile" data-p="kneel"><span class="ti"><svg viewBox="0 0 32 32"><use href="#i-kneel"/></svg></span>무릎 꿇기</button><button class="tile" data-p="together"><span class="ti"><svg viewBox="0 0 32 32"><use href="#i-dove"/></svg></span>함께 바치기</button><button class="tile" data-p="confess"><span class="ti"><svg viewBox="0 0 32 32"><use href="#i-heart"/></svg></span>마음 고백소</button><button class="tile" data-p="quiet"><span class="ti"><svg viewBox="0 0 32 32"><use href="#i-moon"/></svg></span>고요히 쉬기</button></div></div>
   <div class="top">
-    <button class="ttl glass" id="ttlBtn" style="text-align:left;pointer-events:auto"><b id="roomName">성당</b><span class="sub"><span id="roomCount">1명 머무는 중</span><span class="chg"> · 바꾸기</span></span></button>
+    <button class="ttl glass" id="ttlBtn" style="text-align:left;pointer-events:auto"><b id="roomName">성당</b><span class="sub"><span class="chg">바꾸기</span></span></button>
     <div class="topR"><button class="chip glass" id="soundBtn" aria-label="소리 켜기"></button>
     <button class="chip glass" id="musBtn" aria-label="음악"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
     <button class="chip glass" id="setBtn" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
@@ -1269,6 +1270,13 @@ function toast(msg, ms = 2400, soft) { if (soft && (ovUp() || dlgUp())) return; 
   const t = $('toast'); t.textContent = msg; t.classList.toggle('mid', ovUp()); t.dataset.base = 'translateX(-50%)'; animIn(t, { o: 0, y: -8 }, { o: 1, y: 0 }, .35, 'back');
   { const h = $('hint'); if (h && +getComputedStyle(h).opacity > 0) h.style.opacity = 0; }
   clearTimeout(toastT); toastT = setTimeout(() => animIn(t, { o: 1, y: 0 }, { o: 0, y: -6 }, .4), ms); }
+/* v40: 안내를 겹치지 않게 순서대로 — 지금 창(시트·카드)이 떠 있으면 비켜서 기다린다 */
+const CUE = { q: [], t: 0 };
+function cueAt(ms, fn, gap) { CUE.q.push({ fn, gap: gap || 0 }); if (!CUE.t) CUE.t = setTimeout(cueStep, ms || 0); }
+function cueStep() { CUE.t = 0; const job = CUE.q.shift(); if (!job) return;
+  if (dlgUp() || ovUp() || $('hud').classList.contains('tipUp')) { CUE.q.unshift(job); CUE.t = setTimeout(cueStep, 500); return; }
+  try { job.fn(); } catch (e) {}
+  if (CUE.q.length) CUE.t = setTimeout(cueStep, job.gap); }
 
 /* ============ 2. 3D 엔진 (WebGL 직접 구현: Three.js 역할) ============ */
 const cv = $('c');
@@ -2241,6 +2249,7 @@ function drawPilgrim(P, draw) {
 const CAM = { yaw: 0, pitch: .32, dist: 10.5, tx: 0, ty: 4, tz: 10, eye: [0, 8, 40], fov: 59 * Math.PI / 180, cine: true };
 // 기본 3/4 구도: 낮은 고도각 + 사람보다 조금 위를 바라봄 → 화면 위쪽 약 1/3에 하늘·종탑·십자가가 들어옴
 const CAM_P = -.1, CAM_D = 12, CAM_UP = 2.6;
+const ENTRY_P = .45, ENTRY_D = 18;   // v40: 입장 첫 시점 — 탑뷰(1.0rad·30m) 대신 눈높이 가까이에서 시작해 2.2초에 내려온다
 let VP = M4.id(), VIEW = M4.id(), ASP = 1;
 const insideB = (x, z, m = 0) => x > BLD.x0 - m && x < BLD.x1 + m && z > BLD.z0 - m && z < BLD.z1 + m;
 const ceilIn = x => 14.4 + 3.2 * Math.max(0, 1 - (x / 13.6) * (x / 13.6));   // 성당 안 아치 천장 높이 (카메라가 천장을 뚫지 않게)
@@ -2253,7 +2262,7 @@ const nearDoorView = (e, t) => Math.abs(t[2] - BLD.z1) < 3.4 && doorView(e, t);
 const PILLARS = [-11.8, -7.9, -4, 4, 7.9, 11.8];   // 정면 기둥 (z 10.75)
 const pillarHit = e => e[1] < 14.2 && Math.abs(e[2] - 10.75) < .85 && PILLARS.some(x => Math.abs(e[0] - x) < .9);
 // v27: 성당 안 카메라 — 벽·기둥·고백소·제대 뒤쪽에 끼지 않는 자리인지 보고, 끼면 거리만 줄인다 (예전엔 거리를 줄이며 머리 위로 솟아 바닥만 보였다)
-const CAM_IN_D = 8.4, CAM_IN_P0 = 0, CAM_IN_P1 = .7;   // 성당 안 기본 거리 · 고도각 범위
+const CAM_IN_D = 8.4, CAM_IN_P0 = -.1, CAM_IN_P1 = .5;   // v40: 성당 안 기본 거리 · 고도각 범위 — 상한을 40°→29°로 낮춰 아치 천장이 화면에 남게 (예전 .7 은 바닥만 보였다)
 const camInFree = (x, y, z) => {
   if (Math.abs(x) > 13.2 || z < -14.9) return false;
   if (z > 9.6 && (Math.abs(x) > 2.5 || z > 12.5)) return false;          // 문 통로 밖으로는 못 나감
@@ -2983,7 +2992,7 @@ async function loadRooms() { if (S.offline || S.rt) { renderRooms(DEMO_ROOMS); r
   try { const r = await fetch(SERVER_HTTP + '/api/rooms', { cache: 'no-store' }); if (!r.ok) throw 0; const j = await r.json(); renderRooms(j.rooms); return j.rooms; } catch (e) { S.offline = true; renderRooms(DEMO_ROOMS); return DEMO_ROOMS; } }
 function renderRooms(list) {
   const box = $('roomList'), first = !box.children.length; box.innerHTML = ''; const total = list.reduce((a, r) => a + r.count, 0);
-  $('totalNow').textContent = S.rt ? '함께 접속 · 가득 차면 다음 성당이 열려요' : S.offline ? '미리보기 · 혼자 둘러보기' : `지금 ${total}명 머무는 중`;
+  $('totalNow').textContent = S.rt ? '함께 접속하는 곳' : S.offline ? '미리보기 · 혼자 둘러보기' : '잠깐 쉬어가는 곳';   // v40: 인원수 표기 제거
   const best = [...list].filter(r => r.count < r.cap * .9).sort((a, b) => b.count - a.count)[0];   // 사람이 적을 때 흩어지지 않게: 자리가 남은 곳 중 사람이 가장 많은 성당
   list.forEach((r, i) => { const m = roomMeta(r), b = document.createElement('button'); b.className = 'rm' + (best && r.id === best.id ? ' best' : '');
     b.innerHTML = '<span class="ic"></span><span class="t"><b></b><span></span></span><span class="n"><span class="cnt"></span><span class="bar"><i></i></span></span>';
@@ -3051,7 +3060,7 @@ function onWait(m) { S.room = null; try { S.ws.close(); } catch (e) {} $('wait')
   const other = (m.rooms || []).filter(r => r.count < r.cap); $('waitP').textContent = (other.length && m.reason !== 'server_full' ? `${other.map(r => r.name).join(', ')}에는 자리가 있어요. ` : '') + `${m.retryAfter || 30}초 뒤 다시 들어가 볼게요.`;
   clearTimeout(S.waitT); S.waitT = setTimeout(() => enter(S.lastRoom), (m.retryAfter || 30) * 1000); }
 function boothBusy(b) { for (const q of people.values()) if (q.pose === 'booth' && Math.hypot(q.x - b.x, q.z - b.z) < 1.2) return true; return false; }
-function count() { if (S.room) $('liveN').textContent = people.size; if (S.room) $('roomCount').textContent = innerWidth < 360 ? `${people.size}명` : innerWidth < 760 ? `${people.size}명 머무는 중` : `${people.size}명 머무는 중 · 정원 ${S.room.cap}명`; }   // 휴대폰은 짧게 (정원은 성당 바꾸기 화면에)
+function count() { /* v40: 화면에 인원수(접속자·NPC)를 보여주지 않는다 (대표 지시) — NPC 배치·유동(npcTargetNow 50~120)은 서버에서 그대로 */ }
 addEventListener('resize', () => count());
 function welcome(m) {
   EV.enter();   // 성당에 실제로 들어왔다 (같은 탭에서는 한 번만)
@@ -3067,30 +3076,36 @@ function welcome(m) {
   TRACES.length = 0; for (const [id, ago] of m.traces || []) TRACES.push({ id, slot: hash(id) % 30, at: Date.now() - ago });
   if (m.candles) setTimeout(() => toast(`🕯️ 오늘 촛불 ${m.candles}개가 켜졌어요`, 3600), 9000);
   count(); const P = me(); P.ry = Math.atan2(-P.x, BLD.z1 - P.z);   // v30: 마켓 거리에서 성당 정문을 바라본다
-  CAM.cine = false; CAM.snap = true; CAM.ds = null; CAM.dw = 0; const yw0 = P.ry + Math.PI; CAM.yaw = yw0 + .55; CAM.pitch = 1.0; CAM.dist = 30;
-  tween(CAM, { yaw: yw0, pitch: CAM_P, dist: CAM_D }, 3.6, 'inOut');   // 높은 곳에서 천천히 내려오며 마켓 거리 → 대성당 정문
+  CAM.cine = false; CAM.snap = true; CAM.ds = null; CAM.dw = 0; const yw0 = P.ry + Math.PI; CAM.yaw = yw0 + .55; CAM.pitch = ENTRY_P; CAM.dist = ENTRY_D;
+  tween(CAM, { yaw: yw0, pitch: CAM_P, dist: CAM_D }, 2.2, 'inOut');   // v40: 탑뷰(57°·30m)로 시작하던 것을 눈높이 가까이(0.45rad·18m)에서 2.2초에 걸쳐 내린다
   animIn($('flash'), { o: 1 }, { o: 0 }, 1.4, 'out'); SND.bell(392, .2, .3); SND.bell(587, .14, .9);
   $('hud').classList.remove('hide');
   const top = document.querySelector('.top'), dock = document.querySelector('.dock'); dock.dataset.base = innerWidth >= 760 ? 'translateX(-50%)' : '';
   animIn(top, { o: 0, y: -24 }, { o: 1, y: 0 }, .7, 'out', 1.2); animIn(dock, { o: 0, y: 60 }, { o: 1, y: 0 }, .8, 'back', 1.4);
   closeSheets(); ['h2Cap', 'h2L'].forEach(id => animIn($(id), { o: 0, y: -20 }, { o: 1, y: 0 }, .7, 'out', .1)); ['h2Dock', 'h2Pills'].forEach(id => animIn($(id), { o: 0, y: 50 }, { o: 1, y: 0 }, .8, 'back', .15));   // v24: 첫 입장 — 상단 라벨 잠깐, 초 켜기만 은은한 펄스
   setTimeout(() => { for (const id of ['h2Cap', 'h2L', 'h2Dock', 'h2Pills']) { const e = $(id); if (e) { e.style.opacity = ''; e.style.transform = ''; } } for (const e of [top, dock]) if (e) e.style.opacity = ''; }, 1800);   // 안전장치: 입장 애니메이션이 끊겨도 HUD는 항상 보임
-  $('h2Cap').classList.add('lab'); setTimeout(() => $('h2Cap').classList.remove('lab'), 6500); if (!me() || !me().lit) setTimeout(() => $('dkCandle').classList.add('pulse'), 2600);
-  const h = $('hint'); h.textContent = matchMedia('(pointer:coarse)').matches ? '바닥을 톡 → 걸어가요 · 이름표·의자를 톡 → 바로 가요' : 'WASD로 걷고, 의자를 누르면 앉아요'; h.dataset.base = 'translateX(-50%)'; animIn(h, { o: 0, y: -8 }, { o: 1, y: 0 }, .5, 'out', 1.0); h.classList.remove('hide'); setTimeout(() => animIn(h, { o: 1 }, { o: 0 }, .6).then(() => h.classList.add('hide')), 4600);
+  if (!me() || !me().lit) setTimeout(() => $('dkCandle').classList.add('pulse'), 2600);
+  /* v40: 입장 직후 안내가 겹치지 않게 한 번에 하나씩 — ① 환영 카드(아래) ② 조작 힌트(위) ③ 촛불 토스트 ④ 아이콘 안내.
+     예전에는 카드·힌트·토스트가 같은 줄에서 글자가 겹치고 카드가 조이스틱을 덮었다. */
+  if (!store.get('firstTipSeen', false)) setTimeout(showFirstTip, 1000);
+  const h = $('hint'); h.textContent = matchMedia('(pointer:coarse)').matches ? '바닥을 톡 → 걸어가요 · 이름표·의자를 톡 → 바로 가요' : 'WASD로 걷고, 의자를 누르면 앉아요'; h.dataset.base = 'translateX(-50%)';
+  setTimeout(() => { animIn(h, { o: 0, y: -8 }, { o: 1, y: 0 }, .5, 'out'); h.classList.remove('hide'); setTimeout(() => animIn(h, { o: 1 }, { o: 0 }, .6).then(() => h.classList.add('hide')), 4600); }, 1600);
+  if (m.candles) cueAt(8200, () => toast(`🕯️ 오늘 촛불 ${m.candles}개가 켜졌어요`, 3400), 3600);
+  cueAt(0, () => { if (!store.get('capTipSeen', false)) { store.set('capTipSeen', true); toast('오른쪽 위 아이콘에서 시점·소리·옷장을 바꿔요', 3400); } }, 0);
   $('kneelToday').textContent = `오늘 ${S.kneelDay.n}번`;
-  setTimeout(() => { if (todayVerse() && !ckState().opened) $('ckChip').classList.remove('hide'); if (!store.get('firstTipSeen', false)) showFirstTip(); }, 5300);   // v26: 입장할 때 말씀 쿠키 창은 띄우지 않고 오른쪽 작은 알약만 (필요하면 직접 눌러 열기)
+  setTimeout(() => { if (todayVerse() && !ckState().opened) $('ckChip').classList.remove('hide'); }, 9200);   // v40: 힌트가 사라진 뒤에 (같은 줄 겹침 방지)
 }
 // 처음 온 사람 안내: 무엇부터 하면 되는지 + [성당 안으로 이동]
 // 성당에 들어설 때: 맑은 종 세 번 (들어올 때마다, 30초에 한 번) + 처음 한 번은 둘러볼 곳 안내
 function wowEnter() { const now = performance.now(); if (S.room && now - (S.wowT || -1e6) > 30000) { S.wowT = now; [523.25, 659.25, 783.99].forEach((f, i) => SND.bell(f, .07, .2 + i * .32)); }
   if (S.room && !store.get('wowSeen9', false)) { store.set('wowSeen9', true); setTimeout(() => { if (ENV.outside < .5) toast('✨ 높은 창으로 든 햇빛이 바닥에 색을 비춰요 · 금빛 천장도 올려다보세요', 4200, true); }, 5200); } }
 function showFirstTip() { const M = me(); if (!S.room || !M || insideB(M.x, M.z) || store.get('firstTipSeen', false)) return;
-  store.set('firstTipSeen', true); const f = $('firstTip'); f.classList.remove('hide'); f.dataset.base = 'translateX(-50%)'; animIn(f, { o: 0, y: -10 }, { o: 1, y: 0 }, .5, 'back');
-  clearTimeout(S.ftT); S.ftT = setTimeout(hideFirstTip, 18000); }
-function hideFirstTip() { const f = $('firstTip'); clearTimeout(S.ftT); if (!f.classList.contains('hide')) animIn(f, { o: 1, y: 0 }, { o: 0, y: -8 }, .3, 'out').then(() => f.classList.add('hide')); }
+  store.set('firstTipSeen', true); const f = $('firstTip'); f.classList.remove('hide'); f.dataset.base = 'translateX(-50%)'; animIn(f, { o: 0, y: -10 }, { o: 1, y: 0 }, .5, 'back'); $('hud').classList.add('tipUp');   // v40: 카드가 조이스틱·인사 버튼을 덮지 않게
+  clearTimeout(S.ftT); S.ftT = setTimeout(hideFirstTip, 9000); }
+function hideFirstTip() { const f = $('firstTip'); clearTimeout(S.ftT); $('hud').classList.remove('tipUp'); if (!f.classList.contains('hide')) animIn(f, { o: 1, y: 0 }, { o: 0, y: -8 }, .3, 'out').then(() => f.classList.add('hide')); }
 $('ftGo').onclick = () => { SND.click(1200); hideFirstTip(); goCandle(); };
 $('ftX').onclick = () => { SND.click(900); hideFirstTip(); };
-$('ftFirst').onclick = () => { SND.click(1000); hideFirstTip(); EV.send('offline_intent'); guideOpen('firstGuide'); };
+$('ftFirst').onclick = () => { SND.click(1000); hideFirstTip(); EV.send('guide_open'); guideOpen('firstGuide'); };
 function leave() {
   const ws = S.ws; S.ws = null; S.room = null; try { ws && ws.close(); } catch (e) {} if (RT.r) { RT.r.leave().catch(() => {}); RT.r = null; }
   endActivity(true); for (const id of [...people.keys()]) removePerson(id); S.meId = null; S.coffeeReady = false; CHAT.log = []; CHAT.block.clear(); CHAT.unread = 0; $('chatDot').classList.add('hide'); chatInfo();
@@ -3309,7 +3324,7 @@ function chatBlock(id, report) { CHAT.block.add(id); CHAT.open = -1; const P = p
   if (report && !S.offline && !S.rt) send({ t: 'report', id }); else toast(report ? '신고했어요 · 이 사람의 말은 이제 보이지 않아요' : '이 사람의 말을 가렸어요'); chatRender(); chatInfo(); }
 function chatInfo() { $('chatBlockInfo').textContent = CHAT.block.size ? `가린 사람 ${CHAT.block.size}명 · 나가면 풀려요` : '욕설·전화번호·링크는 자동으로 가려져요'; }
 function chatWho() { const M = me(); let n = 0; if (M) for (const P of people.values()) if (!P.me && hearable(M, P)) n++; const inn = M && insideB(M.x, M.z);
-  $('chatWho').textContent = (inn ? '속삭임 · ' : '') + `근처 ${n}명`;
+  $('chatWho').textContent = inn ? '속삭임 · 가까이 있는 사람에게' : '가까이 있는 사람에게만';   // v40: 인원수 대신 상태만
   $('chatNote').textContent = inn ? '성당 안에서는 속삭임이에요 · 4m 안의 사람에게만 들리고, 어디에도 저장되지 않아요' : '약 28m 안에 있는 사람에게만 말풍선으로 보여요 · 대화는 어디에도 저장되지 않아요'; }
 function chatOpen() { if (!S.room) return; const M = me(); if (M && M.pose === 'booth') return toast('고백소 안에서는 대화를 쓰지 않아요');
   closeSheets(); const b = $('chatBar'); b.classList.remove('hide'); $('chatFab').classList.add('hide'); CHAT.unread = 0; $('chatDot').classList.add('hide'); chatRender(); animIn(b, { o: 0, y: 16 }, { o: 1, y: 0 }, .3, 'out');
@@ -3353,7 +3368,7 @@ function goRing() { const P = me(); if (!P) return; SND.init(); closeSheets(); e
 function ringTick() { const P = me(), bar = $('ringBar'); if (!P || !S.room) { bar.classList.add('hide'); return; }
   const inR = Math.hypot(P.x - RING.x, P.z - RING.z) < RING.r + .2 && !P.path.length && P.speed < .05, n = ringCount();
   if (inR) { if (bar.classList.contains('hide')) { bar.classList.remove('hide'); S.ringLine = 0; S.ringT = 0; tween(P, { pray: 1 }, .5); }
-    $('rbT').textContent = n >= 2 ? `🙏 빛의 원 · ${n}명이 함께 있어요` : '🙏 빛의 원 · 혼자 머무는 중';
+    $('rbT').textContent = n >= 2 ? '🙏 빛의 원 · 함께 마음을 모아요' : '🙏 빛의 원 · 혼자 머무는 중';   // v40: 인원수 표기 제거
     if (n >= 2 && (S.ringN || 0) < 2) { toast('함께 바치는 사람이 왔어요 · 빛이 밝아졌어요', 2600); SND.bell(659.25, .07, 0); SND.bell(880, .05, .4); vibrate(12); }
     S.ringT = (S.ringT || 0) + .5; if (S.ringT >= 6 || !$('rbP').textContent) { S.ringT = 0; $('rbP').textContent = RING_LINES[(S.ringLine = ((S.ringLine || 0) + 1) % RING_LINES.length)]; } }
   else if (!bar.classList.contains('hide')) { bar.classList.add('hide'); $('rbP').textContent = ''; if (P.pray > .5) tween(P, { pray: 0 }, .5); }
@@ -3366,11 +3381,12 @@ function onInvite(m) { if (!S.room || !me()) return; const P = me(); if (Math.hy
   const d = $('inviteDlg'); d.classList.remove('hide'); d.dataset.base = 'translateX(-50%)'; animIn(d, { o: 0, y: -10 }, { o: 1, y: 0 }, .5, 'back'); SND.bell(784, .06, 0); vibrate(15);
   clearTimeout(S.ivT); S.ivT = setTimeout(() => d.classList.add('hide'), 25000); }
 function angelusInvite() { const P = me(); if (!S.room || !P || people.size < 2 || Math.hypot(P.x - RING.x, P.z - RING.z) < RING.r + .2 || ovOpen()) return; hideFirstTip(); cookieLater();
-  $('ivT').textContent = `🔔 삼종 시간이에요 · 지금 ${people.size}명이 이 성당에 있어요`; $('ivP').textContent = '제대 앞 빛의 원에 모여 함께 마음을 모아요';
+  $('ivT').textContent = '🔔 삼종 시간이에요 · 함께 마음을 모아요';   // v40: 인원수 표기 제거
+  $('ivP').textContent = '제대 앞 빛의 원에 모여 함께 마음을 모아요';
   const d = $('inviteDlg'); d.classList.remove('hide'); d.dataset.base = 'translateX(-50%)'; animIn(d, { o: 0, y: -10 }, { o: 1, y: 0 }, .5, 'back'); clearTimeout(S.ivT); S.ivT = setTimeout(() => d.classList.add('hide'), 30000); }
 $('ivGo').onclick = () => { SND.click(1200); goRing(); };
 $('ivNo').onclick = () => { SND.click(900); $('inviteDlg').classList.add('hide'); };
-$('rbCall').onclick = () => { SND.click(1100); if (people.size < 2) return toast('지금은 혼자예요 · 다른 분이 들어오면 불러 볼 수 있어요', 2800); send({ t: 'invite' }); toast(`이 성당의 ${people.size - 1}명에게 함께 바치자고 알렸어요`, 2600); };
+$('rbCall').onclick = () => { SND.click(1100); if (people.size < 2) return toast('지금은 혼자예요 · 다른 분이 들어오면 불러 볼 수 있어요', 2800); send({ t: 'invite' }); toast('이 성당에 함께 바치자고 알렸어요', 2600); };   // v40: 인원수 표기 제거
 $('rbOut').onclick = () => { SND.click(900); const P = me(); if (!P) return; walk(P, RING.x, RING.z + RING.r + 1.2, () => {}); sendPos(P); };
 /* v22b: 앱 안 브라우저(스레드·인스타 등)에서 화면 전체가 손가락을 따라 밀리거나 늘어나는 것 막기
    - 스크롤이 필요한 창(시트·고백소·휴지통 등) 안에서만 스크롤 허용, 나머지 터치 이동은 막음 · 두 손가락 확대(핀치)·더블탭 확대도 막음(핀치는 직접 만든 확대·축소가 따로 있음) */
@@ -3504,7 +3520,10 @@ setInterval(() => { const P = me(); if (!P || !S.room) return; const inn = insid
   const lb = $('locB'); if (lb.textContent !== zz.t) { lb.textContent = zz.t; lb.dataset.z = zz.k; lb.classList.remove('zz'); void lb.offsetWidth; lb.classList.add('zz'); }
   lb.classList.toggle('sacred', !!zz.sacred);
   { const tl = $('travelList'); if (tl.children.length) tl.querySelectorAll('button').forEach(b => b.classList.toggle('here', !!zz.tv && b.dataset.tv === zz.tv)); }
-  const l = inn ? '광장으로' : '성당으로'; if ($('dkSceneL').textContent !== l) $('dkSceneL').textContent = l; $('paradeBtn').classList.toggle('hide', inn); $('h2Pills').classList.toggle('hide', inn);
+  const l = inn ? '광장으로' : '성당으로'; if ($('dkSceneL').textContent !== l) $('dkSceneL').textContent = l; $('paradeBtn').classList.toggle('hide', inn);
+  // v40: 놀이 칩 3종은 마켓 부스 거리·다트 부스·얼음 호수에 있을 때만 (첫 스폰 화면에서는 '게임' 인상을 주지 않게)
+  const chips = !inn && WINTER.on && (zz.k === 'dart' || zz.k === 'rink' || (P.z > 37 && P.z < 52.5 && Math.abs(P.x) < 14));
+  $('h2Pills').classList.toggle('hide', !chips);
   $('advGo').classList.toggle('hide', !ADV.on);
   $('hud').classList.toggle('inn', inn); $('joy').classList.toggle('hide', !S.room || SLED.on || WD.open || ovUp() || $('hud').classList.contains('hide')); }, 500);   // v28: 성당 안 독은 네 개(걱정비움 숨김) · 조이스틱은 창이 뜨면 숨김
 /* ===== v24: 겨울 광장 — 눈·성탄 트리·겨울 쉼터·선물 상자 (12/1~2/2, 트리 별은 12/24 저녁부터) ===== */
@@ -4132,14 +4151,14 @@ function kakaoMapSearch() {   // 위치 권한은 묻지 않는다 (가볍게 �
 $('lineChip').onclick = () => { SND.click(1100); lineOpen(); };
 $('lineOv').addEventListener('pointerdown', e => { if (e.target === $('lineOv')) lineClose(); });
 $('lnX').onclick = () => { SND.click(900); lineClose(); };
-$('ngFirst').onclick = () => { EV.send('offline_intent'); guideOpen('firstGuide'); };
-$('restFirst').onclick = () => { SND.click(1000); closeSheets(); EV.send('offline_intent'); guideOpen('firstGuide'); };
-$('restConfess').onclick = () => { SND.click(1000); closeSheets(); EV.send('offline_intent'); guideOpen('confessGuide'); };
+$('ngFirst').onclick = () => { EV.send('guide_open'); guideOpen('firstGuide'); };
+$('restFirst').onclick = () => { SND.click(1000); closeSheets(); EV.send('guide_open'); guideOpen('firstGuide'); };
+$('restConfess').onclick = () => { SND.click(1000); closeSheets(); EV.send('guide_open'); guideOpen('confessGuide'); };
 $('restMap').onclick = () => { SND.click(1000); closeSheets(); kakaoMapSearch(); };
 $('fgX').onclick = () => guideClose('firstGuide');
 $('cgX').onclick = () => guideClose('confessGuide');
-$('fgConfess').onclick = () => { EV.send('offline_intent'); guideSwap('firstGuide', 'confessGuide'); };
-$('cgFirst').onclick = () => { EV.send('offline_intent'); guideSwap('confessGuide', 'firstGuide'); };
+$('fgConfess').onclick = () => { EV.send('guide_open'); guideSwap('firstGuide', 'confessGuide'); };
+$('cgFirst').onclick = () => { EV.send('guide_open'); guideSwap('confessGuide', 'firstGuide'); };
 $('fgMap').onclick = kakaoMapSearch; $('cgMap').onclick = kakaoMapSearch;
 $('cardLink').onclick = shareSite;
 ['firstGuide', 'confessGuide'].forEach(id => { const el = $(id); el.addEventListener('pointerdown', e => { if (e.target === el) guideClose(id); }); });
@@ -4881,6 +4900,31 @@ function frame(now) { const dt = Math.min(.05, Math.max(0, (now - lastT) / 1000)
   const covered = ['rosary', 'brew', 'confess', 'trash', 'candleOv', 'plantOv', 'holyOv'].some(id => !$(id).classList.contains('hide') && +($(id).style.opacity || 1) > .95);
   if (!covered) render(t);
   if (!covered && dt > 0) { QUAL.acc = QUAL.acc * .95 + dt * .05; if (QUAL.acc > .024) { QUAL.bad += dt; if (QUAL.bad > 4) { QUAL.bad = 0; QUAL.acc = .016; if (RSTAT.refl) REFL.slow = 3; else if (RSTAT.bloom) BLOOM.slow = 1; } } else QUAL.bad = Math.max(0, QUAL.bad - dt * .5); }   /* 초당 약 42장보다 느려지면: 바닥 반사 → 빛 번짐 순서로 스스로 끔 */ drawRosary(dt); drawBrew(dt, t); drawCandleOv(dt, t); drawPlantOv(dt, t); drawHoly(dt, t); requestAnimationFrame(frame); }
+/* v40: 성당 짓기(지형·건물·텍스처 22장·정적 배치 병합)를 입장 게이트 뒤로 미룬다.
+   예전에는 이름 입력 화면이 뜨기도 전에 다 지어 DOMContentLoaded 가 8.4초였다. */
+const SCENE = { ready: false, busy: false, wait: [] };
+function buildSceneIdle() {
+  if (SCENE.ready || SCENE.busy) return; SCENE.busy = true;
+  const run = () => {
+    if (SCENE.ready) return;
+    try {
+      const t0 = performance.now();
+      initShadow(); resize(); buildScene(); requestAnimationFrame(frame);
+      SCENE.ready = true;
+      try { performance.mark('scene_ready'); } catch (e) {}
+      console.log('[boot] 성당 준비 완료 ' + Math.round(performance.now() - t0) + 'ms');
+    } catch (e) {
+      SCENE.busy = false;
+      toast('3D 화면을 열지 못했어요 · 화면을 새로 열어 주세요', 4000);
+      console.warn('buildScene ·', e && e.message);
+      return;   // 실패하면 기다리는 입장은 진행하지 않는다 (빈 화면으로 들어가지 않게)
+    }
+    const w = SCENE.wait.splice(0); for (const fn of w) { try { fn(); } catch (e) {} }
+  };
+  // 게이트가 한 번 그려진 뒤(약 0.3초) 브라우저가 한가한 순간에 짓기 시작한다
+  setTimeout(() => { if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 300 }); else run(); }, 300);
+}
+function whenScene(cb) { if (SCENE.ready) return cb(); SCENE.wait.push(cb); }
 async function boot() {
   if (!gl) { $('loadMsg').textContent = '이 기기에서는 3D 화면을 열 수 없어요'; return; }
   try {
@@ -4889,7 +4933,7 @@ async function boot() {
       flute: GEO.flute(), archP: GEO.archP(), disc: GEO.disc(), spandrel: GEO.spandrel(), apseIn: GEO.apseWall(28, true), apseOut: GEO.apseWall(28, false), domeIn: GEO.semidome(28, 12, true), domeOut: GEO.semidome(20, 8, false), cyl32: GEO.cyl(.5, .5, 32), bell: GEO.cyl(.5, .36, 32) }; G.rock = [rockGeo(11), rockGeo(12), rockGeo(13)];
     quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
     const p = location.protocol; if (p === 'file:' || p === 'blob:' || p === 'data:' || p === 'about:' || !location.host) S.offline = true;
-    initShadow(); resize(); buildScene(); requestAnimationFrame(frame);
+    resize();
   } catch (e) { $('loadMsg').textContent = '3D 화면을 여는 중 문제가 생겼어요: ' + (e && e.message || e); return; }
   await wait(.5); const l = $('loading'); l.style.opacity = 0; setTimeout(() => l.remove(), 900);
   // 산사처럼 바로 입장: 가장 여유 있는 성당으로 자동 접속 (성당 바꾸기는 상단 제목)
@@ -4897,10 +4941,20 @@ async function boot() {
   if (S.offline && window.claude && claude.use) { const room = await Promise.race([claude.use('room').catch(() => null), wait(5).then(() => null)]); if (room) { S.rt = room; RT.room = room; S.offline = false; list = await loadRooms(); } }
   const best = [...list].filter(r => r.count < r.cap).sort((a, b) => a.count / a.cap - b.count / b.cap)[0] || list[0];
   $('pick').classList.add('hide'); const gate = $('nameGate'); gate.classList.remove('hide'); $('nameIn').value = store.get('name', '');
-  EV.send('entry_view');   // 첫 화면(이름 넣고 입장하는 화면)이 떴다
+  EV.send('entry_view');   // 첫 화면(이름 넣고 입장하는 화면)이 떴다 — v40: 성당을 짓기 전에 먼저 보낸다 (느린 기기 이탈까지 퍼널에 잡히게)
   startVaticanFx();
+  buildSceneIdle();        // 게이트가 뜬 뒤에 성당을 짓는다 (체감 첫 화면 8.4초 → 1초대)
   if (gsapOn()) { try { gsap.from(gate.querySelectorAll('.ngBadge, .ng h2, .ng p, .ng #nameIn, .ng #nameGo, .ng #nameSkip, .ng small'), { y: 18, duration: .6, stagger: .055, delay: .3, ease: 'power3.out', clearProps: 'transform' }); } catch (e) {} }
-  const go = name => { EV.send('enter_click'); S.name = cleanName(name); store.set('name', S.name); gate.classList.add('hide'); stopVaticanFx(); SND.init(); enter('auto'); };
+  const go = name => {
+    if (S.entering) return;
+    EV.send('enter_click'); S.name = cleanName(name); store.set('name', S.name);
+    SND.init();   // 아이폰: 첫 소리는 반드시 누른 그 순간에 시작해야 들린다
+    const done = () => { S.entering = false; gate.classList.add('hide'); stopVaticanFx(); enter('auto'); };
+    if (SCENE.ready) return done();
+    S.entering = true;   // 아직 성당을 짓는 중 — 버튼에 알려 주고, 다 지어지면 그대로 들어간다
+    const go2 = $('nameGo'); go2.textContent = '성당 문을 여는 중…'; go2.disabled = true; $('nameSkip').disabled = true;
+    whenScene(() => { go2.textContent = '들어가기'; go2.disabled = false; $('nameSkip').disabled = false; done(); });
+  };
   $('nameGo').onclick = () => { const v = $('nameIn').value; if (v.trim() && !cleanName(v)) return toast('한글·영문·숫자 12자까지 쓸 수 있어요'); go(v); };
   $('nameIn').onkeydown = e => { if (e.key === 'Enter') $('nameGo').click(); }; $('nameSkip').onclick = () => go('');
   setInterval(() => { if (!S.room && !$('pick').classList.contains('hide') && !S.offline) loadRooms(); }, 6000);

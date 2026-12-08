@@ -33,8 +33,11 @@
 | `copy` | 말씀 복사 | 1회 |
 | `capture` | 캡처 화면으로 바꿈 | 1회 |
 | `leave` | 탭을 닫거나 화면을 떠날 때 (`pagehide`) — 머문 초 포함 | 떠날 때마다 |
-| `offline_intent` | v39: '성당이 처음이신가요' 안내 열기 · '고해성사가 걱정되면' 안내 열기 (성사로 이어지는 마음) | 누를 때마다 |
-| `church_search` | v39: '📍 가까운 성당 찾기' (카카오 지도 검색을 새 창으로 연다) | 누를 때마다 |
+| `guide_open` | v40: '성당이 처음이신가요'·'고해성사가 걱정되면' 안내 열기 — **오프라인 의향이 아니라 안내를 연 것** | 누를 때마다 |
+| `church_search` | v39: '📍 가까운 성당 찾기' (카카오 지도 검색을 새 창으로 연다) — 진짜 오프라인 의향 ① | 누를 때마다 |
+| `phone_call` | v40: 성당 사무실에 `tel:` 로 전화 걸기 — 진짜 오프라인 의향 ② (화면 버튼이 붙는 날부터 쌓인다) | 누를 때마다 |
+| `visited_go` | v40: '다녀왔어요' — 진짜 오프라인 의향 ③ (화면 버튼이 붙는 날부터 쌓인다) | 누를 때마다 |
+| `offline_intent` | v39 까지 '안내 열기'를 이 이름으로 셌다. 지난 기록을 읽을 때만 쓴다(새로 쌓이지 않음) | — |
 
 ## 2. 서버 집계
 
@@ -65,7 +68,7 @@
               "enterRate": 0.75, "clickToEnterRate": 0.5, "avgDwellSec": 205, "...": "candles·shares·stay180·stay600·offlineIntent·churchSearch" }
 },
 "returning": { "todayReturning": 7, "todayNew": 53, "returningRate": 0.117 },
-"offline": { "tomorrowPlanClick": 0, "churchSearchClick": 0 }   // v39: offline_intent(처음·고해 안내 열기) · church_search(성당 찾기)
+"offline": { "churchSearchClick": 0, "phoneCallClick": 0, "visitedGo": 0, "guideOpen": 0, "legacyOfflineIntent": 0 }   // v40: 안내 열기(guideOpen)는 의향이 아니다
 ```
 
 읽는 순서(권장): **sessions**(몇 명이 왔나) → **clickToEnterRate**(링크→입장) → **avgDwellSec·stay180**(머물렀나)
@@ -85,11 +88,32 @@
 
 글별로 나눠 볼 때: `?utm_source=threads&utm_content=rainy_day` 처럼 뒤에 붙인다.
 
-## 5. 한계 (알고 보면 되는 것)
+## 5. 재배포해도 14일 집계를 잇는 법 — 스냅샷 (v40, 무료 플랜)
 
-- Render 무료 인스턴스는 **다시 배포하면 디스크가 비워진다.** `data/stats.json`(방문·퍼널)은 그때 함께 사라진다
-  — 배포 전 숫자는 따로 적어 두는 게 좋다. (메모리 집계는 재시작만으로도 0부터 다시 센다.)
-- `entry_view` 는 3D 화면이 뜬 뒤에 보낸다. 아주 느린 기기에서 3D를 못 여는 경우는 세지 않는다.
+Render 무료는 파일시스템이 휘발성이라 배포할 때 `data/stats.json` 이 사라진다. 영구 디스크·유료 플랜 없이
+잇는 방법이 **배포 직전 스냅샷**이다.
+
+1. 배포 전에, 살아 있는 서버에서 원시 집계를 받아 레포에 커밋한다:
+   ```
+   STATS_KEY=<서버의 비밀 키> node scripts/snapshot-stats.js
+   git add data/stats-snapshot.json data/flowers.json && git commit -m "📈 배포 직전 통계 스냅샷" && git push
+   ```
+   (`--dry` 를 붙이면 저장하지 않고 무엇이 오는지만 본다. `/api/dump` 가 없는 옛 서버면 `/api/stats` 로
+   방문·입장·촛불 14일치만 받아 온다.)
+2. 서버는 부팅할 때 `data/stats-snapshot.json` 과 `data/stats.json` 을 **둘 다 읽어 합친다**(`absorbStats`).
+   같은 날짜·채널은 큰 값을 남기므로 같은 사건을 두 번 세지 않는다.
+3. 그래서 재배포 뒤에도 `/api/stats` 의 `last14`·`yesterday` 가 0으로 돌아가지 않는다.
+   (재시작 전에 오늘 이미 센 순 방문자 수는 스냅샷의 `days[today].visitors` 를 바닥값으로 이어 센다.)
+
+- `GET /api/dump?key=<STATS_KEY>` — 스냅샷용 **원시 집계**(일별 방문·입장·촛불, 퍼널 채널별 사건 수, 재방문 해시, 오늘 값,
+  심은 꽃). 화면에는 쓰지 않고, `STATS_KEY` 없이는 404 다.
+- 스냅샷 파일은 커밋되므로 **공개 저장소에 올라간다**. 방문자 수·퍼널 집계뿐이고 개인을 알아볼 값은 원래 없다.
+
+## 6. 한계 (알고 보면 되는 것)
+
+- Render 무료 인스턴스는 **다시 배포하면 디스크가 비워진다.** 위 스냅샷을 뜨지 않고 배포하면 그 구간 숫자는 사라진다
+  (스냅샷은 배포 직전 시점까지다 — 배포 후부터 새로 센다).
+- `entry_view` 는 v40부터 **이름 입력 화면이 뜬 즉시** 보낸다(성당을 짓기 전). 아주 느린 기기에서 화면을 못 여는 경우만 빠진다.
 - 유입 경로를 모르는 방문(주소를 직접 입력·북마크·검색)은 `direct` 로 잡힌다. `direct` 가 크면
   링크에 utm 을 안 붙인 곳이 있다는 뜻이다.
 - 익명 집계라 사람 단위 추적은 하지 않는다. 같은 사람이 다른 탭으로 열면 세션은 2개, 재방문 판별은 1명으로 센다.

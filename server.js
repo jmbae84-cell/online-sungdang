@@ -129,6 +129,12 @@ const server = http.createServer((req, res) => {
     if (!statsRateOk(clientIp(req))) { res.writeHead(429, headers); return res.end('too many requests'); }
     res.writeHead(200, { ...headers, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify(statsSnapshot()));
+  } else if (url === '/api/dump') {   // v40: 배포 직전 스냅샷용 — /api/stats 의 요약이 아니라 서버가 가진 원시 집계 (STATS_KEY 보호)
+    const q = new URLSearchParams((req.url.split('?')[1] || ''));
+    if (!statsKeyOk(q.get('key') || '')) { res.writeHead(404, headers); return res.end('not found'); }
+    if (!statsRateOk(clientIp(req))) { res.writeHead(429, headers); return res.end('too many requests'); }
+    res.writeHead(200, { ...headers, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify(statsRawDump()));
   } else if (url === '/healthz') {
     res.writeHead(200, headers); res.end('ok');
   } else { res.writeHead(404, headers); res.end('not found'); }
@@ -146,6 +152,18 @@ function statsRateOk(ip) {
   if (!o || now - o.t > 60000) { o = { n: 0, t: now }; STATS_HITS.set(ip, o); if (STATS_HITS.size > 5000) STATS_HITS.clear(); }
   o.n++;
   return o.n <= 30;
+}
+/* v40: visitors 와 joins 는 다른 사건이다 —
+   visitors = 오늘 성당에 들어온 '서로 다른 사람' 수 (접속 주소+브라우저 해시, 같은 사람은 하루 한 번)
+   joins    = 오늘 성당에 들어온 '횟수' (같은 사람이 나갔다 다시 들어오면 그만큼 늘어난다)
+   그래서 joins 가 visitors 보다 큰 것이 정상이다. 한 사람이 한 번 들어오면 둘 다 1씩 늘어난다. */
+function statsRawDump() {   // 재배포 직전에 떠서 레포에 커밋하는 원시 집계 (scripts/snapshot-stats.js 가 받아 간다)
+  const day = kstDay(); rollStats(day);
+  const days = {}; for (const [d, o] of STATS.days) days[d] = { visitors: o.visitors, joins: o.joins, candles: o.candles };
+  days[day] = { visitors: visitorsToday(), joins: STATS.joins, candles: statDay(day).candles };
+  return { v: 1, takenAt: new Date(Date.now() + 9 * 3600e3).toISOString().replace('Z', '+09:00'), day,
+    stats: { days, funnel: funnelSave(), visitors: Object.fromEntries(FUNNEL.seen), today: funnelTodaySave(day) },
+    flowers: FLOWER_DB };
 }
 function statsSnapshot() {
   const day = kstDay(); rollStats(day);
@@ -173,7 +191,7 @@ function funnelSnapshot(day) {
   const n = (c, k) => (c && c.e && c.e[k]) || 0;
   const r3 = v => Math.round(v * 1000) / 1000;
   const channels = [];
-  const tot = { sessions: 0, entryViews: 0, enterClicks: 0, entered: 0, candles: 0, shares: 0, stay180: 0, stay600: 0, offlineIntent: 0, churchSearch: 0 };
+  const tot = { sessions: 0, entryViews: 0, enterClicks: 0, entered: 0, candles: 0, shares: 0, stay180: 0, stay600: 0, offlineIntent: 0, churchSearch: 0, guideOpen: 0, phoneCall: 0, visitedGo: 0 };
   if (d) for (const [src, c] of d.ch) {
     const sessions = c.sessN || 0, entryViews = n(c, 'entry_view'), enterClicks = n(c, 'enter_click'), entered = n(c, 'entered'), candles = n(c, 'candle'), shares = n(c, 'share');
     channels.push({ source: src, sessions, entryViews, enterClicks, entered,
@@ -182,6 +200,7 @@ function funnelSnapshot(day) {
       stay180: n(c, 'stay_180'), stay600: n(c, 'stay_600') });
     tot.entryViews += entryViews; tot.enterClicks += enterClicks; tot.entered += entered; tot.candles += candles; tot.shares += shares;
     tot.stay180 += n(c, 'stay_180'); tot.stay600 += n(c, 'stay_600'); tot.offlineIntent += n(c, 'offline_intent'); tot.churchSearch += n(c, 'church_search');
+    tot.guideOpen += n(c, 'guide_open'); tot.phoneCall += n(c, 'phone_call'); tot.visitedGo += n(c, 'visited_go');
   }
   channels.sort((a, b) => b.sessions - a.sessions || b.entryViews - a.entryViews);
   tot.sessions = d ? d.sessN : 0;
@@ -194,7 +213,8 @@ function funnelSnapshot(day) {
   return {
     funnel: { channels, totals: tot },
     returning: { todayReturning: ret, todayNew: neu, returningRate: ret + neu ? r3(ret / (ret + neu)) : 0 },
-    offline: { tomorrowPlanClick: tot.offlineIntent, churchSearchClick: tot.churchSearch },   // '내일 미사 계획'·'성당 찾기' 버튼이 붙으면 그때부터 쌓인다
+    // v40: 진짜 오프라인 의향 — 성당 찾기 · 전화 걸기 · 다녀왔어요. guideOpen 은 안내를 연 것뿐이라 의향이 아니다.
+    offline: { churchSearchClick: tot.churchSearch, phoneCallClick: tot.phoneCall, visitedGo: tot.visitedGo, guideOpen: tot.guideOpen, legacyOfflineIntent: tot.offlineIntent },
   };
 }
 
@@ -341,7 +361,7 @@ function wait(c, reason) {
    메모리에도 파일에도 남지 않는다. 이 숫자는 사이트 화면에 보이지 않고 /api/stats 로만 나간다. */
 const STATS_KEY = env.STATS_KEY || '';        // 16자 이상. 비어 있으면 /api/stats 는 늘 404
 const STATS = {
-  salt: crypto.randomBytes(32),   // 기동할 때마다 새로 — 재시작하면 같은 사람이 한 번 더 세어질 수 있음
+  salt: STATS_KEY && STATS_KEY.length >= 16 ? Buffer.from('visit|' + STATS_KEY, 'utf8') : crypto.randomBytes(32),   // v40: STATS_KEY 에서 파생한 고정 salt — 재시작해도 같은 사람을 다시 세지 않는다 (키가 없으면 예전처럼 임시 salt)
   day: '',                        // 오늘(한국 날짜) 'YYYY-MM-DD'
   keys: new Set(),                // 오늘 순 방문자 해시
   joins: 0,                       // 오늘 입장 횟수 (같은 사람이 여러 번 들어오면 그만큼 늘어남)
@@ -352,6 +372,7 @@ const STATS_MAX_KEYS = 50000;     // 메모리 보호: 하루 5만 명까지만 
 const STATS_KEEP_DAYS = 14;
 const STARTED_AT = Date.now();
 const statsFile = env.STATS_FILE || path.join(__dirname, 'data', 'stats.json');
+const SNAP_FILE = env.STATS_SNAPSHOT || path.join(__dirname, 'data', 'stats-snapshot.json');   // v40: 레포에 커밋되는 스냅샷 (재배포해도 남는 유일한 자리)
 const CANDLES = { day: '', n: 0, by: {} };
 const INTENTS = ['thanks', 'heal', 'repose', 'family', 'self'];   // 촛불 지향: 감사·치유·위령·가족·나를 위해 (정해진 것만, 글은 받지 않음)   // 오늘(한국 시간) 켜진 촛불 수 · 메모리에만
 /* 봉헌초는 늘 5개 이상 타고 있다 — 사람이 하나도 초를 켜지 않아도 받침대가 어둡지 않게,
@@ -372,7 +393,10 @@ function visitorKey(day, ip, ua) { try { return crypto.createHmac('sha256', STAT
    임의의 문자열이고, 접속 주소·브라우저 정보는 재방문 판별에만 쓰는 HMAC 해시(앞 12자)로
    바꿔 보관한다(원본 주소·브라우저 정보는 메모리에도 파일에도 남지 않는다).
    해시의 열쇠는 STATS_KEY 라 서버를 다시 켜도 같은 사람을 알아볼 수 있다. */
-const FUNNEL_EVENTS = new Set(['entry_view', 'enter_click', 'entered', 'stay_180', 'stay_600', 'candle', 'verse_cookie', 'advent_prayer', 'sledge', 'dart', 'share', 'copy', 'capture', 'leave', 'offline_intent', 'church_search']);
+/* v40: offline_intent 는 사실 '성당이 처음이신가요' 안내를 연 것(guide_open)이었다.
+   진짜 오프라인 의향은 셋으로 나눠 센다 — 성당 찾기(church_search) · 전화(tel:) 걸기(phone_call) · 다녀왔어요(visited_go).
+   phone_call·visited_go 는 화면 버튼이 붙는 날부터 쌓인다(지금은 보낼 곳이 없다). 옛 이름은 지난 기록 복원용으로만 남긴다. */
+const FUNNEL_EVENTS = new Set(['entry_view', 'enter_click', 'entered', 'stay_180', 'stay_600', 'candle', 'verse_cookie', 'advent_prayer', 'sledge', 'dart', 'share', 'copy', 'capture', 'leave', 'offline_intent', 'guide_open', 'church_search', 'phone_call', 'visited_go']);
 const FUNNEL_DAY_KEEP = 14;          // 며칠치를 기억할지
 const FUNNEL_MAX_CHANNELS = 20;      // 하루에 기억하는 채널 수 (넘으면 other 로)
 const FUNNEL_MAX_SESSIONS = 50000;   // 하루 세션 상한 (메모리 보호)
@@ -496,45 +520,53 @@ function saveStatsNow() {
 function recordVisit(ip, ua) {
   try {
     const day = kstDay(); rollStats(day);
-    STATS.joins++;
+    STATS.joins++;   // 입장 횟수 (같은 사람이 여러 번 들어오면 그만큼) · 서로 다른 사람 수는 아래 keys 가 센다
     if (STATS.keys.size < STATS_MAX_KEYS) { const k = visitorKey(day, ip, ua); if (k) STATS.keys.add(k); }
     const d = statDay(day); d.visitors = visitorsToday(); d.joins = STATS.joins;
     saveStatsSoon();
   } catch (e) { console.error('방문 집계 실패', e.message); }
 }
-// 기동 시 지난 집계 복원 (없거나 깨졌으면 조용히 0부터)
-try {
-  const j = JSON.parse(fs.readFileSync(statsFile, 'utf8'));
-  if (j && j.days && typeof j.days === 'object') for (const [d, o] of Object.entries(j.days)) {
+/* v40: 지난 집계 복원 — 두 곳을 읽어 합친다.
+   ① data/stats-snapshot.json : 배포 직전에 라이브 서버에서 떠서 레포에 커밋한 스냅샷 (재배포·재시작에도 살아남는다)
+   ② data/stats.json          : 이 인스턴스가 쓰는 런타임 파일 (휘발성)
+   둘 다 같은 사건을 담을 수 있으므로 날짜·채널별로 큰 값(합집합)을 남겨 두 번 세지 않는다. */
+function absorbStats(j) {
+  if (!j || typeof j !== 'object') return;
+  if (j.days && typeof j.days === 'object') for (const [d, o] of Object.entries(j.days)) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !o) continue;
-    STATS.days.set(d, { visitors: Math.max(0, Math.floor(+o.visitors) || 0), joins: Math.max(0, Math.floor(+o.joins) || 0), candles: Math.max(0, Math.floor(+o.candles) || 0) });
+    const cur = STATS.days.get(d) || { visitors: 0, joins: 0, candles: 0 };
+    STATS.days.set(d, { visitors: Math.max(cur.visitors, Math.max(0, Math.floor(+o.visitors) || 0)), joins: Math.max(cur.joins, Math.max(0, Math.floor(+o.joins) || 0)), candles: Math.max(cur.candles, Math.max(0, Math.floor(+o.candles) || 0)) });
   }
-} catch (e) {}
-// 퍼널 복원 (없거나 깨진 부분은 조용히 건너뛴다)
-try {
-  const j = JSON.parse(fs.readFileSync(statsFile, 'utf8'));
-  if (j && j.funnel && typeof j.funnel === 'object') for (const [day, o] of Object.entries(j.funnel)) {
+  if (j.funnel && typeof j.funnel === 'object') for (const [day, o] of Object.entries(j.funnel)) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !o || typeof o !== 'object') continue;
-    const d = { ch: new Map(), sess: new Set(), sessN: Math.max(0, Math.floor(+o.sessN) || 0) };
-    for (const sid of Array.isArray(o.sess) ? o.sess : []) { const s = funnelSid(sid); if (s && d.sess.size < FUNNEL_DAY_SESS_IDS) d.sess.add(s); }
+    let d = FUNNEL.days.get(day); if (!d) { d = { ch: new Map(), sess: new Set(), sessN: 0 }; FUNNEL.days.set(day, d); }
+    d.sessN = Math.max(d.sessN, Math.max(0, Math.floor(+o.sessN) || 0));
+    for (const sid of Array.isArray(o.sess) ? o.sess : []) { const s2 = funnelSid(sid); if (s2 && d.sess.size < FUNNEL_DAY_SESS_IDS) d.sess.add(s2); }
     if (o.ch && typeof o.ch === 'object') for (const [src, c] of Object.entries(o.ch)) {
       if (!c || typeof c !== 'object') continue;
-      const e = {}; if (c.e && typeof c.e === 'object') for (const [k, v] of Object.entries(c.e)) if (FUNNEL_EVENTS.has(k)) e[k] = Math.max(0, Math.floor(+v) || 0);
-      const x = { e, sess: new Set(), sessN: Math.max(0, Math.floor(+c.sessN) || 0), dwellSum: Math.max(0, Math.floor(+c.dwellSum) || 0), dwellN: Math.max(0, Math.floor(+c.dwellN) || 0) };
-      for (const sid of Array.isArray(c.sess) ? c.sess : []) { const s = funnelSid(sid); if (s && x.sess.size < FUNNEL_CH_SESS_IDS) x.sess.add(s); }
-      d.ch.set(funnelChannel(src), x);
+      const key = funnelChannel(src); let x = d.ch.get(key);
+      if (!x) { x = { e: {}, sess: new Set(), sessN: 0, dwellSum: 0, dwellN: 0 }; d.ch.set(key, x); }
+      if (c.e && typeof c.e === 'object') for (const [k, v] of Object.entries(c.e)) if (FUNNEL_EVENTS.has(k)) x.e[k] = Math.max(x.e[k] || 0, Math.max(0, Math.floor(+v) || 0));
+      x.sessN = Math.max(x.sessN, Math.max(0, Math.floor(+c.sessN) || 0));
+      x.dwellSum = Math.max(x.dwellSum, Math.max(0, Math.floor(+c.dwellSum) || 0));
+      x.dwellN = Math.max(x.dwellN, Math.max(0, Math.floor(+c.dwellN) || 0));
+      for (const sid of Array.isArray(c.sess) ? c.sess : []) { const s2 = funnelSid(sid); if (s2 && x.sess.size < FUNNEL_CH_SESS_IDS) x.sess.add(s2); }
     }
-    FUNNEL.days.set(day, d);
   }
-  if (j && j.visitors && typeof j.visitors === 'object') for (const [h, day] of Object.entries(j.visitors)) {
-    if (/^[0-9a-f]{8,16}$/.test(h) && /^\d{4}-\d{2}-\d{2}$/.test(String(day)) && FUNNEL.seen.size < FUNNEL_VISITORS_MAX) FUNNEL.seen.set(h, String(day));
+  if (j.visitors && typeof j.visitors === 'object') for (const [h, day] of Object.entries(j.visitors)) {
+    if (/^[0-9a-f]{8,16}$/.test(h) && /^\d{4}-\d{2}-\d{2}$/.test(String(day)) && FUNNEL.seen.size < FUNNEL_VISITORS_MAX) {
+      const prev = FUNNEL.seen.get(h); if (!prev || prev < String(day)) FUNNEL.seen.set(h, String(day));
+    }
   }
-  if (j && j.today && typeof j.today === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(j.today.d || ''))) {
+  if (j.today && typeof j.today === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(j.today.d || ''))) {
+    if (FUNNEL.today.d && FUNNEL.today.d !== String(j.today.d)) return;   // 다른 날 값은 오늘 칸에 넣지 않는다
     funnelRoll(String(j.today.d));
-    FUNNEL.today.retBase = Math.max(0, Math.floor(+j.today.ret) || 0);
-    FUNNEL.today.neuBase = Math.max(0, Math.floor(+j.today.neu) || 0);
+    FUNNEL.today.retBase = Math.max(FUNNEL.today.retBase, Math.max(0, Math.floor(+j.today.ret) || 0));
+    FUNNEL.today.neuBase = Math.max(FUNNEL.today.neuBase, Math.max(0, Math.floor(+j.today.neu) || 0));
   }
-} catch (e) {}
+}
+try { const j = JSON.parse(fs.readFileSync(SNAP_FILE, 'utf8')); absorbStats(j && j.stats ? j.stats : j); } catch (e) {}   // ① 배포 직전 스냅샷 (커밋본)
+try { const j = JSON.parse(fs.readFileSync(statsFile, 'utf8')); absorbStats(j && j.stats ? j.stats : j); } catch (e) {}   // ② 이 인스턴스의 런타임 파일
 pruneFunnel();
 rollStats(kstDay());
 function candlesToday(add, it) { const d = kstDay(); if (d !== CANDLES.day) { CANDLES.day = d; CANDLES.n = statDay(d).candles || 0; CANDLES.by = {}; } if (add) { CANDLES.n++; if (it) CANDLES.by[it] = (CANDLES.by[it] || 0) + 1; } try { rollStats(d); statDay(d).candles = CANDLES.n; if (add) saveStatsSoon(); } catch (e) {} return CANDLES.n; }
