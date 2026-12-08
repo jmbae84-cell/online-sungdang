@@ -1083,6 +1083,51 @@ function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charC
 function rnd(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const ENV = { warm: 0, outside: 1 };
 
+/* ============ 유입 퍼널 계측 (v38) ============
+   어디서 들어와서 어디서 멈추는지를 세기만 한다. 개인을 알아볼 정보는 쓰지 않는다:
+   sessionId 는 이 탭에서만 쓰는 임의의 16자(쿠키 아님, sessionStorage)이고, 채널은 주소의
+   utm_source(없으면 direct). 보내기가 실패하거나 막혀도 조용히 넘어가고 입장·화면은 그대로 움직인다. */
+const EV = (function () {
+  const SID = 'os_sid', SSRC = 'os_src', SCON = 'os_con', A = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  const t0 = Date.now();
+  const once = new Set(['entry_view', 'entered', 'stay_180', 'stay_600', 'candle', 'verse_cookie', 'advent_prayer', 'sledge', 'dart', 'share', 'copy', 'capture']);
+  const sent = {}; let joined = false, enteredAt = 0; const stay = {};
+  const clean = v => String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+  const rand = () => { let s = ''; try { const b = new Uint8Array(16); crypto.getRandomValues(b); for (const x of b) s += A[x % 36]; } catch (e) { for (let i = 0; i < 16; i++) s += A[Math.random() * 36 | 0]; } return s; };
+  let sid = '', src = 'direct', con = '';
+  try { sid = sessionStorage.getItem(SID) || ''; } catch (e) {}
+  if (!/^[a-z0-9]{8,24}$/.test(sid)) { sid = rand(); try { sessionStorage.setItem(SID, sid); } catch (e) {} }
+  try {
+    const q = new URLSearchParams(location.search), u = clean(q.get('utm_source')), c = clean(q.get('utm_content'));
+    if (u) { src = u; con = c; sessionStorage.setItem(SSRC, u); sessionStorage.setItem(SCON, c); }
+    else { const s0 = clean(sessionStorage.getItem(SSRC)); if (s0) { src = s0; con = clean(sessionStorage.getItem(SCON)); } }
+  } catch (e) { try { const u = clean(new URLSearchParams(location.search).get('utm_source')); if (u) src = u; } catch (x) {} }
+  function post(body) {
+    try {
+      const data = JSON.stringify(body), url = SERVER_HTTP + '/api/event';
+      if (navigator.sendBeacon) { if (navigator.sendBeacon(url, new Blob([data], { type: 'text/plain;charset=UTF-8' }))) return; }
+      fetch(url, { method: 'POST', body: data, keepalive: true, headers: { 'Content-Type': 'text/plain;charset=UTF-8' } }).catch(() => {});
+    } catch (e) {}
+  }
+  function send(name, extra) {
+    try {
+      if (!name) return;
+      if (once.has(name)) { if (sent[name]) return; sent[name] = 1; }
+      const b = { e: name, s: sid, u: src };
+      if (con) b.c = con;
+      if (extra && extra.stay != null) { b.st = Math.max(0, Math.round(extra.stay)); b.j = joined ? 1 : 0; }
+      post(b);
+    } catch (e) {}
+  }
+  function checkStay(n) { if (!joined || stay[n] || Date.now() - enteredAt < n * 1000 || document.visibilityState !== 'visible') return; stay[n] = 1; send('stay_' + n); }
+  function enter() { if (joined) return; joined = true; enteredAt = Date.now(); send('entered'); setTimeout(() => checkStay(180), 180000); setTimeout(() => checkStay(600), 600000); }
+  try {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkStay(180); checkStay(600); } });
+    addEventListener('pagehide', () => send('leave', { stay: (Date.now() - (enteredAt || t0)) / 1000 }));   // 나갈 때 한 번, 머문 시간과 함께
+  } catch (e) {}
+  return { send, enter, source: () => src };
+})();
+
 /* ============ 1. 애니메이션 엔진 (GSAP 역할) ============ */
 const EASE = { lin: t => t, out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t, inOut: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
   back: t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); },
@@ -2829,7 +2874,7 @@ function renderRooms(list) {
     b.innerHTML = '<span class="ic"></span><span class="t"><b></b><span></span></span><span class="n"><span class="cnt"></span><span class="bar"><i></i></span></span>';
     b.querySelector('.ic').textContent = m.icon; b.querySelector('.t b').textContent = r.name; b.querySelector('.t span').textContent = (best && r.id === best.id && best.count > 0 ? '함께 머무는 곳 · ' : '') + m.desc;
     b.querySelector('.cnt').textContent = `${r.count}/${r.cap}`; b.querySelector('.bar i').style.width = Math.min(100, r.count / r.cap * 100) + '%';
-    b.onclick = () => enter(r.id); box.appendChild(b); if (first) animIn(b, { o: 0, y: 18 }, { o: 1, y: 0 }, .55, 'back', .08 * i); });
+    b.onclick = () => { EV.send('enter_click'); enter(r.id); }; box.appendChild(b); if (first) animIn(b, { o: 0, y: 18 }, { o: 1, y: 0 }, .55, 'back', .08 * i); });
 }
 function enter(id) {
   SND.init(); S.lastRoom = id; $('wait').classList.add('hide');
@@ -2894,6 +2939,7 @@ function boothBusy(b) { for (const q of people.values()) if (q.pose === 'booth' 
 function count() { if (S.room) $('liveN').textContent = people.size; if (S.room) $('roomCount').textContent = innerWidth < 360 ? `${people.size}명` : innerWidth < 760 ? `${people.size}명 머무는 중` : `${people.size}명 머무는 중 · 정원 ${S.room.cap}명`; }   // 휴대폰은 짧게 (정원은 성당 바꾸기 화면에)
 addEventListener('resize', () => count());
 function welcome(m) {
+  EV.enter();   // 성당에 실제로 들어왔다 (같은 탭에서는 한 번만)
   clearTimeout(S.waitT); S.meId = m.id; S.room = m.room; for (const id of [...people.keys()]) removePerson(id); CHAT.log = []; CHAT.unread = 0; $('chatFab').classList.toggle('hide', !CHAT.on);
   FLOWERS.length = 0; for (const f of m.flowers || []) { const [wx, wz] = toWorld(f[0], f[1]); addFlower(wx, wz, f[2]); }
   $('roomName').textContent = m.room.name; $('pick').classList.add('hide');
@@ -3843,7 +3889,7 @@ function cookieOpen() { const v = todayVerse(); if (!v) return; store.set('cooki
   setTimeout(() => o.classList.add('open'), 260); SND.bell(659.25, .08, .3); SND.bell(987.77, .06, .8); vibrate([8, 30, 8]); stamp('verse'); }
 function verseClose() { const o = $('verseOv'); animIn(o, { o: 1 }, { o: 0 }, .3).then(() => { o.classList.add('hide'); o.classList.remove('open'); }); }
 function wrapText(x, t, font, maxW) { x.font = font; const out = []; let line = ''; for (const w of t.split(' ')) { const tr = line ? line + ' ' + w : w; if (x.measureText(tr).width > maxW && line) { out.push(line); line = w; } else line = tr; } if (line) out.push(line); return out; }
-function copyVerse() { const v = S.verse; if (!v) return; const txt = `${v.text}\n— ${v.ref} (${v.when})\n\n온라인 성당에서 촛불 하나 켜고 받은 말씀 쿠키 🕯️\nonline-sungdang.onrender.com`;
+function copyVerse() { const v = S.verse; if (!v) return; EV.send('copy'); const txt = `${v.text}\n— ${v.ref} (${v.when})\n\n온라인 성당에서 촛불 하나 켜고 받은 말씀 쿠키 🕯️\nonline-sungdang.onrender.com`;
   const ok = () => toast('말씀을 복사했어요 · 원하는 곳에 붙여 넣어요', 2800);
   const fb = () => { const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0, 9999); let r = false; try { r = document.execCommand('copy'); } catch (e) {} t.remove(); r ? ok() : toast('복사가 막혀 있어요 · 말씀을 길게 눌러 복사해 주세요', 3400); };
   try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb(); } catch (e) { fb(); } }
@@ -3888,12 +3934,12 @@ const INAPP = /Instagram|Barcelona|Threads|FBAN|FBAV|FB_IAB|KAKAOTALK|NAVER\(|Li
 const MOBILE = IOS || /Android/.test(UA);
 function cardWays(f, v) { const sh = $('cardShare'), sv = $('cardSave'), how = $('cardHow'), can = !INAPP && MOBILE && !!(navigator.canShare && navigator.canShare({ files: [f] }));
   sh.classList.toggle('hide', !can); sv.classList.toggle('hide', INAPP || (MOBILE && can)); sv.textContent = '📥 저장'; sv.classList.toggle('pri', !can && !INAPP);
-  sh.onclick = () => navigator.share({ files: [f], title: v ? '오늘의 말씀 카드' : '오늘의 빛 카드' }).catch(() => {});
+  sh.onclick = () => { EV.send('share'); navigator.share({ files: [f], title: v ? '오늘의 말씀 카드' : '오늘의 빛 카드' }).catch(() => {}); };
   how.innerHTML = INAPP ? (IOS ? '<b>사진을 길게 눌러 ‘사진 앱에 저장’</b>을 고르거나, 📸 캡처 화면으로 바꿔 화면을 캡처해요<small>앱 안 브라우저라 저장 버튼이 막혀 있어요 · 오른쪽 위 ⋯ → 외부 브라우저로 열면 바로 저장돼요</small>'
       : '<b>사진을 길게 눌러 ‘이미지 저장’</b>을 고르거나, 📸 캡처 화면으로 바꿔 화면을 캡처해요<small>앱 안 브라우저라 저장 버튼이 막혀 있어요 · 오른쪽 위 ⋮ → 다른 브라우저로 열면 바로 저장돼요</small>')
     : can ? '<b>📥 사진에 저장</b>을 누르고 공유 창에서 ‘이미지 저장’을 골라요<small>‘이미지 저장’이 안 보이면 사진을 길게 눌러 저장해요</small>'
     : MOBILE ? '<b>사진을 길게 눌러 저장</b>하거나 📥 저장을 눌러요' : '📥 저장을 누르면 그림 파일로 내려받아요'; }
-function capMode(el) { SND.click(1000); el.classList.add('cap'); const n = $('capNote'); n.innerHTML = IOS ? '지금 캡처하세요 · 측면 버튼 + 음량 올리기<br>화면을 누르면 돌아가요' : '지금 캡처하세요<br>화면을 누르면 돌아가요';
+function capMode(el) { EV.send('capture'); SND.click(1000); el.classList.add('cap'); const n = $('capNote'); n.innerHTML = IOS ? '지금 캡처하세요 · 측면 버튼 + 음량 올리기<br>화면을 누르면 돌아가요' : '지금 캡처하세요<br>화면을 누르면 돌아가요';
   n.classList.remove('hide'); n.style.opacity = 1; clearTimeout(S.capT); S.capT = setTimeout(() => { n.style.opacity = 0; }, 2600);   // 안내는 곧 사라져서 캡처에 남지 않음
   setTimeout(() => { const back = e => { if (e.target.closest('button')) return; el.classList.remove('cap'); n.classList.add('hide'); el.removeEventListener('pointerdown', back, true); }; el.addEventListener('pointerdown', back, true); }, 300); }
 $('cardCap').onclick = () => capMode($('cardOv'));
@@ -4186,7 +4232,8 @@ const PIL_STOPS = [['holy', '💧', '성호 긋기'], ['candle', '🕯️', '봉
 function pilState() { const d = kstDate(); let s = store.get('pilgrim', null); if (!s || s.d !== d || !s.s) s = { d, s: {} }; return s; }
 const pilStops = () => PIL_STOPS.filter(x => x[0] !== 'advent' || ADV.on);   // 대림환은 대림 시기에만
 function pilCount() { const st = pilState(); return pilStops().filter(x => st.s[x[0]]).length; }
-function stamp(k) { const st = pilState(); if (!st.s[k]) { st.s[k] = 1; store.set('pilgrim', st); pilDraw();
+const EVK = { candle: 'candle', verse: 'verse_cookie', advent: 'advent_prayer', sled: 'sledge', dart: 'dart' };   // 오늘 머문 곳 → 퍼널 이벤트
+function stamp(k) { if (EVK[k]) EV.send(EVK[k]); const st = pilState(); if (!st.s[k]) { st.s[k] = 1; store.set('pilgrim', st); pilDraw();
   const n = pilCount(); setTimeout(() => toast(`🌿 오늘의 순례 · ${n}/${pilStops().length}`, 2000, true), 700); } return pilCount(); }
 function pilDraw() { const box = $('pilStamps'); if (!box) return; const st = pilState(), S2 = pilStops();
   if (box.children.length !== S2.length) { box.innerHTML = ''; for (const [k, i, n] of S2) { const b = document.createElement('div'); b.className = 'stamp'; b.dataset.k = k;
@@ -4648,9 +4695,10 @@ async function boot() {
   if (S.offline && window.claude && claude.use) { const room = await Promise.race([claude.use('room').catch(() => null), wait(5).then(() => null)]); if (room) { S.rt = room; RT.room = room; S.offline = false; list = await loadRooms(); } }
   const best = [...list].filter(r => r.count < r.cap).sort((a, b) => a.count / a.cap - b.count / b.cap)[0] || list[0];
   $('pick').classList.add('hide'); const gate = $('nameGate'); gate.classList.remove('hide'); $('nameIn').value = store.get('name', '');
+  EV.send('entry_view');   // 첫 화면(이름 넣고 입장하는 화면)이 떴다
   startVaticanFx();
   if (gsapOn()) { try { gsap.from(gate.querySelectorAll('.ngBadge, .ng h2, .ng p, .ng #nameIn, .ng #nameGo, .ng #nameSkip, .ng small'), { y: 18, duration: .6, stagger: .055, delay: .3, ease: 'power3.out', clearProps: 'transform' }); } catch (e) {} }
-  const go = name => { S.name = cleanName(name); store.set('name', S.name); gate.classList.add('hide'); stopVaticanFx(); SND.init(); enter('auto'); };
+  const go = name => { EV.send('enter_click'); S.name = cleanName(name); store.set('name', S.name); gate.classList.add('hide'); stopVaticanFx(); SND.init(); enter('auto'); };
   $('nameGo').onclick = () => { const v = $('nameIn').value; if (v.trim() && !cleanName(v)) return toast('한글·영문·숫자 12자까지 쓸 수 있어요'); go(v); };
   $('nameIn').onkeydown = e => { if (e.key === 'Enter') $('nameGo').click(); }; $('nameSkip').onclick = () => go('');
   setInterval(() => { if (!S.room && !$('pick').classList.contains('hide') && !S.offline) loadRooms(); }, 6000);

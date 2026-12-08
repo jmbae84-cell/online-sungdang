@@ -121,6 +121,8 @@ const server = http.createServer((req, res) => {
       const ext = name.split('.').pop().toLowerCase();
       const type = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : ext === 'svg' ? 'image/svg+xml' : 'image/jpeg';
       res.writeHead(200, { ...headers, 'Content-Type': type, 'Cache-Control': 'public, max-age=604800, immutable' }); res.end(buf); });
+  } else if (url === '/api/event' && req.method === 'POST') {   // 유입 퍼널 계측: 성공·실패 모두 조용한 204 (화면은 그대로)
+    readEventBody(req, res, headers);
   } else if (url === '/api/stats') {   // Steve 전용: 실제 방문자 통계 (주소에 key 를 모를 땐 없는 주소처럼 404)
     const q = new URLSearchParams((req.url.split('?')[1] || ''));
     if (!statsKeyOk(q.get('key') || '')) { res.writeHead(404, headers); return res.end('not found'); }
@@ -155,12 +157,44 @@ function statsSnapshot() {
   const week = last14.slice(-7).reduce((a, o) => a + o.visitors, 0);
   let real = 0, npc = 0, total = 0;
   for (const r of ROOMS) { total += r.members.size; for (const m of r.members.values()) { if (m.isNpc) npc++; else real++; } }
+  const f = funnelSnapshot(day);
   return {
     now: new Date(Date.now() + 9 * 3600e3).toISOString().replace('Z', '+09:00'),
     today, yesterday, last14,
     week: { visitors: week, avgPerDay: Math.round(week / 7 * 10) / 10 },
     live: { real, npc, total },
+    funnel: f.funnel, returning: f.returning, offline: f.offline,
     uptimeHours: Math.round((Date.now() - STARTED_AT) / 36e5 * 10) / 10,
+  };
+}
+// 오늘 채널별 퍼널과 재방문·신규 (비율은 0~1 사이 소수, 셋째 자리에서 반올림)
+function funnelSnapshot(day) {
+  const d = FUNNEL.days.get(day);
+  const n = (c, k) => (c && c.e && c.e[k]) || 0;
+  const r3 = v => Math.round(v * 1000) / 1000;
+  const channels = [];
+  const tot = { sessions: 0, entryViews: 0, enterClicks: 0, entered: 0, candles: 0, shares: 0, stay180: 0, stay600: 0, offlineIntent: 0, churchSearch: 0 };
+  if (d) for (const [src, c] of d.ch) {
+    const sessions = c.sessN || 0, entryViews = n(c, 'entry_view'), enterClicks = n(c, 'enter_click'), entered = n(c, 'entered'), candles = n(c, 'candle'), shares = n(c, 'share');
+    channels.push({ source: src, sessions, entryViews, enterClicks, entered,
+      enterRate: enterClicks ? r3(entered / enterClicks) : 0, clickToEnterRate: sessions ? r3(entered / sessions) : 0,
+      avgDwellSec: c.dwellN ? Math.round(c.dwellSum / c.dwellN) : 0, candles, shares,
+      stay180: n(c, 'stay_180'), stay600: n(c, 'stay_600') });
+    tot.entryViews += entryViews; tot.enterClicks += enterClicks; tot.entered += entered; tot.candles += candles; tot.shares += shares;
+    tot.stay180 += n(c, 'stay_180'); tot.stay600 += n(c, 'stay_600'); tot.offlineIntent += n(c, 'offline_intent'); tot.churchSearch += n(c, 'church_search');
+  }
+  channels.sort((a, b) => b.sessions - a.sessions || b.entryViews - a.entryViews);
+  tot.sessions = d ? d.sessN : 0;
+  tot.enterRate = tot.enterClicks ? r3(tot.entered / tot.enterClicks) : 0;
+  tot.clickToEnterRate = tot.sessions ? r3(tot.entered / tot.sessions) : 0;
+  let dwellSum = 0, dwellN = 0; if (d) for (const c of d.ch.values()) { dwellSum += c.dwellSum; dwellN += c.dwellN; }
+  tot.avgDwellSec = dwellN ? Math.round(dwellSum / dwellN) : 0;
+  const t = FUNNEL.today, live = t.d === day;
+  const ret = (live ? t.retBase + t.ret.size : 0), neu = (live ? t.neuBase + t.neu.size : 0);
+  return {
+    funnel: { channels, totals: tot },
+    returning: { todayReturning: ret, todayNew: neu, returningRate: ret + neu ? r3(ret / (ret + neu)) : 0 },
+    offline: { tomorrowPlanClick: tot.offlineIntent, churchSearchClick: tot.churchSearch },   // '내일 미사 계획'·'성당 찾기' 버튼이 붙으면 그때부터 쌓인다
   };
 }
 
@@ -332,6 +366,104 @@ function statDay(d) { let o = STATS.days.get(d); if (!o) { o = { visitors: 0, jo
 function visitorsToday() { return STATS.baseVisitors + STATS.keys.size; }
 function pruneStats() { const list = [...STATS.days.keys()].sort(); while (list.length > STATS_KEEP_DAYS) { const k = list.shift(); if (k !== STATS.day) STATS.days.delete(k); } }
 function visitorKey(day, ip, ua) { try { return crypto.createHmac('sha256', STATS.salt).update(day + '|' + String(ip) + '|' + String(ua || '')).digest('hex'); } catch (e) { return ''; } }
+
+/* ---------- 유입 퍼널 계측 (/api/event) — 채널별로 '들어와서 어디서 멈추는지' ----------
+   개인을 알아볼 수 있는 값은 남기지 않는다. 화면이 보내는 sessionId 는 그 탭에서만 쓰는
+   임의의 문자열이고, 접속 주소·브라우저 정보는 재방문 판별에만 쓰는 HMAC 해시(앞 12자)로
+   바꿔 보관한다(원본 주소·브라우저 정보는 메모리에도 파일에도 남지 않는다).
+   해시의 열쇠는 STATS_KEY 라 서버를 다시 켜도 같은 사람을 알아볼 수 있다. */
+const FUNNEL_EVENTS = new Set(['entry_view', 'enter_click', 'entered', 'stay_180', 'stay_600', 'candle', 'verse_cookie', 'advent_prayer', 'sledge', 'dart', 'share', 'copy', 'capture', 'leave', 'offline_intent', 'church_search']);
+const FUNNEL_DAY_KEEP = 14;          // 며칠치를 기억할지
+const FUNNEL_MAX_CHANNELS = 20;      // 하루에 기억하는 채널 수 (넘으면 other 로)
+const FUNNEL_MAX_SESSIONS = 50000;   // 하루 세션 상한 (메모리 보호)
+const FUNNEL_CH_SESS_IDS = 200;      // 채널별로 파일에 남기는 세션 id 수 (나머지는 개수만)
+const FUNNEL_DAY_SESS_IDS = 800;     // 하루 전체로 남기는 세션 id 수
+const FUNNEL_VISITORS_MAX = 2000;    // 재방문 판별용 방문자 해시 보관 수
+const FUNNEL_BODY_MAX = 2048;        // 이벤트 본문 크기 제한
+const FUNNEL_RATE_PER_MIN = 120;     // 접속 주소당 분당 이벤트 수
+const FUNNEL_SALT = STATS_KEY && STATS_KEY.length >= 16 ? Buffer.from('funnel|' + STATS_KEY, 'utf8') : crypto.randomBytes(32);
+const FUNNEL = {
+  days: new Map(),   // 'YYYY-MM-DD' -> { ch: Map(채널 -> { e:{이벤트:수}, sess:Set, sessN, dwellSum, dwellN }), sess:Set, sessN }
+  seen: new Map(),   // 방문자 해시 -> 마지막으로 본 날 (오늘 처음 보는 사람인지 판별)
+  today: { d: '', ret: new Set(), neu: new Set(), retBase: 0, neuBase: 0 },   // 오늘 재방문·신규 (base 는 재시작 전 값)
+  hits: new Map(),   // 접속 주소별 분당 요청 수
+};
+const funnelChannel = v => { const s = String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24); return s || 'direct'; };
+const funnelSid = v => (typeof v === 'string' ? v : '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
+function funDay(day) {
+  let d = FUNNEL.days.get(day);
+  if (!d) { d = { ch: new Map(), sess: new Set(), sessN: 0 }; FUNNEL.days.set(day, d); pruneFunnel(); }
+  return d;
+}
+function funChannel(d, src) {
+  let c = d.ch.get(src); if (c) return c;
+  if (d.ch.size >= FUNNEL_MAX_CHANNELS && !d.ch.has('other')) { src = 'other'; c = d.ch.get(src); if (c) return c; }
+  c = { e: {}, sess: new Set(), sessN: 0, dwellSum: 0, dwellN: 0 }; d.ch.set(src, c); return c;
+}
+function funSess(set, obj, sid, maxIds) {
+  if (!sid || !obj || obj.sessN >= FUNNEL_MAX_SESSIONS) return;
+  if (set.has(sid)) return;
+  set.add(sid); obj.sessN++;
+  if (set.size > maxIds) { const it = set.values().next(); if (!it.done) set.delete(it.value); }   // 오래된 id 부터 (개수는 sessN 이 지킨다)
+}
+function pruneFunnel() { const list = [...FUNNEL.days.keys()].sort(); while (list.length > FUNNEL_DAY_KEEP) FUNNEL.days.delete(list.shift()); }
+function funnelVisitor(ip, ua) { try { return crypto.createHmac('sha256', FUNNEL_SALT).update('v1|' + String(ip) + '|' + String(ua || '').slice(0, 300)).digest('hex').slice(0, 12); } catch (e) { return ''; } }
+function funnelRoll(day) {
+  const t = FUNNEL.today; if (t.d === day) return;
+  t.d = day; t.ret = new Set(); t.neu = new Set(); t.retBase = 0; t.neuBase = 0;
+}
+function funnelVisitorCount(h) {
+  if (!h) return; const day = kstDay(); funnelRoll(day); const t = FUNNEL.today;
+  if (t.ret.has(h) || t.neu.has(h)) return;
+  const prev = FUNNEL.seen.get(h);
+  if (prev && prev < day) t.ret.add(h); else t.neu.add(h);
+  FUNNEL.seen.set(h, day);
+  if (FUNNEL.seen.size > FUNNEL_VISITORS_MAX) for (const k of FUNNEL.seen.keys()) { FUNNEL.seen.delete(k); if (FUNNEL.seen.size <= FUNNEL_VISITORS_MAX * .8) break; }
+}
+function funnelRateOk(ip) {
+  const now = Date.now(); let o = FUNNEL.hits.get(ip);
+  if (!o || now - o.t > 60000) { o = { n: 0, t: now }; FUNNEL.hits.set(ip, o); if (FUNNEL.hits.size > 5000) FUNNEL.hits.clear(); }
+  return ++o.n <= FUNNEL_RATE_PER_MIN;
+}
+function funnelRecord(j, ip, ua) {
+  if (!j || typeof j !== 'object') return;
+  const name = typeof j.e === 'string' ? j.e : '';
+  if (!FUNNEL_EVENTS.has(name)) return;                       // 모르는 이름은 조용히 버린다
+  const day = kstDay(), d = funDay(day), src = funnelChannel(j.u), c = funChannel(d, src), sid = funnelSid(j.s);
+  c.e[name] = (c.e[name] || 0) + 1;
+  funSess(c.sess, c, sid, FUNNEL_CH_SESS_IDS); funSess(d.sess, d, sid, FUNNEL_DAY_SESS_IDS);
+  if (name === 'leave' && j.j === 1) {   // 입장한 사람의 체류 시간만 (초)
+    const st = Math.floor(+j.st || 0);
+    if (st > 0 && st <= 7200) { c.dwellSum += st; c.dwellN++; }
+  }
+  funnelVisitorCount(funnelVisitor(ip, ua));
+  saveStatsSoon();
+}
+function readEventBody(req, res, headers) {
+  const cors = (() => { const o = req.headers.origin; return o && CONFIG.allowedOrigins.includes(o) ? { 'Access-Control-Allow-Origin': o, Vary: 'Origin' } : {}; })();
+  let done = false;
+  const end204 = () => { if (done) return; done = true; try { res.writeHead(204, { ...headers, ...cors }); res.end(); } catch (e) {} };
+  if (!funnelRateOk(clientIp(req))) { req.resume(); return end204(); }   // 너무 잦으면 조용히 넘긴다
+  let size = 0; const chunks = [];
+  req.on('data', c => { if (done) return; size += c.length; if (size > FUNNEL_BODY_MAX) { req.resume(); return end204(); } chunks.push(c); });
+  req.on('end', () => { if (done) return; try { funnelRecord(JSON.parse(Buffer.concat(chunks).toString('utf8')), clientIp(req), req.headers['user-agent']); } catch (e) {} end204(); });
+  req.on('error', () => { done = true; });
+}
+// 파일에 저장할 퍼널 모양 (세션 id 는 최근 것만 조금, 개수는 sessN 이 지킨다)
+function funnelSave() {
+  const out = {};
+  for (const [day, d] of FUNNEL.days) {
+    const ch = {};
+    for (const [src, c] of d.ch) ch[src] = { e: c.e, sessN: c.sessN, sess: [...c.sess].slice(-FUNNEL_CH_SESS_IDS), dwellSum: c.dwellSum, dwellN: c.dwellN };
+    out[day] = { ch, sessN: d.sessN, sess: [...d.sess].slice(-FUNNEL_DAY_SESS_IDS) };
+  }
+  return out;
+}
+// 오늘 재방문·신규 누적 (재시작해도 이어 세도록)
+function funnelTodaySave(day) {
+  const t = FUNNEL.today, live = t.d === day;
+  return { d: t.d || day, ret: live ? t.retBase + t.ret.size : 0, neu: live ? t.neuBase + t.neu.size : 0 };
+}
 // 날짜가 바뀌면 어제 값을 확정하고 오늘 칸을 새로 연다 (한국 자정)
 function rollStats(day) {
   if (STATS.day === day) return false;
@@ -355,7 +487,7 @@ function saveStatsNow() {
     days[day] = { visitors: visitorsToday(), joins: STATS.joins, candles: statDay(day).candles };
     fs.mkdirSync(path.dirname(statsFile), { recursive: true });
     const tmp = statsFile + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify({ v: 1, updated: new Date().toISOString(), days }));
+    fs.writeFileSync(tmp, JSON.stringify({ v: 2, updated: new Date().toISOString(), days, funnel: funnelSave(), visitors: Object.fromEntries(FUNNEL.seen), today: funnelTodaySave(day) }));
     fs.renameSync(tmp, statsFile);
     statsSavedAt = Date.now();
   } catch (e) { console.error('방문 집계 저장 실패', e.message); }
@@ -378,6 +510,32 @@ try {
     STATS.days.set(d, { visitors: Math.max(0, Math.floor(+o.visitors) || 0), joins: Math.max(0, Math.floor(+o.joins) || 0), candles: Math.max(0, Math.floor(+o.candles) || 0) });
   }
 } catch (e) {}
+// 퍼널 복원 (없거나 깨진 부분은 조용히 건너뛴다)
+try {
+  const j = JSON.parse(fs.readFileSync(statsFile, 'utf8'));
+  if (j && j.funnel && typeof j.funnel === 'object') for (const [day, o] of Object.entries(j.funnel)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !o || typeof o !== 'object') continue;
+    const d = { ch: new Map(), sess: new Set(), sessN: Math.max(0, Math.floor(+o.sessN) || 0) };
+    for (const sid of Array.isArray(o.sess) ? o.sess : []) { const s = funnelSid(sid); if (s && d.sess.size < FUNNEL_DAY_SESS_IDS) d.sess.add(s); }
+    if (o.ch && typeof o.ch === 'object') for (const [src, c] of Object.entries(o.ch)) {
+      if (!c || typeof c !== 'object') continue;
+      const e = {}; if (c.e && typeof c.e === 'object') for (const [k, v] of Object.entries(c.e)) if (FUNNEL_EVENTS.has(k)) e[k] = Math.max(0, Math.floor(+v) || 0);
+      const x = { e, sess: new Set(), sessN: Math.max(0, Math.floor(+c.sessN) || 0), dwellSum: Math.max(0, Math.floor(+c.dwellSum) || 0), dwellN: Math.max(0, Math.floor(+c.dwellN) || 0) };
+      for (const sid of Array.isArray(c.sess) ? c.sess : []) { const s = funnelSid(sid); if (s && x.sess.size < FUNNEL_CH_SESS_IDS) x.sess.add(s); }
+      d.ch.set(funnelChannel(src), x);
+    }
+    FUNNEL.days.set(day, d);
+  }
+  if (j && j.visitors && typeof j.visitors === 'object') for (const [h, day] of Object.entries(j.visitors)) {
+    if (/^[0-9a-f]{8,16}$/.test(h) && /^\d{4}-\d{2}-\d{2}$/.test(String(day)) && FUNNEL.seen.size < FUNNEL_VISITORS_MAX) FUNNEL.seen.set(h, String(day));
+  }
+  if (j && j.today && typeof j.today === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(j.today.d || ''))) {
+    funnelRoll(String(j.today.d));
+    FUNNEL.today.retBase = Math.max(0, Math.floor(+j.today.ret) || 0);
+    FUNNEL.today.neuBase = Math.max(0, Math.floor(+j.today.neu) || 0);
+  }
+} catch (e) {}
+pruneFunnel();
 rollStats(kstDay());
 function candlesToday(add, it) { const d = kstDay(); if (d !== CANDLES.day) { CANDLES.day = d; CANDLES.n = statDay(d).candles || 0; CANDLES.by = {}; } if (add) { CANDLES.n++; if (it) CANDLES.by[it] = (CANDLES.by[it] || 0) + 1; } try { rollStats(d); statDay(d).candles = CANDLES.n; if (add) saveStatsSoon(); } catch (e) {} return CANDLES.n; }
 function doJoin(c, m) {
