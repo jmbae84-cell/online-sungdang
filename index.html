@@ -115,7 +115,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #dtRes .dtRow{display:flex;gap:8px}#dtRes .dtRow button{flex:1;height:46px;border-radius:16px;font-size:14px;font-weight:800;background:rgba(255,255,255,.1);color:var(--ink)}
 #dtRes .dtRow .pri{background:linear-gradient(160deg,#ffe9b0,#e8b45a);color:#2b1844}
 #hud.dart #joy,#hud.dart #h2Pills,#hud.dart #h2Dock,#hud.dart #h2Cap,#hud.dart #h2L,#hud.dart .top,#hud.dart #actBtn,#hud.dart #actAlt,#hud.dart #paradeBtn,#hud.dart #chatFab,#hud.dart #ckChip,#hud.dart #balPill{display:none!important}
-#balPill{position:absolute;right:14px;top:calc(184px + var(--st));z-index:9;height:24px;padding:0 9px;border-radius:99px;display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:var(--ink);opacity:.94;background:rgba(250,247,255,.94)!important;border:1px solid rgba(255,255,255,.6)!important;box-shadow:0 6px 16px rgba(20,10,40,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#balPill{position:absolute;right:14px;top:calc(184px + var(--st));z-index:9;height:24px;padding:0 9px;border-radius:99px;display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:var(--ink);background:linear-gradient(165deg,rgba(62,50,86,.82),rgba(28,22,46,.86))!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:0 12px 30px rgba(8,4,20,.26);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}   /* v45: 배경을 어두운 .glass 계열로 — 밝은 글자(#fffaf4)와 대비 확보(기존 흰 배경 위 흰 글자 1.03:1 오류) */
 #hud.sled #balPill,#hud.ward #balPill,#hud.sheetUp #balPill{opacity:0;pointer-events:none}
 #balPill .dt{width:5px;height:5px;border-radius:50%;display:inline-block}
 #logBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(176px + var(--sb));height:44px;padding:0 20px;border-radius:99px;font-size:15px;font-weight:800;color:#fff;z-index:12;pointer-events:auto;white-space:nowrap}
@@ -4127,7 +4127,7 @@ function dartStart() { const P = me(); if (!P || !S.room) return;
   if (SLED.on) sledStop();
   goThen(DART_STALL.stand[0], DART_STALL.stand[1], '🎈 풍선 다트 부스로 가요', DART_STALL.ry, () => dartOpen()); }
 function balloonPillUI() { const k = store.get('balloon', ''), on = !!k && !store.get('balloonOff', 0), el = $('balPill'); if (!el) return;
-  el.classList.toggle('hide', !on); el.innerHTML = '<i class="dt" style="background:#ffb3c8"></i>인형 내려놓기'; }   // v44: 인형을 들고 있을 때만 보인다 (내려놓은 뒤에는 숨김)
+  el.classList.toggle('hide', !k); el.innerHTML = `<i class="dt" style="background:${on ? '#ffb3c8' : '#8f8496'}"></i>${on ? '인형 내려놓기' : '풍선 인형 들기'}`; }   // v45: 인형을 가진 사람에게는 늘 보인다 — 들고 있으면 '인형 내려놓기', 내려놓았으면 '풍선 인형 들기'(다시 들 수 있음)
 function balloonApply() { const P = me(), k = store.get('balloon', ''); if (P) P.balloon = k && !store.get('balloonOff', 0) ? { on: 1, kind: k } : null; balloonPillUI(); }
 function balloonToggle() { const k = store.get('balloon', ''); if (!k) return toast('🎈 풍선 인형은 마켓 다트 부스에서 받아요', 2600);
   const off = !!store.get('balloonOff', 0); store.set('balloonOff', off ? 0 : 1); balloonApply(); SND.init(); SND.click(900); vibrate(6);
