@@ -89,6 +89,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .dtB{position:absolute;left:0;top:0;width:var(--w,52px);height:calc(var(--w,52px) * 1.12);will-change:transform}
 .dtB .bd{position:absolute;left:0;top:0;right:0;bottom:22%;border-radius:50% 50% 47% 47%/46% 46% 54% 54%;background:radial-gradient(circle at 33% 26%,rgba(255,255,255,.95) 0 8%,rgba(255,255,255,0) 26%),radial-gradient(circle at 38% 32%,var(--c1),var(--c2) 78%);box-shadow:inset -5px -7px 13px rgba(0,0,0,.24),0 8px 18px rgba(0,0,0,.32);transform-origin:50% 70%}
 .dtB .kn{position:absolute;left:50%;bottom:calc(22% - 5px);width:9px;height:8px;margin-left:-4.5px;background:var(--c2);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.dtB .dtL{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 2px;font-size:clamp(9px,calc(var(--w,52px) * .22),13px);font-weight:900;line-height:1.1;letter-spacing:-.04em;color:var(--lc,#fff);text-align:center;word-break:keep-all;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.7);pointer-events:none}   /* v46: 풍선 위 감정·빌런 라벨 (전역 .lb 이름표 규칙과 겹치지 않게 .dtL) */
+.dtB.lt .dtL{text-shadow:0 1px 2px rgba(255,255,255,.72),0 0 5px rgba(255,255,255,.5)}   /* v46: 연한 노랑·연보라 풍선은 어두운 글자 */
 .dtB .st{position:absolute;left:50%;top:78%;width:1.5px;height:42px;margin-left:-.75px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.04))}
 .dtB.pop .bd{animation:dtPop .22s ease-out forwards}
 .dtB.pop .kn,.dtB.pop .st{opacity:0;transition:opacity .1s}
@@ -101,7 +103,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #dtAim::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.75)}
 #dtAim.hot{border-color:#ffe08a;box-shadow:0 0 20px rgba(255,224,138,.45)}
 #dtDart{position:absolute;left:0;top:0;width:10px;height:46px;margin:-46px 0 0 -5px;border-radius:4px 4px 60% 60%;background:linear-gradient(#fff3c8,#ffd97a 38%,#c48a34);box-shadow:0 0 14px rgba(255,214,130,.6);opacity:0;z-index:3;pointer-events:none;transform-origin:50% 100%}
-#dtTip{position:absolute;left:50%;top:calc(58px + var(--st));transform:translateX(-50%);z-index:4;padding:7px 13px;border-radius:99px;font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap;opacity:.94;transition:opacity .8s}
+#dtTip{position:absolute;left:50%;top:calc(58px + var(--st));transform:translateX(-50%);z-index:4;padding:7px 13px;border-radius:16px;font-size:11.5px;font-weight:700;line-height:1.4;color:var(--ink);text-align:center;max-width:calc(100% - 24px);white-space:normal;opacity:.94;transition:opacity .8s}   /* v46: 긴 안내 문구가 화면 밖으로 잘리지 않게 줄바꿈 허용 */
+@media (max-height:660px){#dtTip{font-size:10.5px;padding:5px 10px;line-height:1.3}}   /* v46: 작은 폰에서 안내 문구가 풍선을 가리지 않게 */
 #dtThrow{position:absolute;left:50%;bottom:calc(18px + var(--sb));transform:translateX(-50%);z-index:4;width:min(320px,66vw);height:66px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#ffe9b0,#e8b45a);color:#2b1844;box-shadow:0 12px 28px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.65)}
 #dtThrow b{font-size:19px;font-weight:900;letter-spacing:-.02em}#dtThrow small{font-size:10.5px;font-weight:800;opacity:.6}
 #dtThrow:active{transform:translateX(-50%) scale(.97)}
@@ -4048,47 +4051,59 @@ function sledPlace(P) { P.x = P.tx = SLED.x; P.z = P.tz = SLED.z; P.ry = SLED.h;
 
 /* ============ v32: 크리스마스 마켓 풍선 다트 — 5발 중 3발 맞히면 풍선 인형 ============ */
 const DART_COLS = [['#ff6b74', '#c9303f'], ['#ffa04d', '#d1651f'], ['#ffd964', '#d9a01f'], ['#6fd18a', '#2f8f5c'], ['#6aa8ff', '#2f5ec9'], ['#b98aff', '#6b3fb0'], ['#ff9ac0', '#c9457c'], ['#f2f0ff', '#b8b2d6']];
+const DART_LABELS = ['걱정', '분노', '직장상사', '시누이', '월요병', '야근', '불안', '카드값'];   // v46: 감정·현실 빌런 라벨
 const DART_SPOTS = [[.13, .31], [.30, .23], [.47, .31], [.64, .23], [.81, .31], [.22, .57], [.44, .61], [.68, .57]];
 const DARTP = { on: false, left: 5, hits: 0, score: 0, best: +(store.get('dartBest', 0) || 0), bs: [], aimX: 0, aimY: 0, busy: false, over: false, picked: false, t0: 0, raf: 0, W: 0, H: 0, tipT: 0 };
-function dartLayout() { DARTP.W = innerWidth; DARTP.H = innerHeight; const w = Math.round(clamp(Math.min(DARTP.W, DARTP.H) * .135, 42, 74));
+function dartLayout() { DARTP.W = innerWidth; DARTP.H = innerHeight; const w = Math.round(clamp(Math.min(DARTP.W, DARTP.H) * .12, 42, 64));   // v46: 조금 작게 — 맞히기 어렵게
   for (const b of DARTP.bs) { b.w = w; b.el.style.setProperty('--w', w + 'px'); } }
+function dtPickLabel() { const used = new Set(); for (const o of DARTP.bs) if (o && !o.dead && o.label) used.add(o.label);
+  const pool = DART_LABELS.filter(l => !used.has(l)), a = pool.length ? pool : DART_LABELS; return a[Math.floor(Math.random() * a.length)]; }
+function dtSetLabel(b) { b.label = dtPickLabel(); const t = b.label.length >= 4 ? b.label.slice(0, 2) + '<wbr>' + b.label.slice(2) : b.label;
+  b.lb.innerHTML = t;   // 4글자는 좁은 화면에서만 두 줄로 접히게
+  const c = b.col[0], r = parseInt(c.slice(1, 3), 16), g = parseInt(c.slice(3, 5), 16), bl = parseInt(c.slice(5, 7), 16), lt = (.299 * r + .587 * g + .114 * bl) > 195;
+  b.el.style.setProperty('--lc', lt ? '#2a1436' : '#fff'); b.el.classList.toggle('lt', lt); }
 function dartBuild() { const f = $('dtField'); for (const b of DARTP.bs) b.el.remove(); DARTP.bs = [];
   for (let i = 0; i < DART_SPOTS.length; i++) { const el = document.createElement('div'), c = DART_COLS[i % DART_COLS.length]; el.className = 'dtB';
-    el.innerHTML = '<i class="st"></i><i class="bd"></i><i class="kn"></i>'; el.style.setProperty('--c1', c[0]); el.style.setProperty('--c2', c[1]); f.appendChild(el);
-    DARTP.bs.push({ el, nx: DART_SPOTS[i][0], ny: DART_SPOTS[i][1], ph: Math.random() * 6.28, sp: .45 + Math.random() * .55, amp: .035 + Math.random() * .05, w: 0, x: 0, y: 0, dead: false, col: c }); }
+    el.innerHTML = '<i class="st"></i><i class="bd"><span class="dtL"></span></i><i class="kn"></i>'; el.style.setProperty('--c1', c[0]); el.style.setProperty('--c2', c[1]); f.appendChild(el);
+    const b = { el, lb: el.querySelector('.dtL'), label: '', nx: DART_SPOTS[i][0], ny: DART_SPOTS[i][1], ph: Math.random() * 6.28, sp: 1.15 + Math.random() * 1.15, amp: .065 + Math.random() * .06, w: 0, x: 0, y: 0, dead: false, col: c };
+    DARTP.bs.push(b); dtSetLabel(b); }
   dartLayout(); }
 function dartHUD() { $('dtLeft').textContent = DARTP.left; $('dtHit').textContent = DARTP.hits; $('dtScore').textContent = DARTP.score; $('dtThrow').disabled = DARTP.over || DARTP.left <= 0; }
 function dtText(txt, x, y, col) { const b = document.createElement('b'); b.className = 'dtS'; b.textContent = txt; if (col) b.style.color = col;
-  b.style.left = Math.round(x - 12) + 'px'; b.style.top = Math.round(y - 26) + 'px'; $('dtField').appendChild(b); setTimeout(() => b.remove(), 900); }
+  b.style.top = Math.round(y - 26) + 'px'; $('dtField').appendChild(b);
+  b.style.left = Math.round(Math.max(6, Math.min(innerWidth - 6 - b.offsetWidth, x - b.offsetWidth / 2))) + 'px'; setTimeout(() => b.remove(), 900); }   // v46: 글자 폭만큼 왼쪽으로, 화면 밖으로 나가지 않게 — 긴 '라벨 펑! +10' 도 다 보이게
 function dtPuff(x, y, c, n = 10) { for (let i = 0; i < n; i++) { const p = document.createElement('i'); p.className = 'dtP';
   p.style.left = Math.round(x - 4) + 'px'; p.style.top = Math.round(y - 4) + 'px'; p.style.background = i % 4 ? c[0] : '#fff4c9';
   const a = i / n * 6.283 + Math.random() * .4, d = 24 + Math.random() * 40;
   p.style.setProperty('--dx', Math.round(Math.cos(a) * d) + 'px'); p.style.setProperty('--dy', Math.round(Math.sin(a) * d - 10) + 'px');
   $('dtField').appendChild(p); setTimeout(() => p.remove(), 720); } }
 function dartLoop(now) { if (!DARTP.on) return; const t = (now - DARTP.t0) / 1000, W = DARTP.W, H = DARTP.H;
-  for (const b of DARTP.bs) { if (b.dead) continue; const x = (b.nx + Math.sin(t * b.sp + b.ph) * b.amp) * W, y = (b.ny + Math.sin(t * .8 + b.ph * 1.7) * .022) * H;
+  for (const b of DARTP.bs) { if (b.dead) continue;
+    const x = clamp((b.nx + Math.sin(t * b.sp + b.ph) * b.amp) * W, b.w * .52, W - b.w * .52), y = (b.ny + Math.sin(t * (b.sp * .85) + b.ph * 1.7) * .045) * H;
     b.x = x; b.y = y; b.el.style.transform = `translate3d(${(x - b.w / 2).toFixed(1)}px,${(y - b.w * .44).toFixed(1)}px,0)`; }
-  const ax = (.5 + Math.sin(t * .68) * .33) * W, ay = (.5 + Math.sin(t * .45 + 1.1) * .17) * H, aim = $('dtAim');
+  const ax = (.5 + Math.sin(t * 1.15) * .36) * W, ay = (.5 + Math.sin(t * .78 + 1.1) * .2) * H, aim = $('dtAim');
   DARTP.aimX = ax; DARTP.aimY = ay; aim.style.transform = `translate3d(${ax.toFixed(1)}px,${ay.toFixed(1)}px,0)`;
-  let hot = false; for (const b of DARTP.bs) if (!b.dead && Math.hypot(b.x - ax, b.y - ay) < b.w * .6) { hot = true; break; }
+  let hot = false; for (const b of DARTP.bs) if (!b.dead && Math.hypot(b.x - ax, b.y - ay) < b.w * .45) { hot = true; break; }
   aim.classList.toggle('hot', hot); DARTP.raf = requestAnimationFrame(dartLoop); }
 function dartThrow(x, y) { if (!DARTP.on || DARTP.over || DARTP.busy || DARTP.left <= 0) return;
   DARTP.busy = true; DARTP.left--; const W = DARTP.W, H = DARTP.H, sx = W / 2, sy = H * 1.04, ang = Math.atan2(y - sy, x - sx) + Math.PI / 2, d = $('dtDart');
   d.style.transition = 'none'; d.style.opacity = '1'; d.style.transform = `translate3d(${sx.toFixed(0)}px,${sy.toFixed(0)}px,0) rotate(${ang}rad)`; void d.offsetWidth;
-  d.style.transition = 'transform .17s linear,opacity .12s linear .12s'; d.style.transform = `translate3d(${x.toFixed(0)}px,${y.toFixed(0)}px,0) rotate(${ang}rad)`; d.style.opacity = '0';
+  d.style.transition = 'transform .24s linear,opacity .12s linear .18s'; d.style.transform = `translate3d(${x.toFixed(0)}px,${y.toFixed(0)}px,0) rotate(${ang}rad)`; d.style.opacity = '0';
   SND.init(); SND.click(1450); vibrate(6);
-  let hit = null, bd = 1e9; for (const b of DARTP.bs) { if (b.dead) continue; const dd = Math.hypot(b.x - x, b.y - y); if (dd < b.w * .62 && dd < bd) { bd = dd; hit = b; } }
   dartHUD();
-  setTimeout(() => { if (hit) dartPop(hit); else { dtPuff(x, y, ['#9a8f86'], 5); SND.click(420); dtText('빗나갔어요', x, y, 'rgba(255,255,255,.55)'); }
-    DARTP.busy = false; if (DARTP.hits >= 3) dartWin(); else if (DARTP.left <= 0) dartLose(); }, 190); }
-function dartPop(b) { b.dead = true; b.el.classList.add('pop'); dtPuff(b.x, b.y, b.col, 12); dtText('+10', b.x, b.y);
+  setTimeout(() => {   // v46: 다트가 도착한 250ms 시점의 풍선 위치로 판정 — 움직임을 예측해 쏴야 맞는다
+    let hit = null, bd = 1e9; for (const b of DARTP.bs) { if (b.dead) continue; const dd = Math.hypot(b.x - x, b.y - y); if (dd < b.w * .45 && dd < bd) { bd = dd; hit = b; } }
+    if (hit) dartPop(hit); else { dtPuff(x, y, ['#9a8f86'], 5); SND.click(420); dtText('빗나갔어요', x, y, 'rgba(255,255,255,.55)'); }
+    DARTP.busy = false; if (DARTP.hits >= 3) dartWin(); else if (DARTP.left <= 0) dartLose(); }, 250); }
+function dartPop(b) { b.dead = true; b.el.classList.add('pop'); dtPuff(b.x, b.y, b.col, 12); dtText(`${b.label} 펑! +10`, b.x, b.y);   // v46: 무엇이 터졌는지 라벨로 보여 준다
   DARTP.hits++; DARTP.score += 10; dartHUD(); SND.pop(); vibrate(10);
   setTimeout(() => { if (DARTP.on && !DARTP.over) dartRespawn(b); }, 620); }
 function dartRespawn(b) { let nx = .3, ny = .35;
   for (let k = 0; k < 16; k++) { nx = .12 + Math.random() * .76; ny = .2 + Math.random() * .42;
     if (DARTP.bs.every(o => o === b || o.dead || Math.hypot(o.nx - nx, o.ny - ny) > .17)) break; }
-  b.nx = nx; b.ny = ny; b.ph = Math.random() * 6.28; b.sp = .45 + Math.random() * .55; b.amp = .035 + Math.random() * .05;
+  b.nx = nx; b.ny = ny; b.ph = Math.random() * 6.28; b.sp = 1.15 + Math.random() * 1.15; b.amp = .065 + Math.random() * .06;
   const c = DART_COLS[Math.floor(Math.random() * DART_COLS.length)]; b.col = c; b.el.style.setProperty('--c1', c[0]); b.el.style.setProperty('--c2', c[1]);
+  dtSetLabel(b);   // v46: 지금 살아있는 풍선에 없는 라벨 위주로
   b.el.classList.remove('pop'); b.dead = false; }
 function dartRound() { Object.assign(DARTP, { left: 5, hits: 0, score: 0, busy: false, over: false, picked: false });
   $('dtRes').classList.add('hide'); $('dtThrow').disabled = false; dartBuild(); dartHUD();
@@ -4119,7 +4134,7 @@ function dartOpen() { const P = me(); if (!P || !S.room) return;
   closeSheets(); endActivity(true); stopWalk(P);
   ['candleOv', 'trash', 'confess', 'brew', 'holyOv', 'plantOv', 'rosary', 'verseOv', 'cardOv'].forEach(id => { const e = $(id); if (e) e.classList.add('hide'); });
   DARTP.on = true; $('hud').classList.add('dart'); $('dartUI').classList.remove('hide'); $('dtTip').style.opacity = '';
-  $('dtTip').textContent = '풍선을 톡 누르면 그 자리로 다트가 날아가요 · 3개 맞히면 인형 선물!';
+  $('dtTip').textContent = '풍선을 톡 누르면 다트가 날아가요 · 움직임을 예측해 3발 맞히세요!';   // v46
   dartRound(); SND.init(); SND.bell(784, .1, 0); SND.bell(1046, .08, .16); vibrate(8); stamp('dart');
   clearTimeout(DARTP.tipT); DARTP.tipT = setTimeout(() => { const e = $('dtTip'); if (e && DARTP.on) e.style.opacity = 0; }, 5200); }
 function dartStart() { const P = me(); if (!P || !S.room) return;
