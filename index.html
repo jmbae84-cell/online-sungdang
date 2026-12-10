@@ -89,7 +89,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .dtB{position:absolute;left:0;top:0;width:var(--w,52px);height:calc(var(--w,52px) * 1.12);will-change:transform}
 .dtB .bd{position:absolute;left:0;top:0;right:0;bottom:22%;border-radius:50% 50% 47% 47%/46% 46% 54% 54%;background:radial-gradient(circle at 33% 26%,rgba(255,255,255,.95) 0 8%,rgba(255,255,255,0) 26%),radial-gradient(circle at 38% 32%,var(--c1),var(--c2) 78%);box-shadow:inset -5px -7px 13px rgba(0,0,0,.24),0 8px 18px rgba(0,0,0,.32);transform-origin:50% 70%}
 .dtB .kn{position:absolute;left:50%;bottom:calc(22% - 5px);width:9px;height:8px;margin-left:-4.5px;background:var(--c2);clip-path:polygon(50% 0,100% 100%,0 100%)}
-.dtB .dtL{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 2px;font-size:clamp(9px,calc(var(--w,52px) * .22),13px);font-weight:900;line-height:1.1;letter-spacing:-.04em;color:var(--lc,#fff);text-align:center;word-break:keep-all;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.7);pointer-events:none}   /* v46: 풍선 위 감정·빌런 라벨 (전역 .lb 이름표 규칙과 겹치지 않게 .dtL) */
+.dtB .dtL{position:absolute;left:0;right:0;top:0;bottom:22%;display:flex;align-items:center;justify-content:center;padding:0 2px;font-size:clamp(11px,calc(var(--w,52px) * .26),15px);font-weight:900;line-height:1.12;letter-spacing:-.04em;color:var(--lc,#fff);text-align:center;word-break:keep-all;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.7);pointer-events:none}   /* v47: 풍선 위 감정·빌런 라벨 — 글자를 키우고 풍선 몸통 안에서 세로 중앙 (전역 .lb 이름표 규칙과 겹치지 않게 .dtL) */
+.dtB .dtL.two{font-size:clamp(11px,calc(var(--w,52px) * .25),14px)}   /* v47: 4글자 라벨은 '시기<br>질투' 두 줄이라 조금 작게 — 두 줄이 47px 풍선 안에 들어간다 */
 .dtB.lt .dtL{text-shadow:0 1px 2px rgba(255,255,255,.72),0 0 5px rgba(255,255,255,.5)}   /* v46: 연한 노랑·연보라 풍선은 어두운 글자 */
 .dtB .st{position:absolute;left:50%;top:78%;width:1.5px;height:42px;margin-left:-.75px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.04))}
 .dtB.pop .bd{animation:dtPop .22s ease-out forwards}
@@ -886,7 +887,7 @@ setTimeout(function () { var l = document.getElementById('loading'), s = documen
   <div id="sledUI" class="hide"><div id="sdStar" class="glass"><span class="w" id="sdWaveEl">W1</span><span class="st">⭐<b id="sdN">0</b><em>/18</em></span><span class="cb hide" id="sdCombo">x2</span><span class="sc" id="sdScore">0</span><span class="bs" id="sdBest">최고 0</span></div><button id="sdOff" class="glass">내리기</button>
     <button id="sdL" aria-label="왼손 젓기"><i>⟵</i><b>왼손 젓기</b></button><button id="sdR" aria-label="오른손 젓기"><b>오른손 젓기</b><i>⟶</i></button></div>
   <div id="dartUI" class="hide" role="dialog" aria-label="풍선 다트 놀이">
-    <div id="dtTop" class="glass"><span class="t">🎈 풍선 다트</span><span class="s">남은 <b id="dtLeft">5</b>발</span><span class="h">🎯 <b id="dtHit">0</b></span><span class="sc" id="dtScore">0</span><button id="dtOff" aria-label="나가기">나가기</button></div>
+    <div id="dtTop" class="glass"><span class="t">🎈 풍선 다트</span><span class="s">남은 <b id="dtLeft">7</b>발</span><span class="h">🎯 <b id="dtHit">0</b></span><span class="sc" id="dtScore">0</span><button id="dtOff" aria-label="나가기">나가기</button></div>
     <div id="dtField"><div id="dtAim"></div><div id="dtDart"></div></div>
     <div id="dtTip" class="glass">풍선을 톡 누르면 그 자리로 다트가 날아가요</div>
     <button id="dtThrow"><b>던지기!</b><small>움직이는 조준점에 맞춰요</small></button>
@@ -4049,24 +4050,31 @@ function sledStop() { const P = me(); SLED.on = false; SLED.inL = SLED.inR = 0; 
   P.x = P.tx = x; P.z = P.tz = z; P.path = []; sendPos(P, x, z); CAM.dist = CAM_D; tween(CAM, { pitch: CAM_P }, 1, 'inOut'); toast('썰매에서 내렸어요 · 또 타려면 🛷 얼음 썰매', 2600); }
 function sledPlace(P) { P.x = P.tx = SLED.x; P.z = P.tz = SLED.z; P.ry = SLED.h; P.fy = .28; P.path = []; P.speed = 0; }
 
-/* ============ v32: 크리스마스 마켓 풍선 다트 — 5발 중 3발 맞히면 풍선 인형 ============ */
+/* ============ v32: 크리스마스 마켓 풍선 다트 — v47: 7발 중 5발 맞히면 풍선 인형 ============ */
 const DART_COLS = [['#ff6b74', '#c9303f'], ['#ffa04d', '#d1651f'], ['#ffd964', '#d9a01f'], ['#6fd18a', '#2f8f5c'], ['#6aa8ff', '#2f5ec9'], ['#b98aff', '#6b3fb0'], ['#ff9ac0', '#c9457c'], ['#f2f0ff', '#b8b2d6']];
-const DART_LABELS = ['걱정', '분노', '직장상사', '시누이', '월요병', '야근', '불안', '카드값'];   // v46: 감정·현실 빌런 라벨
+const DART_BASE = ['시기질투', '미움원망', '불안초조', '비교자책', '상사눈치', '야근지옥', '월요병', '카드값'];   // v47: 첫 8개 풍선에 순서대로
+const DART_MORE = ['내일출근', '마감압박', '감정소모', '눈치게임', '쓸데걱정', '억지미소', '기력방전', '새벽감성', '작심삼일', '후회미련', '인간관계', '통장잔고', '이불킥', '불면증', '게으름', '짜증'];   // v47: 리스폰 전용 16개 — 풍선이 살아날 때마다 새 항목
+const DART_LABELS = DART_BASE.concat(DART_MORE);   // 모두 24종
 const DART_SPOTS = [[.13, .31], [.30, .23], [.47, .31], [.64, .23], [.81, .31], [.22, .57], [.44, .61], [.68, .57]];
-const DARTP = { on: false, left: 5, hits: 0, score: 0, best: +(store.get('dartBest', 0) || 0), bs: [], aimX: 0, aimY: 0, busy: false, over: false, picked: false, t0: 0, raf: 0, W: 0, H: 0, tipT: 0 };
+const DARTP = { on: false, left: 7, hits: 0, score: 0, best: +(store.get('dartBest', 0) || 0), bs: [], aimX: 0, aimY: 0, busy: false, over: false, picked: false, t0: 0, raf: 0, W: 0, H: 0, tipT: 0, used: new Set() };   // v47: left 7발 · used = 이번 라운드에 이미 나온 라벨
 function dartLayout() { DARTP.W = innerWidth; DARTP.H = innerHeight; const w = Math.round(clamp(Math.min(DARTP.W, DARTP.H) * .12, 42, 64));   // v46: 조금 작게 — 맞히기 어렵게
   for (const b of DARTP.bs) { b.w = w; b.el.style.setProperty('--w', w + 'px'); } }
-function dtPickLabel() { const used = new Set(); for (const o of DARTP.bs) if (o && !o.dead && o.label) used.add(o.label);
-  const pool = DART_LABELS.filter(l => !used.has(l)), a = pool.length ? pool : DART_LABELS; return a[Math.floor(Math.random() * a.length)]; }
-function dtSetLabel(b) { b.label = dtPickLabel(); const t = b.label.length >= 4 ? b.label.slice(0, 2) + '<wbr>' + b.label.slice(2) : b.label;
-  b.lb.innerHTML = t;   // 4글자는 좁은 화면에서만 두 줄로 접히게
+function dtPickLabel(src) { const alive = new Set(); for (const o of DARTP.bs) if (o && !o.dead && o.label) alive.add(o.label);   // 지금 살아있는 풍선
+  const used = DARTP.used || (DARTP.used = new Set());
+  let pool = (src || DART_LABELS).filter(l => !alive.has(l) && !used.has(l));   // 이번 라운드에 아직 안 나온 라벨 우선
+  if (!pool.length) pool = DART_LABELS.filter(l => !alive.has(l) && !used.has(l));
+  if (!pool.length) { DARTP.used = new Set(alive); pool = DART_LABELS.filter(l => !alive.has(l)); }   // 24종을 한 라운드에 다 썼을 때만 재순환
+  const a = pool.length ? pool : DART_LABELS; return a[Math.floor(Math.random() * a.length)]; }
+function dtSetLabel(b, fixed) { b.label = fixed || dtPickLabel(DART_MORE); (DARTP.used || (DARTP.used = new Set())).add(b.label);
+  const two = b.label.length >= 4;   // v47: 4글자는 '시기<br>질투' 두 줄로 — 풍선 안에서 글자를 키우기 위해
+  b.lb.innerHTML = '<span>' + (two ? b.label.slice(0, 2) + '<br>' + b.label.slice(2) : b.label) + '</span>'; b.lb.classList.toggle('two', two);   // <span>으로 감싸야 flex 안에서도 <br>이 두 줄로 먹는다
   const c = b.col[0], r = parseInt(c.slice(1, 3), 16), g = parseInt(c.slice(3, 5), 16), bl = parseInt(c.slice(5, 7), 16), lt = (.299 * r + .587 * g + .114 * bl) > 195;
   b.el.style.setProperty('--lc', lt ? '#2a1436' : '#fff'); b.el.classList.toggle('lt', lt); }
 function dartBuild() { const f = $('dtField'); for (const b of DARTP.bs) b.el.remove(); DARTP.bs = [];
   for (let i = 0; i < DART_SPOTS.length; i++) { const el = document.createElement('div'), c = DART_COLS[i % DART_COLS.length]; el.className = 'dtB';
     el.innerHTML = '<i class="st"></i><i class="bd"><span class="dtL"></span></i><i class="kn"></i>'; el.style.setProperty('--c1', c[0]); el.style.setProperty('--c2', c[1]); f.appendChild(el);
     const b = { el, lb: el.querySelector('.dtL'), label: '', nx: DART_SPOTS[i][0], ny: DART_SPOTS[i][1], ph: Math.random() * 6.28, sp: 1.15 + Math.random() * 1.15, amp: .065 + Math.random() * .06, w: 0, x: 0, y: 0, dead: false, col: c };
-    DARTP.bs.push(b); dtSetLabel(b); }
+    DARTP.bs.push(b); dtSetLabel(b, DART_BASE[i % DART_BASE.length]); }   // v47: 첫 8개는 기본 라벨을 순서대로
   dartLayout(); }
 function dartHUD() { $('dtLeft').textContent = DARTP.left; $('dtHit').textContent = DARTP.hits; $('dtScore').textContent = DARTP.score; $('dtThrow').disabled = DARTP.over || DARTP.left <= 0; }
 function dtText(txt, x, y, col) { const b = document.createElement('b'); b.className = 'dtS'; b.textContent = txt; if (col) b.style.color = col;
@@ -4094,8 +4102,8 @@ function dartThrow(x, y) { if (!DARTP.on || DARTP.over || DARTP.busy || DARTP.le
   setTimeout(() => {   // v46: 다트가 도착한 250ms 시점의 풍선 위치로 판정 — 움직임을 예측해 쏴야 맞는다
     let hit = null, bd = 1e9; for (const b of DARTP.bs) { if (b.dead) continue; const dd = Math.hypot(b.x - x, b.y - y); if (dd < b.w * .45 && dd < bd) { bd = dd; hit = b; } }
     if (hit) dartPop(hit); else { dtPuff(x, y, ['#9a8f86'], 5); SND.click(420); dtText('빗나갔어요', x, y, 'rgba(255,255,255,.55)'); }
-    DARTP.busy = false; if (DARTP.hits >= 3) dartWin(); else if (DARTP.left <= 0) dartLose(); }, 250); }
-function dartPop(b) { b.dead = true; b.el.classList.add('pop'); dtPuff(b.x, b.y, b.col, 12); dtText(`${b.label} 펑! +10`, b.x, b.y);   // v46: 무엇이 터졌는지 라벨로 보여 준다
+    DARTP.busy = false; if (DARTP.hits >= 5) dartWin(); else if (DARTP.left <= 0) dartLose(); }, 250); }   // v47: 7발 중 5발이면 성공
+function dartPop(b) { b.dead = true; b.el.classList.add('pop'); dtPuff(b.x, b.y, b.col, 12); dtText(`${b.label.replace(/\n/g, '')} 펑! +10`, b.x, b.y);   // v47: 무엇이 터졌는지 한 줄로 보여 준다
   DARTP.hits++; DARTP.score += 10; dartHUD(); SND.pop(); vibrate(10);
   setTimeout(() => { if (DARTP.on && !DARTP.over) dartRespawn(b); }, 620); }
 function dartRespawn(b) { let nx = .3, ny = .35;
@@ -4103,9 +4111,9 @@ function dartRespawn(b) { let nx = .3, ny = .35;
     if (DARTP.bs.every(o => o === b || o.dead || Math.hypot(o.nx - nx, o.ny - ny) > .17)) break; }
   b.nx = nx; b.ny = ny; b.ph = Math.random() * 6.28; b.sp = 1.15 + Math.random() * 1.15; b.amp = .065 + Math.random() * .06;
   const c = DART_COLS[Math.floor(Math.random() * DART_COLS.length)]; b.col = c; b.el.style.setProperty('--c1', c[0]); b.el.style.setProperty('--c2', c[1]);
-  dtSetLabel(b);   // v46: 지금 살아있는 풍선에 없는 라벨 위주로
+  dtSetLabel(b);   // v47: 이번 라운드에 아직 안 나온 새 라벨(리스폰 전용 16종) 위주로
   b.el.classList.remove('pop'); b.dead = false; }
-function dartRound() { Object.assign(DARTP, { left: 5, hits: 0, score: 0, busy: false, over: false, picked: false });
+function dartRound() { Object.assign(DARTP, { left: 7, hits: 0, score: 0, busy: false, over: false, picked: false, used: new Set() });
   $('dtRes').classList.add('hide'); $('dtThrow').disabled = false; dartBuild(); dartHUD();
   DARTP.t0 = performance.now(); cancelAnimationFrame(DARTP.raf); DARTP.raf = requestAnimationFrame(dartLoop); }
 function dartWin() { DARTP.over = true; cancelAnimationFrame(DARTP.raf); $('dtThrow').disabled = true;
@@ -4115,7 +4123,7 @@ function dartWin() { DARTP.over = true; cancelAnimationFrame(DARTP.raf); $('dtTh
   SND.bell(784, .13); SND.bell(988, .11, .16); SND.bell(1319, .1, .34); vibrate([12, 50, 20]); }
 function dartLose() { DARTP.over = true; cancelAnimationFrame(DARTP.raf); $('dtThrow').disabled = true;
   if (DARTP.score > DARTP.best) { DARTP.best = DARTP.score; store.set('dartBest', DARTP.best); }
-  $('dtResT').textContent = '😅 아쉬워요'; $('dtResS').textContent = `5발 중 ${DARTP.hits}발 · 3발을 맞히면 인형을 받아요`;
+  $('dtResT').textContent = '😅 아쉬워요'; $('dtResS').textContent = `7발 중 ${DARTP.hits}발 · 5발을 맞히면 인형을 받아요`;
   $('dtPick').classList.add('hide'); $('dtAgain').classList.remove('hide'); $('dtDone').classList.remove('hide'); $('dtRes').classList.remove('hide');
   SND.click(560); }
 function dartGive(kind) { const kk = kind === 'heart' ? 'heart' : 'dog'; DARTP.picked = true;
@@ -4134,7 +4142,7 @@ function dartOpen() { const P = me(); if (!P || !S.room) return;
   closeSheets(); endActivity(true); stopWalk(P);
   ['candleOv', 'trash', 'confess', 'brew', 'holyOv', 'plantOv', 'rosary', 'verseOv', 'cardOv'].forEach(id => { const e = $(id); if (e) e.classList.add('hide'); });
   DARTP.on = true; $('hud').classList.add('dart'); $('dartUI').classList.remove('hide'); $('dtTip').style.opacity = '';
-  $('dtTip').textContent = '풍선을 톡 누르면 다트가 날아가요 · 움직임을 예측해 3발 맞히세요!';   // v46
+  $('dtTip').textContent = '풍선을 톡 누르면 다트가 날아가요 · 움직임을 예측해 5발 맞히세요!';   // v47
   dartRound(); SND.init(); SND.bell(784, .1, 0); SND.bell(1046, .08, .16); vibrate(8); stamp('dart');
   clearTimeout(DARTP.tipT); DARTP.tipT = setTimeout(() => { const e = $('dtTip'); if (e && DARTP.on) e.style.opacity = 0; }, 5200); }
 function dartStart() { const P = me(); if (!P || !S.room) return;
@@ -4940,7 +4948,7 @@ function ctxNow() {
   for (const f of HOLY) { const d = Math.hypot(P.x - f.x, P.z - f.z); if (d < 1.5) cand(d - .5, { key: 'holy' + f.x, i: '💧', l: '성수 찍고 성호 긋기', s: S.holyDone ? '나갈 때도 성호를 그어요' : '들어서며 세례를 기억해요', run: () => openHoly(f) }); }
   { const d = Math.hypot(P.x - CAFE.x, P.z - CAFE.z); if (d < 2.5) cand(d - .3, { key: 'coffee', i: '☕', l: '커피 내리기', s: '원두를 갈고 물을 부어요', run: () => { turnTo(P, Math.PI); openBrew(); } }); }
   if (WINTER.on) { const d = Math.hypot(P.x - DART_STALL.stand[0], P.z - DART_STALL.stand[1]);
-    if (d < 3.8) cand(d - .1, { key: 'dart', i: '🎈', l: '풍선 다트 놀이', s: '5발 중 3발 맞히면 풍선 인형을 받아요', run: dartStart }); }
+    if (d < 3.8) cand(d - .1, { key: 'dart', i: '🎈', l: '풍선 다트 놀이', s: '7발 중 5발 맞히면 풍선 인형을 받아요', run: dartStart }); }
   for (const b of BOOTHS) { const d = Math.hypot(P.x - b.x, P.z - b.z); if (d >= 1.4) continue;
     if (!boothBusy(b) && !othersQueued()) cand(d, { key: 'booth' + b.z + b.x, i: '🕊️', l: '고백소 들어가기', s: '마음을 잠시 내려놓아요', run: () => enterBooth(b) });
     else { const q = queueFirstFree(); if (q) cand(d, { key: 'queue' + b.z + b.x, i: '⏳', l: '줄 서기', s: boothBusy(b) ? '사용 중이에요 · 뒤쪽 대기석에서 기다려요' : '기다리는 분이 있어요 · 대기석으로', run: () => { toast('뒤쪽 고백소 대기석으로 가요'); sitAt(q); } }); } }
